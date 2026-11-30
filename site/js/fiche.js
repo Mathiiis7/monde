@@ -56,7 +56,9 @@ function montrerBulle(phrase, x, y) {
   if (phrase.getAttribute("aria-expanded") === "true") return cacherBulle();
   const lignes = [...phrase.getClientRects()];
   if (!lignes.length) return;
-  let k = y == null ? 0 : lignes.findIndex((r) => y >= r.top - 2 && y <= r.bottom + 2);
+  // au clavier (sans position de souris), sous la dernière ligne : sous la première, la bulle cachait la suite d'une
+  // phrase de plusieurs lignes (audit du 30/11/2026)
+  let k = y == null ? lignes.length - 1 : lignes.findIndex((r) => y >= r.top - 2 && y <= r.bottom + 2);
   if (k < 0) k = 0;
   if (bulle && !bulle.hidden && bullePour === phrase && bulleLigne === k) return;  // même ligne : la bulle ne bouge pas
   if (!bulle) { bulle = document.createElement("div"); bulle.className = "f-bulle"; bulle.setAttribute("role", "tooltip"); document.body.append(bulle); }
@@ -70,7 +72,9 @@ function montrerBulle(phrase, x, y) {
   bulle.hidden = false;
   const r = lignes[k], w = bulle.offsetWidth, h = bulle.offsetHeight, cx = x == null ? r.left + r.width / 2 : x;
   bulle.style.left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)) + "px";
-  bulle.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : r.top - h - 8) + "px";
+  // sans place dessous : au-dessus de la ligne, ou au clavier au-dessus de la première, pour ne cacher aucune ligne
+  const dessus = y == null ? lignes[0].top : r.top;
+  bulle.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : dessus - h - 8) + "px";
 }
 function cacherBulle() { if (bulle) bulle.hidden = true; }
 // mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement
