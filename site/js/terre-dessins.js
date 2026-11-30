@@ -3,7 +3,9 @@
 //   - un grand Soleil coupé par le haut de la fenêtre, d'où vient la lumière du globe, et la Lune à sa vraie taille par
 //     rapport à la Terre (pas à sa vraie distance) sur son orbite en pointillé : ils ouvrent « La Terre dans l'espace » ;
 //   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Une planète qui bouge » : survolé, il fait
-//     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau.
+//     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau ;
+//   - l'air, la fine couche bleutée qui entoure le globe (choix de Mathis, 30/11/2026) : survolé, il s'éclaire ; il
+//     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -130,6 +132,31 @@ export class DessinsTerre {
       this.ciel.addEventListener("click", (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(c.sujet); });
     }
 
+    // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
+    // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
+    if (cfg.air) {
+      const a = cfg.air;
+      defs.insertAdjacentHTML("beforeend",
+        `<radialGradient id="${id}-air" gradientUnits="userSpaceOnUse"><stop stop-color="#cdeafc" stop-opacity="0"></stop><stop stop-color="#cdeafc" stop-opacity=".5"></stop>` +
+        `<stop stop-color="#a9d8f5" stop-opacity=".3"></stop><stop offset="1" stop-color="#a9d8f5" stop-opacity="0"></stop></radialGradient>`);
+      this.airDegrade = defs.lastElementChild;
+      this.airEclat = svg("circle", { class: "eclat", fill: `url(#${id}-air)` });
+      this.airContour = svg("circle", { class: "contour-survol" });
+      this.airPrise = svg("circle", { class: "prise" });
+      this.air = svg("a", { class: "air", href: this.appli.page(a.sujet) || "#", "aria-label": a.sujet + " (l'air autour de la Terre)" },
+        this.airEclat, this.airContour, this.airPrise);
+      this.devant.unshift(this.air);                    // sous l'orbite de devant, qui passe devant l'air
+      this.nomAir = el("span", { class: "nom-dessin nom-air", "aria-hidden": "true", texte: a.sujet });
+      this.couche.append(this.nomAir);
+      this.air.addEventListener("pointerenter", (ev) => { this.etat("air", true); this.poserNomAir(this.appli.point(ev)); });
+      this.air.addEventListener("pointermove", (ev) => { if (!this.globe.glisse) this.poserNomAir(this.appli.point(ev)); });
+      this.air.addEventListener("pointerleave", () => this.etat("air", false));
+      this.air.addEventListener("focus", () => { this.etat("air", true); this.poserNomAir(null); });
+      this.air.addEventListener("blur", () => this.etat("air", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirAir) ; ici, Entrée au clavier seulement
+      this.air.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirAir(); });
+    }
+
     if (cfg.volcan) {
       const v = cfg.volcan;
       this.disque = svg("circle");
@@ -171,6 +198,19 @@ export class DessinsTerre {
 
   ouvrirVolcan() {
     this.appli.ouvrirSujet(this.cfg.volcan.sujet);
+  }
+
+  ouvrirAir() {
+    this.appli.ouvrirSujet(this.cfg.air.sujet);
+  }
+
+  // le nom de la fiche, juste au-dehors de l'air, du côté de la souris (au clavier : en bas à gauche)
+  poserNomAir(p) {
+    const g = this.gAir;
+    if (!g) return;
+    const t = p ? Math.atan2(p.y - g.cy, p.x - g.cx) : 135 * D, R = g.r + 30, gauche = Math.cos(t) < 0;
+    this.nomAir.classList.toggle("a-gauche", gauche);
+    this.poserNom(this.nomAir, g.cx + R * Math.cos(t), g.cy + R * Math.sin(t));
   }
 
   // l'état d'un survol, sur la couche (styles.css, « Les dessins de la Terre »)
@@ -222,6 +262,10 @@ export class DessinsTerre {
       const cleCiel = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
       if (cleCiel !== this.cleCiel) { this.cleCiel = cleCiel; this.majCiel(g); }
     }
+    if (this.air) {
+      const cleAir = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
+      if (cleAir !== this.cleAir) { this.cleAir = cleAir; this.majAir(g); }
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -240,6 +284,22 @@ export class DessinsTerre {
         this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
       }
     }
+  }
+
+  // l'air suit le globe : la lueur jusqu'au bout du halo (r + 24), le contour et l'anneau qui attrape la souris au milieu
+  // (styles.css : 22 de large, de r + 1 à r + 23 ; globe.js ne prend plus rien au-delà de r + 24)
+  majAir(g) {
+    this.gAir = { cx: g.cx, cy: g.cy, r: g.r };
+    const R = g.r + 24;
+    for (const [c, r] of [[this.airEclat, R], [this.airContour, g.r + 12], [this.airPrise, g.r + 12]]) {
+      c.setAttribute("cx", g.cx.toFixed(1)); c.setAttribute("cy", g.cy.toFixed(1)); c.setAttribute("r", r.toFixed(1));
+    }
+    const d = this.airDegrade, st = d.children;
+    d.setAttribute("cx", g.cx.toFixed(1)); d.setAttribute("cy", g.cy.toFixed(1)); d.setAttribute("r", R.toFixed(1));
+    // rien sur le globe lui-même (la lueur est posée devant lui) : transparente jusqu'à son bord
+    st[0].setAttribute("offset", ((g.r - .5) / R).toFixed(4));
+    st[1].setAttribute("offset", (g.r / R).toFixed(4));
+    st[2].setAttribute("offset", ((g.r + 10) / R).toFixed(4));
   }
 
   // l'orbite (une ellipse vue un peu de biais autour de la Terre) et la Lune, à l'échelle du globe

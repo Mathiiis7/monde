@@ -278,7 +278,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .lieu.batiment.choisi { fill: var(--choix); }
 
 /* Les dessins de la Terre (terre-dessins.js ; maquette validée par Mathis le 30/11/2026) : le Soleil et la Lune ouvrent
-   « La Terre dans l'espace », le volcan « Une planète qui bouge ». États posés sur la couche : survol-ciel, survol-volcan,
+   « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
+   sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
 .ciel, .orbite, .lune, .plaques, .volcan { transition: opacity .3s; }
 .couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan { opacity: 0 !important; transition: none; }
@@ -321,8 +322,16 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
 .scene.lit .source-plaques { right: auto; left: calc(24px - var(--dx, 0px)); max-width: calc(var(--w, 1280px) * .44 - 48px); }
 .source-plaques a { color: inherit; }
+/* l'air (« Ce qui rend la Terre habitable ») : seul l'anneau autour du globe attrape la souris ; survolé, il s'éclaire */
+.air { cursor: pointer; outline: none; transition: opacity .3s; }
+.couche[data-vol] .air { opacity: 0 !important; transition: none; }
+.air .prise { fill: none; stroke: transparent; stroke-width: 22; pointer-events: stroke; }
+.air .eclat { opacity: 0; transition: opacity .2s; pointer-events: none; }
+.air .contour-survol { fill: none; stroke: var(--choix); stroke-width: 1.6; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.survol-air .air .eclat, .survol-air .air .contour-survol, .survol-air .nom-air { opacity: 1; }
+.nom-air.a-gauche { transform: translate(-100%, -50%); }
 
 @media (prefers-reduced-motion: reduce) {
   .pin { transition: none; }
-  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques { transition: none; }
+  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .air, .air .eclat, .air .contour-survol { transition: none; }
 }
