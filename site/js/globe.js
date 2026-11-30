@@ -4,6 +4,7 @@
 // Sauf « Les États », à plat depuis le 26/11/2026 (demande de Mathis, « une carte à plat comme France et Europe ») :
 // la projection Equal Earth, qui garde les vraies surfaces (les formes s'étirent vers les bords) ; voir aPlat().
 import { el, svg, boutonFermer, borne, calme } from "./outils.js";
+import { DessinsTerre } from "./terre-dessins.js";   // le Soleil, la Lune et le volcan de « La Terre » (30/11/2026)
 
 const D = Math.PI / 180;
 
@@ -290,6 +291,11 @@ export class Globe {
       `<radialGradient id="${id}-mer" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#356582"></stop><stop offset="60%" stop-color="#26495f"></stop><stop offset="100%" stop-color="#162f40"></stop></radialGradient>` +
       `<radialGradient id="${id}-lumiere" cx="35%" cy="29%" r="80%"><stop offset="0%" stop-color="#fff" stop-opacity=".19"></stop><stop offset="30%" stop-color="#fff" stop-opacity=".045"></stop><stop offset="60%" stop-color="#000" stop-opacity="0"></stop><stop offset="86%" stop-color="#000" stop-opacity=".2"></stop><stop offset="100%" stop-color="#000" stop-opacity=".5"></stop></radialGradient>`;
     this.carte.append(defs);
+    // « La Terre » : le Soleil et la Lune derrière le globe, le volcan et les plaques devant (terre-dessins.js)
+    if (this.planete && this.cfg.dessins && (this.cfg.dessins.ciel || this.cfg.dessins.volcan)) {
+      this.dessins = new DessinsTerre(this, this.cfg.dessins, this.appli);
+      this.dessins.construire(this.carte, defs, defs);
+    }
     if (this.plat) {
       // la carte à plat : la mer dans le bord de la carte, et le bord en trait clair, comme celui du globe
       const bord = bordPlat(this.g);
@@ -334,6 +340,7 @@ export class Globe {
       this.carte.append(gSocle, gPays, gDep, gReg);
     }
     this.carte.append(...dessus);
+    if (this.dessins) this.dessins.poserDevant(this.carte);
     this.pChoisi = this.carte.appendChild(svg("path", { class: "trait-choisi" }));
     C.append(this.carte);
     this.gestes();
@@ -506,6 +513,7 @@ export class Globe {
       this.pChoisi.setAttribute("d", e.choix != null ? this.items[e.choix].d || "" : "");
     }
     this.poser(rp);
+    if (this.dessins) this.dessins.maj(rp, g, cle);
   }
 
   poser(rp) {
@@ -568,8 +576,8 @@ export class Globe {
       if (!this.etat.auto) return;
       const dt = t0 ? Math.min(0.1, (t - t0) / 1000) : 0;
       t0 = t;
-      this.etat.lon -= 5 * dt;
-      this.rendre();
+      // (elle s'arrête tant que la souris est sur elle, pour viser le volcan : maquette du 30/11/2026)
+      if (!this.survolGlobe) { this.etat.lon -= 5 * dt; this.rendre(); }
       this.tourne = requestAnimationFrame(pas);
     };
     cancelAnimationFrame(this.tourne);
@@ -604,13 +612,18 @@ export class Globe {
       if (this.enVol || (!this.plat && Math.hypot(p.x - g.cx, p.y - g.cy) > g.r + 24)) return;
       this.arreter();
       cancelAnimationFrame(this.anim);
-      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p };
+      // (un geste qui part du volcan et ne bouge pas l'ouvre : le pointeur est capturé, le clic n'irait pas jusqu'à lui)
+      const volcan = !!(this.dessins && ev.target && ev.target.closest && ev.target.closest(".volcan"));
+      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p, volcan };
       try { S.setPointerCapture(ev.pointerId); } catch (err) { /* pointeur simulé par un essai : rien à capturer */ }
     });
     S.addEventListener("pointermove", (ev) => {
       const gl = this.glisse;
       if (!gl) {
-        if (this.planete) return;
+        if (this.planete) {
+          if (this.dessins) { const p = this.appli.point(ev), g = this.vue; this.survolGlobe = Math.hypot(p.x - g.cx, p.y - g.cy) < g.r + 4; }
+          return;
+        }
         const i = indice(ev);
         if (i == null) { this.bulle.hidden = true; return; }
         const p = this.appli.point(ev);
@@ -632,12 +645,13 @@ export class Globe {
     S.addEventListener("pointerup", () => {
       const gl = this.glisse;
       this.glisse = null;
+      if (gl && !gl.bouge && gl.volcan) this.dessins.ouvrirVolcan();
       if (!gl || gl.bouge || this.planete) return;
       if (gl.i == null) this.fermerCarte();
       else this.ouvrirCarte(gl.i, gl.p);
     });
     S.addEventListener("pointercancel", () => { this.glisse = null; });
-    S.addEventListener("pointerleave", () => { if (!this.glisse) this.bulle.hidden = true; });
+    S.addEventListener("pointerleave", () => { this.survolGlobe = false; if (!this.glisse) this.bulle.hidden = true; });
   }
 
   // ---- La carte d'un pays, ou de la région et du département pris en exemple ----
@@ -705,6 +719,16 @@ export class Globe {
     this.glissementFin = setTimeout(() => { cancelAnimationFrame(this.glissement); poser(1); }, duree + 60);
   }
 
+  // Le panneau d'une fiche s'ouvre (son adresse) ou se ferme (null) : les plaques restent tant que leur fiche y est.
+  suivreLecteur(page) {
+    if (this.dessins) this.dessins.suivreLecteur(page);
+  }
+
+  // La fenêtre change de taille : le Soleil reste calé sur son haut.
+  redimensionner() {
+    if (this.dessins) { this.dessins.placerSoleil(); this.cle = null; this.rendre(); }
+  }
+
   // Échap : fermer ce qui est ouvert dans le palier. Renvoie vrai si quelque chose a été fermé.
   echap() {
     if (this.fiche) { this.fermerCarte(); return true; }
@@ -714,6 +738,7 @@ export class Globe {
 
   detruire() {
     this.detruit = true;
+    if (this.dessins) this.dessins.detruire();
     cancelAnimationFrame(this.glissement);
     clearTimeout(this.glissementFin);
     this.etat.auto = false;

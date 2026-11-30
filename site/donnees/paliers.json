@@ -40,7 +40,12 @@
       ],
       "_lieux": "La planète ne parle pas de territoire (demande du 24/11/2026) : la mer, l'Antarctique et la Lune (« Mers, pôles et espace ») sont au palier des États.",
       "_fossile": "Les os posés à Jebel Irhoud (Maroc) qui ouvraient « L'histoire de la Terre et du vivant » sont retirés le 26/11/2026 : la fiche s'ouvre depuis le livre, premier écran. Pour les remettre : { \"sujet\": \"L'histoire de la Terre et du vivant\", \"nom\": \"L'histoire de la Terre et du vivant\", \"lon\": -8.8725, \"lat\": 31.855, \"icone\": \"os\" } dans « lieux ».",
-      "lieux": []
+      "lieux": [],
+      "_dessins": "Les dessins qui ouvrent les fiches de la Terre (maquette validée par Mathis le 30/11/2026, terre-dessins.js). ciel : soleil [x, y, rayon] en pixels du cadre (y compté depuis le haut de la fenêtre), orbite de la Lune [demi-axes, angle en degrés] pour le globe de rayon 221, lune : sa place sur l'orbite (degrés). volcan : le sommet du Piton de la Fournaise, 21,244° S, 55,708° E (Global Volcanism Program, Smithsonian, volcan 233020, lu le 30/11/2026 à 00h47) ; plaques : les bords des plaques (licences.md).",
+      "dessins": {
+        "ciel": { "sujet": "La Terre dans l'espace", "soleil": [300, -40, 130], "orbite": [420, 150, -14], "lune": -24 },
+        "volcan": { "sujet": "Une planète qui bouge", "lieu": "le Piton de la Fournaise", "lon": 55.708, "lat": -21.244, "plaques": "plaques.json" }
+      }
     },
     "monde": {
       "nom": "Les États", "echelle": "des États", "type": "pays", "donnees": "monde.json",

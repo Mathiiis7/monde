@@ -89,6 +89,9 @@ html.horloge .f-tete { position: absolute; width: 1px; height: 1px; overflow: hi
 .f-quoi { font-family: var(--titre); font-weight: 600; font-size: 25px; line-height: 1.2; margin: 0 0 8px; }
 html.en-panneau .f-quoi { font-size: 22px; }
 html:not(.horloge) .f-etape { margin-bottom: 28px; }
+/* les fiches sans horloge (toutes sauf la première, 30/11/2026) : le titre et le chapeau se détachent de la première
+   partie, plus que les parties entre elles */
+html:not(.horloge) .f-tete { margin-bottom: 40px; }
 
 .f-texte { font-size: 17px; padding-bottom: 80px; }
 .f-texte h1 { font-family: var(--titre); font-weight: 700; font-size: 48px; line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 14px; }

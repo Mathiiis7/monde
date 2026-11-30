@@ -76,6 +76,7 @@ class Accueil {
     st.setProperty("--s", this.s);
     st.setProperty("--w", this.W + "px"); st.setProperty("--h", this.H + "px");
     st.setProperty("--dx", this.dx + "px"); st.setProperty("--dy", this.dy + "px");
+    if (this.objet && this.objet.redimensionner) this.objet.redimensionner();
     if (this.lecteur && this.objet && this.objet.glisserVers) this.objet.glisserVers(...this.placeLecteur());
   }
 
@@ -152,7 +153,7 @@ class Accueil {
     const avant = this.actuel;
     this.actuel = id;
     this.fermerPanneaux();
-    if (this.lecteur) { this.lecteur.remove(); this.lecteur = null; }
+    if (this.lecteur) { this.lecteur.remove(); this.lecteur = null; this.scene.classList.remove("lit"); }
     this.majCadre();
     document.title = id === this.ordre[0] ? "Monde" : "Monde · " + cfg.nom;
     let attente = setTimeout(() => { attente = el("p", { class: "chargement", texte: "Chargement…" }); this.scene.append(attente); }, 200);
@@ -181,7 +182,9 @@ class Accueil {
     const appli = {
       depart, territoires: this.reglages.territoires, visible: (nom) => this.visibles.has(nom),
       ouvrirSujet: (nom) => this.ouvrirSujet(nom), ouvrirListe: () => this.ouvrirListe(), charger: (c) => charger(c),
-      aller: (vers, dep) => this.aller(vers, dep), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages
+      aller: (vers, dep) => this.aller(vers, dep), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages,
+      // l'adresse de la page d'une fiche publiée (le lien d'un dessin), les marges entre le cadre et la fenêtre
+      page: (nom) => this.pages[nom], marges: () => ({ dx: this.dx, dy: this.dy })
     };
     const ancien = this.objet, ancienne = this.couche;
     // d'un globe à un globe : le nouveau part de l'image exacte de l'ancien et vole jusqu'à la sienne (un vrai zoom)
@@ -206,6 +209,8 @@ class Accueil {
     const c = structuredClone(cfg);
     if (c.orbite) c.orbite = c.orbite.filter((o) => vu(o.sujet));
     if (c.lieux && c.type !== "plan") c.lieux = c.lieux.filter((l) => vu(l.sujet));
+    // les dessins de « La Terre » (le ciel, le volcan) : chacun seulement si sa fiche est montrée
+    if (c.dessins) for (const cle of Object.keys(c.dessins)) if (!cle.startsWith("_") && !vu(c.dessins[cle].sujet)) delete c.dessins[cle];
     if (c.paris) {
       c.paris.liens = c.paris.liens.filter((l) => vu(l.sujet));
       if (!c.paris.liens.length) delete c.paris;
@@ -319,6 +324,9 @@ class Accueil {
       setTimeout(() => this.lecteur && this.lecteur.classList.add("ouvert"), 20);
     }
     this.objet.glisserVers(...this.placeLecteur());
+    // la source des plaques passe à gauche, hors du panneau (styles.css) ; le palier sait quelle fiche est ouverte
+    this.scene.classList.add("lit");
+    if (this.objet.suivreLecteur) this.objet.suivreLecteur(page);
     this.lecteur.querySelector(".fermer").focus();
   }
 
@@ -336,6 +344,8 @@ class Accueil {
     if (!this.lecteur) return false;
     this.lecteur.remove();
     this.lecteur = null;
+    this.scene.classList.remove("lit");
+    if (this.objet && this.objet.suivreLecteur) this.objet.suivreLecteur(null);
     // le livre se referme ; la Terre revient au centre
     if (this.objet && this.objet.lecteurFerme) this.objet.lecteurFerme();
     else if (this.objet && this.objet.glisserVers) this.objet.glisserVers(this.objet.g.cx);

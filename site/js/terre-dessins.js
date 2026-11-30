@@ -1,0 +1,284 @@
+// Les dessins de l'écran « La Terre » qui ouvrent ses fiches (maquette validée par Mathis le 30/11/2026,
+// outils/maquette/terre-dessins/version-finie.html) :
+//   - un grand Soleil coupé par le haut de la fenêtre, d'où vient la lumière du globe, et la Lune à sa vraie taille par
+//     rapport à la Terre (pas à sa vraie distance) sur son orbite en pointillé : ils ouvrent « La Terre dans l'espace » ;
+//   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Une planète qui bouge » : survolé, il fait
+//     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau.
+// Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
+// (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
+// quand il glisse de côté pour le panneau d'une fiche.
+// La Terre s'arrête de tourner quand la souris est dessus (pour viser le volcan) ; le volcan n'est de face qu'environ
+// 40 % du temps : il se signale (son contour jaune passe une fois) peu après l'arrivée et chaque fois qu'il revient de face.
+import { el, svg, borne, calme } from "./outils.js";
+
+const D = Math.PI / 180;
+// la Lune à sa vraie taille : rayon moyen 1 737,4 km pour 6 371,0 km à la Terre (NASA, « Moon Fact Sheet »,
+// nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html, lu le 30/11/2026)
+const TAILLE_LUNE = 1737.4 / 6371.0;
+
+// Le volcan, debout sur son point (0, 0 = le pied), dessiné pour Monde.
+const VOLCAN =
+  '<g class="d-fumee"><circle cx="1" cy="-31" r="5"></circle><circle cx="7" cy="-36" r="6"></circle><circle cx="2" cy="-43" r="4.5"></circle><circle cx="9" cy="-46" r="3.5"></circle></g>' +
+  '<path class="d-cone" d="M-22 0 L-7 -24 Q0 -27 7 -24 L22 0 Z"></path>' +
+  '<path class="d-ombre" d="M1 -25.6 L7 -24 L22 0 L5 0 Z"></path>' +
+  '<path class="d-lave" d="M-6 -24.6 Q-3 -26.4 3 -25.8 L4 -22 Q2 -17 4 -11 Q1 -14 0 -19 Q-3 -15 -6 -9 Q-6 -17 -4 -21 Z"></path>' +
+  '<path class="d-bord" d="M-22 0 L-7 -24 Q0 -27 7 -24 L22 0"></path>';
+
+// la source des bords des plaques, près d'eux quand ils sont dessinés (licence ODC-By, section 4.3 ; site/donnees/licences.md)
+const SOURCE = 'Bords des plaques : modèle PB2002 de Peter Bird (2003), d\'après <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius</a>, ' +
+  'sous <a href="https://opendatacommons.org/licenses/by/1-0/">licence ODC Attribution</a>';
+
+function projeter(lon, lat, rp) {
+  const p = lat * D, q = lon * D, { c, e, n } = rp;
+  const X = Math.cos(p) * Math.cos(q), Y = Math.cos(p) * Math.sin(q), Z = Math.sin(p);
+  return { x: X * e[0] + Y * e[1], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
+}
+
+// Un trait ouvert [sorte, lon, lat, écarts…] en 1/u de degré → points en degrés, un tous les `pas` degrés au moins
+// (pour suivre la courbure du globe).
+function enPoints(r, u, pas) {
+  let x = r[1], y = r[2];
+  const ll = [[x / u, y / u]];
+  for (let i = 3; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; ll.push([x / u, y / u]); }
+  const pts = [];
+  for (let i = 0; i < ll.length - 1; i++) {
+    const a = ll[i], b = ll[i + 1];
+    pts.push(a);
+    if (Math.abs(a[1]) > 89.9 && Math.abs(b[1]) > 89.9) continue;
+    const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / pas);
+    for (let k = 1; k < n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  }
+  pts.push(ll[ll.length - 1]);
+  return pts;
+}
+
+// Un bord de plaque : seulement la partie de face ; il s'arrête net au bord du globe et reprend quand il revient devant.
+function traceLigne(pts, rp, g) {
+  const X = (x) => Math.round((g.cx + g.r * x) * 10) / 10, Y = (y) => Math.round((g.cy - g.r * y) * 10) / 10;
+  let s = "", av = null;
+  for (const p of pts) {
+    const q = projeter(p[0], p[1], rp);
+    if (av && (av.z >= 0) !== (q.z >= 0)) {
+      const t = av.z / (av.z - q.z);
+      let x = av.x + (q.x - av.x) * t, y = av.y + (q.y - av.y) * t;
+      const h = Math.hypot(x, y) || 1;
+      x /= h; y /= h;
+      s += (av.z >= 0 ? "L" : "M") + X(x) + " " + Y(y);
+    }
+    if (q.z >= 0) s += (av ? "L" : "M") + X(q.x) + " " + Y(q.y);
+    av = q;
+  }
+  return s;
+}
+
+export class DessinsTerre {
+  // globe : le Globe du palier (globe.js) ; cfg : planete.dessins (paliers.json, déjà filtré) ; appli : l'accueil
+  constructor(globe, cfg, appli) {
+    this.globe = globe; this.cfg = cfg; this.appli = appli;
+    this.g0 = globe.g;                                // le globe du palier (cx, cy, r) : l'orbite est réglée pour lui
+    this.couche = globe.couche;
+    this.id = globe.id + "-d";
+  }
+
+  // Dans la carte du globe : le ciel avant le globe ; l'orbite de devant, les plaques et le volcan après lui.
+  construire(carte, defs, apresDefs) {
+    const id = this.id, cfg = this.cfg;
+    defs.insertAdjacentHTML("beforeend",
+      `<radialGradient id="${id}-soleil"><stop offset="0" stop-color="#fff6d8"></stop><stop offset=".55" stop-color="#ffe7a1"></stop><stop offset="1" stop-color="#f2c75c"></stop></radialGradient>` +
+      `<radialGradient id="${id}-eclat"><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".35"></stop><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"></stop></radialGradient>` +
+      `<radialGradient id="${id}-lune" cx="32%" cy="30%" r="85%"><stop offset="0" stop-color="#e4e2dc"></stop><stop offset=".55" stop-color="#b9b7b0"></stop><stop offset="1" stop-color="#55575a"></stop></radialGradient>`);
+    this.devant = [];                                 // ce qui se pose par-dessus le globe (ajouté par poserDevant)
+
+    if (cfg.ciel) {
+      const c = cfg.ciel, page = this.appli.page(c.sujet) || "#";
+      this.ciel = svg("a", { class: "ciel", href: page, "aria-label": c.sujet });
+      this.orbite = svg("ellipse", { class: "orbite" });
+      // le Soleil : son haut est calé sur le haut de la fenêtre (placerSoleil), comme dans la maquette en 1280 x 800
+      const [sx, sy, sr] = c.soleil;
+      this.soleil0 = { x: sx, y: sy, r: sr };
+      this.gSoleil = svg("g", { class: "soleil" },
+        svg("circle", { r: sr * 2.1, fill: `url(#${id}-eclat)`, class: "eclat" }),
+        svg("circle", { r: sr, fill: `url(#${id}-soleil)`, class: "astre" }),
+        svg("circle", { r: sr + 6, class: "contour-survol" }),
+        svg("circle", { r: sr + 26, class: "prise" }));
+      // la Lune, éclairée du côté du Soleil : un croissant d'ombre en face (un disque décalé vers le Soleil, retiré)
+      this.luneClip = svg("circle");
+      this.nuitTrou = svg("circle", { fill: "#000" });
+      defs.append(svg("clipPath", { id: id + "-lune-clip" }, this.luneClip),
+        svg("mask", { id: id + "-nuit", maskUnits: "userSpaceOnUse", x: -2000, y: -2000, width: 6000, height: 6000 },
+          svg("rect", { x: -2000, y: -2000, width: 6000, height: 6000, fill: "#fff" }), this.nuitTrou));
+      this.lune = [svg("circle", { fill: `url(#${id}-lune)`, class: "astre" }),
+        svg("circle", { class: "nuit-lune", mask: `url(#${id}-nuit)`, "clip-path": `url(#${id}-lune-clip)` }),
+        svg("circle", { class: "contour-survol" }),
+        svg("circle", { class: "prise" })];
+      this.gLune = svg("g", { class: "lune" }, this.lune);
+      this.ciel.append(this.orbite, this.gSoleil, this.gLune);
+      apresDefs.after(this.ciel);
+      // la moitié de devant de l'orbite repasse par-dessus la Terre
+      this.devantRect = svg("rect");
+      defs.append(svg("clipPath", { id: id + "-devant" }, this.devantRect));
+      this.orbiteDevant = svg("ellipse", { class: "orbite", "clip-path": `url(#${id}-devant)` });
+      this.devant.push(this.orbiteDevant);
+      this.nomCiel = el("span", { class: "nom-dessin nom-ciel", "aria-hidden": "true", texte: c.sujet });
+      this.couche.append(this.nomCiel);
+      const enter = (quoi) => () => { this.etat("ciel", true); this.poserNomCiel(quoi); };
+      this.gSoleil.addEventListener("pointerenter", enter("soleil"));
+      this.gLune.addEventListener("pointerenter", enter("lune"));
+      this.ciel.addEventListener("pointerleave", () => this.etat("ciel", false));
+      this.ciel.addEventListener("focus", () => { this.etat("ciel", true); this.poserNomCiel("soleil"); });
+      this.ciel.addEventListener("blur", () => this.etat("ciel", false));
+      this.ciel.addEventListener("click", (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(c.sujet); });
+    }
+
+    if (cfg.volcan) {
+      const v = cfg.volcan;
+      this.disque = svg("circle");
+      defs.append(svg("clipPath", { id: id + "-disque" }, this.disque));
+      this.pPlaques = svg("path", { class: "trait" });
+      this.gPlaques = svg("g", { class: "plaques", "clip-path": `url(#${id}-disque)`, "aria-hidden": "true" }, this.pPlaques);
+      this.volcan = svg("a", { class: "volcan", href: this.appli.page(v.sujet) || "#", "aria-label": v.sujet + " (" + v.lieu + ")" },
+        svg("g", { class: "dessin", html: VOLCAN }), svg("circle", { cx: 0, cy: -18, r: 30, class: "prise" }));
+      this.devant.push(this.gPlaques, this.volcan);
+      this.nomVolcan = el("span", { class: "nom-dessin nom-volcan", "aria-hidden": "true", texte: v.sujet });
+      this.source = el("p", { class: "source-plaques", html: SOURCE });
+      this.couche.append(this.nomVolcan, this.source);
+      this.volcan.addEventListener("pointerenter", () => this.etat("volcan", true));
+      this.volcan.addEventListener("pointerleave", () => this.etat("volcan", false));
+      this.volcan.addEventListener("focus", () => this.etat("volcan", true));
+      this.volcan.addEventListener("blur", () => this.etat("volcan", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirVolcan) ; ici, Entrée au clavier seulement
+      this.volcan.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirVolcan(); });
+      // les bords des plaques : chargés tout de suite après le premier dessin (9 Ko, 4 Ko compressé)
+      this.appli.charger("donnees/" + v.plaques).then((p) => {
+        this.plaques = p.traits.map((r) => enPoints(r, p.u, 2));
+        this.clePlaques = null;
+        this.globe.rendre();
+      }).catch((err) => console.error(err));
+      // le volcan se signale une fois peu après l'arrivée, s'il est de face
+      // (après le vol qui amène le globe, s'il y en a un : le volcan est caché pendant le vol)
+      const essayer = () => {
+        if (this.globe.enVol) { this.signalDepart = setTimeout(essayer, 300); return; }
+        if (this.zVolcan > 0.35) this.signaler();
+      };
+      this.signalDepart = setTimeout(essayer, 1200);
+    }
+  }
+
+  // ce qui se pose par-dessus le globe, après sa lumière et son bord
+  poserDevant(carte) {
+    carte.append(...this.devant);
+  }
+
+  ouvrirVolcan() {
+    this.appli.ouvrirSujet(this.cfg.volcan.sujet);
+  }
+
+  // l'état d'un survol, sur la couche (styles.css, « Les dessins de la Terre »)
+  etat(quoi, oui) {
+    this.couche.classList.toggle("survol-" + quoi, oui);
+    if (quoi === "volcan") this.majPlaques();
+  }
+
+  // Le panneau d'une fiche s'ouvre (page) ou se ferme (null) : les plaques restent tant que leur fiche y est.
+  suivreLecteur(page) {
+    if (!this.cfg.volcan) return;
+    this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
+    this.majPlaques();
+  }
+
+  plaquesVues() {
+    return !!this.cfg.volcan && (this.couche.classList.contains("survol-volcan") || this.couche.classList.contains("plaques-ouvertes"));
+  }
+
+  majPlaques() {
+    this.clePlaques = null;
+    this.globe.rendre();
+  }
+
+  // le haut du Soleil reste calé sur le haut de la fenêtre (la scène couvre toute la fenêtre, le cadre est au centre)
+  placerSoleil() {
+    if (!this.gSoleil) return;
+    const dy = (this.appli.marges && this.appli.marges().dy) || 0, s = this.soleil0;
+    this.soleil = { x: s.x, y: s.y - dy, r: s.r };
+    this.gSoleil.setAttribute("transform", `translate(${s.x} ${Math.round((s.y - dy) * 10) / 10})`);
+    this.cleCiel = null;
+  }
+
+  poserNomCiel(quoi) {
+    const so = this.soleil, lu = this.luneVue;
+    if (quoi === "lune" && lu) this.poserNom(this.nomCiel, lu.x + lu.r + 16, lu.y);
+    else this.poserNom(this.nomCiel, so.x + so.r * Math.cos(50 * D) + 14, so.y + so.r * Math.sin(50 * D) + 12);
+  }
+
+  poserNom(e, x, y) {
+    e.style.left = Math.round(x) + "px";
+    e.style.top = Math.round(y) + "px";
+  }
+
+  // À chaque dessin du globe : la vue (cx, cy, r) et l'orientation (rp).
+  maj(rp, g, cle) {
+    if (this.ciel) {
+      if (!this.soleil) this.placerSoleil();
+      const cleCiel = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
+      if (cleCiel !== this.cleCiel) { this.cleCiel = cleCiel; this.majCiel(g); }
+    }
+    if (this.volcan) {
+      const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
+      // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
+      // dépasserait du globe près du bord)
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.volcan.setAttribute("transform", `translate(${x} ${y})`);
+      this.volcan.style.opacity = op.toFixed(2);
+      this.volcan.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomVolcan, x + 32, y - 20);
+      // il revient de face pendant que la Terre tourne seule : il se signale
+      if (this.zVolcan != null && this.zVolcan < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler();
+      this.zVolcan = p.z;
+      if (this.plaques && this.plaquesVues() && cle !== this.clePlaques) {
+        this.clePlaques = cle;
+        this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
+        this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
+      }
+    }
+  }
+
+  // l'orbite (une ellipse vue un peu de biais autour de la Terre) et la Lune, à l'échelle du globe
+  majCiel(g) {
+    const [rx0, ry0, angle] = this.cfg.ciel.orbite, k = g.r / this.g0.r, rx = rx0 * k, ry = ry0 * k;
+    for (const e of [this.orbite, this.orbiteDevant]) {
+      e.setAttribute("cx", g.cx); e.setAttribute("cy", g.cy); e.setAttribute("rx", rx); e.setAttribute("ry", ry);
+      e.setAttribute("transform", `rotate(${angle} ${g.cx} ${g.cy})`);
+    }
+    // (la découpe se fait dans le repère de l'ellipse, déjà tourné : la moitié du bas est celle de devant)
+    const d = this.devantRect;
+    d.setAttribute("x", g.cx - rx - 10); d.setAttribute("y", g.cy); d.setAttribute("width", 2 * rx + 20); d.setAttribute("height", ry + 10);
+    // la Lune posée sur la moitié de derrière, en haut à droite
+    const t = this.cfg.ciel.lune * D, a = angle * D, ex = rx * Math.cos(t), ey = ry * Math.sin(t);
+    const lu = { x: g.cx + ex * Math.cos(a) - ey * Math.sin(a), y: g.cy + ex * Math.sin(a) + ey * Math.cos(a), r: g.r * TAILLE_LUNE };
+    this.luneVue = lu;
+    const [astre, nuit, contour, prise] = this.lune;
+    for (const [c, r] of [[astre, lu.r], [nuit, lu.r], [contour, lu.r + 6], [prise, Math.max(lu.r + 18, 34)], [this.luneClip, lu.r]]) {
+      c.setAttribute("cx", lu.x.toFixed(1)); c.setAttribute("cy", lu.y.toFixed(1)); c.setAttribute("r", r.toFixed(1));
+    }
+    const so = this.soleil, dx = so.x - lu.x, dy = so.y - lu.y, n = Math.hypot(dx, dy) || 1, dec = lu.r * 0.62;
+    this.nuitTrou.setAttribute("cx", (lu.x + dx / n * dec).toFixed(1));
+    this.nuitTrou.setAttribute("cy", (lu.y + dy / n * dec).toFixed(1));
+    this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
+  }
+
+  // le contour jaune du volcan passe une fois (pas quand l'ordinateur demande moins d'animations)
+  signaler() {
+    if (calme() || !this.volcan) return;
+    const d = this.volcan.querySelector(".dessin");
+    this.volcan.classList.remove("signale");
+    void d.getBoundingClientRect();                   // pour que l'animation reparte du début
+    this.volcan.classList.add("signale");
+    clearTimeout(this.finSignal);
+    this.finSignal = setTimeout(() => this.volcan.classList.remove("signale"), 1700);
+  }
+
+  detruire() {
+    clearTimeout(this.signalDepart);
+    clearTimeout(this.finSignal);
+  }
+}
