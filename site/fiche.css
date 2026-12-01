@@ -111,12 +111,19 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-phrase:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
 /* la phrase atteinte depuis la frise : surlignée 3 secondes, puis le surlignage s'efface doucement */
 .f-phrase.fin-cible { transition: background 1s; }
+/* le passage qui compte le plus pour vivre sur Terre, en gras (01/12/2026) */
+.f-fort { font-weight: 650; }
 .f-bulle { position: fixed; z-index: 30; max-width: 300px; padding: 9px 12px; border-radius: 8px; background: var(--releve); border: 1px solid #4a535e; box-shadow: var(--ombre); font-size: 13px; line-height: 1.45; color: var(--encre-2); pointer-events: none; }
 .f-bulle b { display: block; color: var(--choix); font-size: 13.5px; margin-bottom: 2px; }
 /* une affirmation qui n'est pas celle de la science, à part dans un encadré (demande du 25/11/2026) */
 .f-autre { background: var(--releve); border-radius: 6px; padding: 10px 14px 12px; font-size: 15px; color: var(--encre-2); }
 .f-autre::before { content: "Une autre affirmation"; display: block; font-size: 13px; font-weight: 600; color: var(--encre-2); margin-bottom: 2px; }
 html.en-panneau .f-autre { background: var(--fond); }
+/* ce que la partie change pour la vie sur Terre, à part dans un encadré (01/12/2026) : texte à pleine
+   lisibilité, cadre fin, pour le distinguer de « Une autre affirmation », en gris */
+.f-nous { background: var(--surface); border: 1px solid var(--filet); border-radius: 6px; padding: 10px 14px 12px; font-size: 16px; }
+.f-nous::before { content: "Ce que ça change pour nous"; display: block; font-size: 13px; font-weight: 600; color: var(--encre-2); margin-bottom: 4px; }
+html.en-panneau .f-nous { background: var(--fond); }
 /* le texte des blocs « Comment on le sait » prend le gris de leur titre (demande du 25/11/2026) */
 .f-preuve { border-left: 2px solid var(--encre-2); padding-left: 14px; color: var(--encre-2); margin: 0 0 14px; }
 /* replié par défaut, ouvert d'un clic (demande du 25/11/2026) */
