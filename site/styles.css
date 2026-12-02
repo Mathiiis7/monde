@@ -401,8 +401,6 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .motte .d-racines { fill: none; stroke: #d9c49c; stroke-width: .9; stroke-linecap: round; }
 .motte .d-ver { fill: none; stroke: #e39a86; stroke-width: 2.2; stroke-linecap: round; }
 .motte .d-ombre { fill: #000; opacity: .22; }
-.motte .d-pousse { fill: #5aa35e; }
-.motte .d-pousse-ombre { fill: #3f8a52; }
 .motte .d-bord { fill: none; stroke: transparent; stroke-width: 1.3; stroke-linejoin: round; transition: stroke .2s; }
 .survol-motte .motte .d-bord, .motte-ouverte .motte .d-bord { stroke: var(--choix); }
 .survol-motte .motte .dessin { transform: scale(1.12); }

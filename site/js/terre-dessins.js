@@ -71,10 +71,11 @@ const CYCLES =
   '<path class="d-bord" d="M0 -52 Q8 -42 8 -38.5 A8 8 0 0 1 -8 -38.5 Q-8 -42 0 -52 Z M9 -8 Q9 -22 26 -21 Q26 -6 9 -8 Z M-26 -6 L-23 -16 L-17 -20 L-11 -17 L-8 -6 Z"></path>';
 
 // La motte de terre coupée en tranche (« Les sols »), dessinée pour Monde : l'herbe, la terre noire et ses racines, la
-// terre claire et son ver, la roche, une jeune pousse dessus ; le bas de la motte est sur le point (0, 0).
+// terre claire et son ver, la roche (sans la jeune pousse du croquis, retirée le 02/12/2026 : une plante, ce n'est pas
+// vraiment le sol) ; le bas de la motte est sur le point (0, 0).
 const MOTTE_HAUT = 'Q-8 -22.5 0 -21 Q8 -19.5 16 -21';
 const MOTTE =
-  '<g transform="scale(1.25)">' +
+  '<g transform="scale(1.5)">' +                      // 1,25 avec la pousse : sans elle, un peu plus grande
   '<path class="d-roche" d="M-16 0 L-16 -20 ' + MOTTE_HAUT + ' L16 0 Z"></path>' +
   '<path class="d-claire" d="M-16 -6 L-16 -20 ' + MOTTE_HAUT + ' L16 -7 Q8 -5 0 -6.5 Q-8 -8 -16 -6 Z"></path>' +
   '<path class="d-noire" d="M-16 -13 L-16 -20 ' + MOTTE_HAUT + ' L16 -14 Q8 -12 0 -13.5 Q-8 -15 -16 -13 Z"></path>' +
@@ -84,10 +85,6 @@ const MOTTE =
   '<path class="d-racines" d="M0.2 -20 Q-1 -16 -4 -13.5 M0.2 -19 Q2 -15.5 3 -11.5 M-1.8 -16.5 Q-5 -15.5 -7.5 -16.5"></path>' +
   '<path class="d-ver" d="M-12.5 -9.5 Q-10 -12 -7 -9.5 Q-4 -7 -1 -9.5"></path>' +
   '<path class="d-ombre" d="M0 -21 Q8 -19.5 16 -21 L16 0 L0 0 Z"></path>' +
-  '<g transform="translate(0 -20.5)">' +
-  '<path class="d-pousse" d="M-0.8 0 Q-1.6 -5.5 0 -9.5 L1.6 -8.9 Q0.4 -5 0.9 0 Z M0 -7.5 Q-8 -7.5 -9.5 -14.5 Q-1.5 -14.5 0 -7.5 Z"></path>' +
-  '<path class="d-pousse-ombre" d="M0.6 -8.5 Q1.6 -16.5 10 -16.5 Q8.5 -8.5 0.6 -8.5 Z"></path>' +
-  '</g>' +
   '<path class="d-bord" d="M-16 0 L-16 -20 ' + MOTTE_HAUT + ' L16 0 Z"></path>' +
   '</g>';
 
