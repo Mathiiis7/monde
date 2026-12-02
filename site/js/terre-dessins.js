@@ -8,7 +8,10 @@
 //     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan ;
 //   - un thermomètre planté dans le sol du Sahara (choix de Mathis, 02/12/2026), qui ouvre « Météo et climat » : comme le
 //     volcan et ses plaques, survolé ou la fiche ouverte, il fait apparaître sur les terres les cinq grands groupes de
-//     climats (carte de Beck et al., 2018) ; sous le volcan et sous l'air.
+//     climats (carte de Beck et al., 2018) ; sous le volcan et sous l'air ;
+//   - une queue de baleine à bosse dans l'Atlantique Sud (choix de Mathis, 02/12/2026), qui ouvre « Les océans » :
+//     survolée, ou la fiche ouverte, elle fait apparaître les grands courants de surface, chauds et froids (d'après la
+//     carte de la NOAA, JetStream), sous le volcan et ses plaques.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -42,6 +45,18 @@ const THERMO =
   '<path class="d-graduation" d="M6 -36 H10 M6 -30 H9 M6 -24 H10 M6 -18 H9"></path>' +
   '<path class="d-bord" d="M-4 -12 V-39 A4 4 0 0 1 4 -39 V-12 A7.5 7.5 0 1 1 -4 -12 Z"></path>';
 
+// La queue de baleine, qui sort de l'eau sur son point (0, 0 = la surface), dessinée pour Monde : même taille que le volcan.
+const BALEINE =
+  '<ellipse class="d-ecume" cx="0" cy="-1" rx="12" ry="3.2"></ellipse>' +
+  '<g class="d-ecume"><circle cx="-11" cy="-4" r="2.3"></circle><circle cx="10" cy="-5" r="2.7"></circle><circle cx="14.5" cy="-2.5" r="1.7"></circle></g>' +
+  '<path class="d-queue" d="M-3.6 -1 Q-3.6 -11 -2.3 -19 L2.3 -19 Q3.6 -11 3.6 -1 Z"></path>' +
+  '<path class="d-queue" d="M0 -17 Q-12 -21 -22 -40 Q-12 -37.5 -6 -35.5 Q-2 -34 0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q12 -21 0 -17 Z"></path>' +
+  '<path class="d-ombre" d="M0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q12 -21 0 -17 Z M0 -19 L2.3 -19 Q3.6 -11 3.6 -1 L0 -1 Z"></path>' +
+  '<path class="d-bord" d="M-3.6 -1 Q-3.6 -11 -2.5 -18 Q-13 -22 -22 -40 Q-12 -37.5 -6 -35.5 Q-2 -34 0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q13 -22 2.5 -18 Q3.6 -11 3.6 -1"></path>';
+
+// la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
+const SOURCE_COURANTS = 'D\'après la carte <a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">Major Ocean Currents</a> de la NOAA (JetStream), domaine public';
+
 // la source des bords des plaques, près d'eux quand ils sont dessinés (licence ODC-By, section 4.3 ; site/donnees/licences.md)
 const SOURCE = 'Bords des plaques : modèle PB2002 de Peter Bird (2003), d\'après <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius</a>, ' +
   'sous <a href="https://opendatacommons.org/licenses/by/1-0/">licence ODC Attribution</a>';
@@ -68,6 +83,21 @@ function enPoints(r, u, pas) {
   }
   pts.push(ll[ll.length - 1]);
   return pts;
+}
+
+// La pointe ouverte d'un courant, à son dernier point, dans le sens du trait ; seulement si ce bout est de face.
+function pointe(pts, rp, g) {
+  const n = pts.length, b = projeter(pts[n - 1][0], pts[n - 1][1], rp);
+  if (b.z < 0.12) return "";
+  let a = null;
+  for (let i = n - 2; i >= 0; i--) {
+    a = projeter(pts[i][0], pts[i][1], rp);
+    if (Math.hypot(a.x - b.x, a.y - b.y) * g.r > 3) break;     // assez loin du bout pour donner une direction
+  }
+  const bx = g.cx + g.r * b.x, by = g.cy - g.r * b.y, ax = g.cx + g.r * a.x, ay = g.cy - g.r * a.y;
+  const t = Math.atan2(by - ay, bx - ax), L = 6.5 * g.r / 221, R = (v) => Math.round(v * 10) / 10;
+  const bras = (d) => R(bx - L * Math.cos(t + d)) + " " + R(by - L * Math.sin(t + d));
+  return "M" + bras(0.55) + "L" + R(bx) + " " + R(by) + "L" + bras(-0.55);
 }
 
 // Un bord de plaque : seulement la partie de face ; il s'arrête net au bord du globe et reprend quand il revient devant.
@@ -146,6 +176,41 @@ export class DessinsTerre {
       this.ciel.addEventListener("focus", () => { this.etat("ciel", true); this.poserNomCiel("soleil"); });
       this.ciel.addEventListener("blur", () => this.etat("ciel", false));
       this.ciel.addEventListener("click", (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(c.sujet); });
+    }
+
+    // la queue de baleine ; les grands courants de surface (chauds, froids) sous tout le reste, visibles seulement quand
+    // elle est survolée ou que sa fiche est ouverte
+    if (cfg.ocean) {
+      const o = cfg.ocean;
+      this.disqueMer = svg("circle");
+      defs.append(svg("clipPath", { id: id + "-mer-vue" }, this.disqueMer));
+      this.pCourants = [svg("path", { class: "froid" }), svg("path", { class: "chaud" })];   // dans l'ordre de courants.json : 0 froid, 1 chaud
+      this.courants = svg("g", { class: "courants", "clip-path": `url(#${id}-mer-vue)`, "aria-hidden": "true" }, ...this.pCourants);
+      this.devant.unshift(this.courants);
+      this.baleine = svg("a", { class: "baleine", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: BALEINE }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
+      this.devant.push(this.baleine);
+      this.nomBaleine = el("span", { class: "nom-dessin nom-baleine", "aria-hidden": "true", texte: o.sujet });
+      this.legendeCourants = el("p", { class: "legende-courants", html: "Les grands courants de surface (schéma) :" +
+        '<span class="pastilles"><span class="pastille chaud"></span>chaud <span class="pastille froid"></span>froid</span><br>' + SOURCE_COURANTS });
+      this.couche.append(this.nomBaleine, this.legendeCourants);
+      this.baleine.addEventListener("pointerenter", () => this.etat("baleine", true));
+      this.baleine.addEventListener("pointerleave", () => this.etat("baleine", false));
+      this.baleine.addEventListener("focus", () => this.etat("baleine", true));
+      this.baleine.addEventListener("blur", () => this.etat("baleine", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirOcean) ; ici, Entrée au clavier seulement
+      this.baleine.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirOcean(); });
+      // les courants : chargés tout de suite après le premier dessin
+      this.appli.charger("donnees/" + o.donnees).then((c) => {
+        this.lignesCourants = c.traits.map((r) => ({ chaud: r[0], pts: enPoints(r, c.u, 2) }));
+        this.cleCourants = null;
+        this.globe.rendre();
+      }).catch((err) => console.error(err));
+      const essayerB = () => {
+        if (this.globe.enVol) { this.signalDepartB = setTimeout(essayerB, 300); return; }
+        if (this.zBaleine > 0.35) this.signaler("baleine");
+      };
+      this.signalDepartB = setTimeout(essayerB, 1800);
     }
 
     // le thermomètre, planté dans le sol comme le volcan ; les bandes de climat (les terres colorées par groupe) sous tout
@@ -256,6 +321,10 @@ export class DessinsTerre {
     if (this.cfg.climat) this.appli.ouvrirSujet(this.cfg.climat.sujet);
   }
 
+  ouvrirOcean() {
+    if (this.cfg.ocean) this.appli.ouvrirSujet(this.cfg.ocean.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -274,10 +343,12 @@ export class DessinsTerre {
     this.couche.classList.toggle("survol-" + quoi, oui);
     if (quoi === "volcan") this.majPlaques();
     if (quoi === "thermo") this.majClimat();
+    if (quoi === "baleine") this.majCourants();
   }
 
   // Le panneau d'une fiche s'ouvre (page) ou se ferme (null) : les plaques restent tant que leur fiche y est.
   suivreLecteur(page) {
+    if (this.courants) { this.couche.classList.toggle("courants-ouverts", !!page && page === this.appli.page(this.cfg.ocean.sujet)); this.majCourants(); }
     if (this.climat) { this.couche.classList.toggle("climat-ouvert", !!page && page === this.appli.page(this.cfg.climat.sujet)); this.majClimat(); }
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
@@ -295,6 +366,16 @@ export class DessinsTerre {
 
   majClimat() {
     this.cleBandes = null;
+    this.globe.rendre();
+  }
+
+  // les courants ne se dessinent que quand on les voit (baleine survolée ou sa fiche ouverte)
+  courantsVus() {
+    return !!this.courants && (this.couche.classList.contains("survol-baleine") || this.couche.classList.contains("courants-ouverts"));
+  }
+
+  majCourants() {
+    this.cleCourants = null;
     this.globe.rendre();
   }
 
@@ -334,6 +415,18 @@ export class DessinsTerre {
       const cleAir = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
       if (cleAir !== this.cleAir) { this.cleAir = cleAir; this.majAir(g); }
     }
+    if (this.baleine) {
+      const o = this.cfg.ocean, p = projeter(o.lon, o.lat, rp);
+      // sur son point ; elle s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.baleine.setAttribute("transform", `translate(${x} ${y})`);
+      this.baleine.style.opacity = op.toFixed(2);
+      this.baleine.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomBaleine, x + 30, y - 22);
+      if (this.zBaleine != null && this.zBaleine < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("baleine");
+      this.zBaleine = p.z;
+      if (this.lignesCourants && this.courantsVus() && cle !== this.cleCourants) { this.cleCourants = cle; this.majTracesCourants(rp, g); }
+    }
     if (this.thermo) {
       const t = this.cfg.climat, p = projeter(t.lon, t.lat, rp);
       // planté sur son point ; il s'efface en passant derrière la Terre, comme le volcan
@@ -364,6 +457,14 @@ export class DessinsTerre {
         this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
       }
     }
+  }
+
+  // les courants de face : un tracé par couleur, chaque courant fini par sa pointe
+  majTracesCourants(rp, g) {
+    this.disqueMer.setAttribute("cx", g.cx); this.disqueMer.setAttribute("cy", g.cy); this.disqueMer.setAttribute("r", g.r);
+    const d = ["", ""];
+    for (const l of this.lignesCourants) d[l.chaud] += traceLigne(l.pts, rp, g) + pointe(l.pts, rp, g);
+    this.pCourants.forEach((e, i) => e.setAttribute("d", d[i]));
   }
 
   // les bandes de climat : les terres de la carte (0,5 degré), en carreaux de face seulement, par groupe (climats.json :
@@ -427,7 +528,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -444,6 +545,7 @@ export class DessinsTerre {
   detruire() {
     clearTimeout(this.signalDepart);
     clearTimeout(this.signalDepartT);
+    clearTimeout(this.signalDepartB);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

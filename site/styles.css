@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -339,12 +339,43 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
 .scene.lit .source-plaques { right: auto; left: calc(24px - var(--dx, 0px)); max-width: calc(var(--w, 1280px) * .44 - 48px); }
 .source-plaques a { color: inherit; }
+/* la queue de baleine (« Les océans ») : survolée, ou sa fiche ouverte, les grands courants de surface apparaissent en
+   traits fins, comme les bords des plaques ; la souris les traverse */
+.courants { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.courants path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.courants .chaud { stroke: #e8825e; }
+.courants .froid { stroke: #8cc6ec; }
+.survol-baleine .courants, .courants-ouverts .courants { opacity: .95; }
+.baleine { cursor: pointer; outline: none; }
+.baleine .prise { fill: transparent; pointer-events: all; }
+.baleine .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.baleine .d-ecume { fill: #d3e2eb; }
+.baleine .d-queue { fill: #76838f; }
+.baleine .d-ombre { fill: #5d6975; }
+.baleine .d-bord { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .2s; }
+.survol-baleine .baleine .d-bord, .courants-ouverts .baleine .d-bord { stroke: var(--choix); }
+.survol-baleine .baleine .dessin { transform: scale(1.12); }
+.baleine.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.baleine.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+.legende-courants { position: absolute; z-index: 2; left: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.survol-baleine .legende-courants, .courants-ouverts .legende-courants { opacity: 1; pointer-events: auto; }
+.scene.lit .legende-courants { max-width: calc(var(--w, 1280px) * .44 - 48px); }
+.legende-courants a { color: inherit; }
+.legende-courants .pastilles { white-space: nowrap; margin-left: 6px; }
+.legende-courants .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; }
+.legende-courants .chaud { background: #e8825e; }
+.legende-courants .froid { background: #8cc6ec; }
+/* les légendes se posent au même endroit : un dessin survolé prend la place de ce que la fiche ouverte d'un autre montre */
+.survol-volcan .courants, .survol-thermo .courants { opacity: 0; }
+.survol-volcan .legende-courants, .survol-thermo .legende-courants { opacity: 0; pointer-events: none; }
+.survol-baleine .climat, .survol-baleine .plaques { opacity: 0; }
+.survol-baleine .legende-climat, .survol-baleine .source-plaques { opacity: 0; pointer-events: none; }
 /* l'air (« Ce qui rend la Terre habitable ») : seul l'anneau autour du globe attrape la souris ; survolé, il s'éclaire */
 .air { cursor: pointer; outline: none; transition: opacity .3s; }
 .couche[data-vol] .air { opacity: 0 !important; transition: none; }
@@ -356,5 +387,5 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 
 @media (prefers-reduced-motion: reduce) {
   .pin { transition: none; }
-  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .climat, .legende-climat, .air, .air .eclat, .air .contour-survol { transition: none; }
+  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .climat, .legende-climat, .baleine, .baleine .dessin, .courants, .legende-courants, .air, .air .eclat, .air .contour-survol { transition: none; }
 }

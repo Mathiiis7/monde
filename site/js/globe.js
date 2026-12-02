@@ -292,7 +292,7 @@ export class Globe {
       `<radialGradient id="${id}-lumiere" cx="35%" cy="29%" r="80%"><stop offset="0%" stop-color="#fff" stop-opacity=".19"></stop><stop offset="30%" stop-color="#fff" stop-opacity=".045"></stop><stop offset="60%" stop-color="#000" stop-opacity="0"></stop><stop offset="86%" stop-color="#000" stop-opacity=".2"></stop><stop offset="100%" stop-color="#000" stop-opacity=".5"></stop></radialGradient>`;
     this.carte.append(defs);
     // « La Terre » : le Soleil et la Lune derrière le globe, le volcan et les plaques devant (terre-dessins.js)
-    if (this.planete && this.cfg.dessins && (this.cfg.dessins.ciel || this.cfg.dessins.volcan || this.cfg.dessins.air || this.cfg.dessins.climat)) {
+    if (this.planete && this.cfg.dessins && (this.cfg.dessins.ciel || this.cfg.dessins.volcan || this.cfg.dessins.air || this.cfg.dessins.climat || this.cfg.dessins.ocean)) {
       this.dessins = new DessinsTerre(this, this.cfg.dessins, this.appli);
       this.dessins.construire(this.carte, defs, defs);
     }
@@ -615,8 +615,8 @@ export class Globe {
       // (un geste qui part du volcan ou de l'air et ne bouge pas l'ouvre : le pointeur est capturé, le clic n'irait pas
       // jusqu'à eux)
       const dessin = (sel) => !!(this.dessins && ev.target && ev.target.closest && ev.target.closest(sel));
-      const volcan = dessin(".volcan"), air = dessin(".air"), thermo = dessin(".thermo");
-      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p, volcan, air, thermo };
+      const volcan = dessin(".volcan"), air = dessin(".air"), thermo = dessin(".thermo"), baleine = dessin(".baleine");
+      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p, volcan, air, thermo, baleine };
       try { S.setPointerCapture(ev.pointerId); } catch (err) { /* pointeur simulé par un essai : rien à capturer */ }
     });
     S.addEventListener("pointermove", (ev) => {
@@ -650,6 +650,7 @@ export class Globe {
       if (gl && !gl.bouge && gl.volcan) this.dessins.ouvrirVolcan();
       else if (gl && !gl.bouge && gl.air) this.dessins.ouvrirAir();
       else if (gl && !gl.bouge && gl.thermo) this.dessins.ouvrirClimat();
+      else if (gl && !gl.bouge && gl.baleine) this.dessins.ouvrirOcean();
       if (!gl || gl.bouge || this.planete) return;
       if (gl.i == null) this.fermerCarte();
       else this.ouvrirCarte(gl.i, gl.p);
