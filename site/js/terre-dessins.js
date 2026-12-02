@@ -15,7 +15,9 @@
 //   - une goutte, une feuille et un rocher qui se suivent en rond, au cœur de l'Afrique (choix de l'auteur,
 //     02/12/2026 : un dessin qui montre un cycle), qui ouvrent « Les grands cycles » ; pas de calque au survol ;
 //   - une motte de terre coupée en tranche, dans les grandes plaines d'Amérique du Nord (choix du 02/12/2026 :
-//     des dessins tout autour du monde), qui ouvre « Les sols » ; pas de calque au survol.
+//     des dessins tout autour du monde), qui ouvre « Les sols » ; pas de calque au survol ;
+//   - un cyclone vu d'en haut, comme sur une photo de satellite, en mer des Philippines (choix du 02/12/2026), qui ouvre
+//     « Les risques naturels » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -87,6 +89,15 @@ const MOTTE =
   '<path class="d-ombre" d="M0 -21 Q8 -19.5 16 -21 L16 0 L0 0 Z"></path>' +
   '<path class="d-bord" d="M-16 0 L-16 -20 ' + MOTTE_HAUT + ' L16 0 Z"></path>' +
   '</g>';
+
+// Le cyclone vu d'en haut (« Les risques naturels »), dessiné pour Monde : centré sur son œil (0, 0), il tourne comme dans
+// l'hémisphère nord. Le contour jaune est tracé sous les nuages : seul son bord de dehors se voit.
+const CYCLONE_NUAGES = 'M15 -5.5Q15.9 -2.9 16.2 -1.6Q16.5 -0.2 16.7 1.2Q16.8 2.6 16.7 4.1Q16.6 5.5 16.3 7Q16 8.5 15.5 10Q14.9 11.5 14.1 12.9Q13.3 14.3 12.3 15.7Q11.2 17 9.9 18.2Q8.5 19.4 7 20.4Q5.4 21.4 3.6 22.2Q1.8 22.9 -0.1 23.4L-2.1 23.9Q1.8 22.4 3.5 21.4Q5.2 20.4 6.5 19.2Q7.9 18 9 16.7Q10.1 15.3 10.9 13.9Q11.6 12.5 12.1 11.1Q12.6 9.6 12.8 8.2Q12.9 6.9 12.9 5.6Q12.9 4.3 12.6 3.1Q12.4 1.9 11.9 0.9Q11.5 -0.2 11 -1.1Q10.5 -1.9 10 -2.7L9.4 -3.4ZM2.8 -15.8Q5.4 -15.3 6.7 -14.9Q8.1 -14.4 9.4 -13.9Q10.6 -13.3 11.9 -12.5Q13.1 -11.7 14.2 -10.7Q15.4 -9.6 16.4 -8.4Q17.4 -7.2 18.2 -5.8Q19.1 -4.4 19.7 -2.8Q20.3 -1.2 20.7 0.6Q21.1 2.3 21.2 4.2Q21.2 6 21 8Q20.8 9.9 20.2 11.8L19.7 13.8Q20.3 9.7 20.3 7.7Q20.3 5.8 19.9 3.9Q19.6 2.1 19 0.5Q18.3 -1.1 17.5 -2.4Q16.6 -3.8 15.6 -4.9Q14.6 -6.1 13.5 -6.9Q12.4 -7.8 11.3 -8.4Q10.1 -9 9 -9.4Q7.8 -9.7 6.7 -9.9Q5.6 -10.1 4.6 -10.1Q3.6 -10.1 2.7 -10L1.7 -9.8ZM-12.3 -10.3Q-10.5 -12.3 -9.5 -13.3Q-8.5 -14.2 -7.3 -15Q-6.2 -15.8 -4.9 -16.5Q-3.5 -17.2 -2.1 -17.7Q-0.7 -18.1 0.9 -18.4Q2.5 -18.7 4.1 -18.7Q5.7 -18.7 7.4 -18.4Q9.1 -18.2 10.8 -17.6Q12.5 -17.1 14.2 -16.2Q15.8 -15.4 17.4 -14.2Q19 -13.1 20.4 -11.6L21.8 -10.1Q18.5 -12.8 16.8 -13.7Q15.1 -14.7 13.4 -15.3Q11.6 -15.9 9.9 -16.1Q8.2 -16.4 6.6 -16.4Q5 -16.3 3.5 -16Q2.1 -15.7 0.8 -15.2Q-0.5 -14.6 -1.6 -14Q-2.7 -13.3 -3.6 -12.5Q-4.5 -11.7 -5.2 -10.8Q-5.9 -9.9 -6.4 -9Q-6.9 -8.1 -7.3 -7.3L-7.7 -6.4ZM-15 5.5Q-15.9 2.9 -16.2 1.6Q-16.5 0.2 -16.7 -1.2Q-16.8 -2.6 -16.7 -4.1Q-16.6 -5.5 -16.3 -7Q-16 -8.5 -15.5 -10Q-14.9 -11.5 -14.1 -12.9Q-13.3 -14.3 -12.3 -15.7Q-11.2 -17 -9.9 -18.2Q-8.5 -19.4 -7 -20.4Q-5.4 -21.4 -3.6 -22.2Q-1.8 -22.9 0.1 -23.4L2.1 -23.9Q-1.8 -22.4 -3.5 -21.4Q-5.2 -20.4 -6.5 -19.2Q-7.9 -18 -9 -16.7Q-10.1 -15.3 -10.9 -13.9Q-11.6 -12.5 -12.1 -11.1Q-12.6 -9.6 -12.8 -8.2Q-12.9 -6.9 -12.9 -5.6Q-12.9 -4.3 -12.6 -3.1Q-12.4 -1.9 -11.9 -0.9Q-11.5 0.2 -11 1.1Q-10.5 1.9 -10 2.7L-9.4 3.4ZM-2.8 15.8Q-5.4 15.3 -6.7 14.9Q-8.1 14.4 -9.4 13.9Q-10.6 13.3 -11.9 12.5Q-13.1 11.7 -14.2 10.7Q-15.4 9.6 -16.4 8.4Q-17.4 7.2 -18.2 5.8Q-19.1 4.4 -19.7 2.8Q-20.3 1.2 -20.7 -0.6Q-21.1 -2.3 -21.2 -4.2Q-21.2 -6 -21 -8Q-20.8 -9.9 -20.2 -11.8L-19.7 -13.8Q-20.3 -9.7 -20.3 -7.7Q-20.3 -5.8 -19.9 -3.9Q-19.6 -2.1 -19 -0.5Q-18.3 1.1 -17.5 2.4Q-16.6 3.8 -15.6 4.9Q-14.6 6.1 -13.5 6.9Q-12.4 7.8 -11.3 8.4Q-10.1 9 -9 9.4Q-7.8 9.7 -6.7 9.9Q-5.6 10.1 -4.6 10.1Q-3.6 10.1 -2.7 10L-1.7 9.8ZM12.3 10.3Q10.5 12.3 9.5 13.3Q8.5 14.2 7.3 15Q6.2 15.8 4.9 16.5Q3.5 17.2 2.1 17.7Q0.7 18.1 -0.9 18.4Q-2.5 18.7 -4.1 18.7Q-5.7 18.7 -7.4 18.4Q-9.1 18.2 -10.8 17.6Q-12.5 17.1 -14.2 16.2Q-15.8 15.4 -17.4 14.2Q-19 13.1 -20.4 11.6L-21.8 10.1Q-18.5 12.8 -16.8 13.7Q-15.1 14.7 -13.4 15.3Q-11.6 15.9 -9.9 16.1Q-8.2 16.4 -6.6 16.4Q-5 16.3 -3.5 16Q-2.1 15.7 -0.8 15.2Q0.5 14.6 1.6 14Q2.7 13.3 3.6 12.5Q4.5 11.7 5.2 10.8Q5.9 9.9 6.4 9Q6.9 8.1 7.3 7.3L7.7 6.4ZM-16.2 0a16.2 16.2 0 1 1 32.4 0a16.2 16.2 0 1 1 -32.4 0Z';
+const CYCLONE =
+  '<path class="d-bord" d="' + CYCLONE_NUAGES + '"></path>' +
+  '<path class="d-nuage" d="' + CYCLONE_NUAGES + '"></path>' +
+  '<path class="d-bande" d="M1.1 -1Q2.8 -1.1 3.6 -0.6Q4.5 -0.2 5.1 0.7Q5.7 1.7 5.8 2.9Q5.8 4.1 5.3 5.3Q4.7 6.5 3.7 7.5Q2.7 8.6 1.2 9.3Q-0.2 10.1 -2 10.3Q-3.8 10.5 -5.8 10Q-7.7 9.6 -9.5 8.4Q-11.4 7.2 -12.8 5.4Q-14.3 3.5 -15.1 1.1L-15.9 -1.4Q-14.1 3.4 -12.5 5.2Q-11 7 -9.1 8Q-7.2 9 -5.4 9.3Q-3.5 9.5 -1.8 9.2Q-0.2 8.8 1 8Q2.3 7.2 3 6.1Q3.7 5.1 3.9 4Q4.2 2.9 4 2Q3.9 1.1 3.4 0.5Q3 -0.1 2.5 -0.5Q2 -0.8 1.6 -0.9L1.1 -1ZM-0.6 -1.4Q-0.2 -2.9 0.5 -3.6Q1.2 -4.3 2.3 -4.6Q3.4 -5 4.5 -4.6Q5.7 -4.3 6.7 -3.4Q7.6 -2.5 8.3 -1.2Q9 0.1 9.3 1.7Q9.5 3.3 9.1 5.1Q8.8 6.9 7.8 8.6Q6.7 10.3 5.1 11.7Q3.4 13.1 1.1 13.9Q-1.1 14.7 -3.7 14.7L-6.3 14.7Q-1.1 14.4 1.1 13.5Q3.3 12.6 4.8 11.1Q6.3 9.7 7.2 8Q8 6.3 8.2 4.6Q8.3 2.9 7.9 1.5Q7.5 0.1 6.7 -1Q6 -2 5 -2.5Q4.1 -3.1 3.2 -3.2Q2.3 -3.3 1.5 -3.1Q0.8 -2.9 0.3 -2.5Q-0.1 -2.1 -0.3 -1.8L-0.6 -1.4ZM-1.5 0.1Q-2.9 -0.8 -3.3 -1.6Q-3.7 -2.5 -3.7 -3.6Q-3.7 -4.7 -3 -5.7Q-2.3 -6.7 -1.2 -7.4Q0 -8 1.4 -8.3Q2.9 -8.5 4.5 -8.3Q6.1 -8 7.7 -7.1Q9.2 -6.2 10.6 -4.7Q11.9 -3.2 12.7 -1.2Q13.5 0.8 13.5 3.2Q13.6 5.6 12.9 8L12.1 10.5Q13.4 5.5 13.2 3.1Q13 0.8 12.1 -1.1Q11.1 -3 9.8 -4.4Q8.4 -5.7 6.9 -6.3Q5.3 -7 3.9 -7.1Q2.4 -7.1 1.2 -6.7Q0 -6.3 -0.8 -5.6Q-1.7 -4.8 -2.1 -4Q-2.5 -3.2 -2.5 -2.4Q-2.5 -1.7 -2.3 -1.1Q-2.1 -0.5 -1.8 -0.2L-1.5 0.1ZM-0.4 1.5Q-1.6 2.5 -2.6 2.6Q-3.5 2.8 -4.6 2.4Q-5.6 2 -6.4 1.1Q-7.1 0.1 -7.4 -1.2Q-7.6 -2.4 -7.4 -3.9Q-7.2 -5.4 -6.5 -6.8Q-5.7 -8.3 -4.4 -9.5Q-3.1 -10.7 -1.2 -11.5Q0.6 -12.3 2.8 -12.4Q4.9 -12.6 7.2 -11.9Q9.5 -11.2 11.6 -9.7L13.7 -8.2Q9.4 -11 7.1 -11.6Q4.8 -12.1 2.7 -11.8Q0.6 -11.5 -1.1 -10.6Q-2.8 -9.8 -3.9 -8.5Q-5 -7.2 -5.5 -5.9Q-6 -4.5 -6 -3.2Q-6 -1.9 -5.5 -0.9Q-5.1 0.1 -4.4 0.7Q-3.8 1.4 -3.1 1.6Q-2.4 1.9 -1.8 1.8Q-1.2 1.8 -0.8 1.6L-0.4 1.5ZM1.3 0.8Q1.9 2.3 1.7 3.2Q1.6 4.2 0.9 5.1Q0.2 6 -0.9 6.4Q-2.1 6.8 -3.4 6.7Q-4.7 6.5 -6 5.9Q-7.3 5.2 -8.5 4.1Q-9.6 2.9 -10.4 1.3Q-11.1 -0.4 -11.3 -2.4Q-11.5 -4.4 -11 -6.5Q-10.4 -8.6 -9.1 -10.6Q-7.7 -12.5 -5.7 -14.1L-3.6 -15.6Q-7.6 -12.3 -8.8 -10.3Q-10 -8.3 -10.4 -6.2Q-10.8 -4.1 -10.5 -2.2Q-10.1 -0.4 -9.3 1.1Q-8.4 2.5 -7.3 3.4Q-6.1 4.4 -4.9 4.7Q-3.7 5.1 -2.6 5Q-1.5 4.9 -0.7 4.5Q0.1 4 0.6 3.4Q1.1 2.8 1.2 2.2Q1.4 1.7 1.3 1.2L1.3 0.8Z"></path>' +
+  '<circle class="d-coeur" r="4.4"></circle><circle class="d-oeil" r="2.9"></circle>';
 
 // la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
 const SOURCE_COURANTS = 'D\'après la carte <a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">Major Ocean Currents</a> de la NOAA (JetStream), domaine public';
@@ -325,6 +336,27 @@ export class DessinsTerre {
       this.signalDepartS = setTimeout(essayerS, 2400);
     }
 
+    // le cyclone vu d'en haut (« Les risques naturels ») : posé en mer des Philippines, sans calque
+    if (cfg.risques) {
+      const q = cfg.risques;
+      this.cyclone = svg("a", { class: "cyclone", href: this.appli.page(q.sujet) || "#", "aria-label": q.sujet + " (" + q.lieu + ")" },
+        svg("g", { class: "dessin", html: CYCLONE }), svg("circle", { cx: 0, cy: 0, r: 30, class: "prise" }));
+      this.devant.push(this.cyclone);
+      this.nomCyclone = el("span", { class: "nom-dessin nom-cyclone", "aria-hidden": "true", texte: q.sujet });
+      this.couche.append(this.nomCyclone);
+      this.cyclone.addEventListener("pointerenter", () => this.etat("cyclone", true));
+      this.cyclone.addEventListener("pointerleave", () => this.etat("cyclone", false));
+      this.cyclone.addEventListener("focus", () => this.etat("cyclone", true));
+      this.cyclone.addEventListener("blur", () => this.etat("cyclone", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirRisques) ; ici, Entrée au clavier seulement
+      this.cyclone.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirRisques(); });
+      const essayerR = () => {
+        if (this.globe.enVol) { this.signalDepartR = setTimeout(essayerR, 300); return; }
+        if (this.zCyclone > 0.35) this.signaler("cyclone");
+      };
+      this.signalDepartR = setTimeout(essayerR, 2700);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -409,6 +441,10 @@ export class DessinsTerre {
     if (this.cfg.sols) this.appli.ouvrirSujet(this.cfg.sols.sujet);
   }
 
+  ouvrirRisques() {
+    if (this.cfg.risques) this.appli.ouvrirSujet(this.cfg.risques.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -436,6 +472,7 @@ export class DessinsTerre {
     if (this.climat) { this.couche.classList.toggle("climat-ouvert", !!page && page === this.appli.page(this.cfg.climat.sujet)); this.majClimat(); }
     if (this.cycles) this.couche.classList.toggle("cycles-ouverts", !!page && page === this.appli.page(this.cfg.cycles.sujet));
     if (this.motte) this.couche.classList.toggle("motte-ouverte", !!page && page === this.appli.page(this.cfg.sols.sujet));
+    if (this.cyclone) this.couche.classList.toggle("cyclone-ouvert", !!page && page === this.appli.page(this.cfg.risques.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -547,6 +584,17 @@ export class DessinsTerre {
       if (this.zMotte != null && this.zMotte < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("motte");
       this.zMotte = p.z;
     }
+    if (this.cyclone) {
+      const q = this.cfg.risques, p = projeter(q.lon, q.lat, rp);
+      // centré sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.cyclone.setAttribute("transform", `translate(${x} ${y})`);
+      this.cyclone.style.opacity = op.toFixed(2);
+      this.cyclone.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomCyclone, x + 34, y);
+      if (this.zCyclone != null && this.zCyclone < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("cyclone");
+      this.zCyclone = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -636,7 +684,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -656,6 +704,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartB);
     clearTimeout(this.signalDepartC);
     clearTimeout(this.signalDepartS);
+    clearTimeout(this.signalDepartR);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
