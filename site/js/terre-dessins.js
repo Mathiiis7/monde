@@ -5,7 +5,10 @@
 //   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Une planète qui bouge » : survolé, il fait
 //     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau ;
 //   - l'air, la fine couche bleutée qui entoure le globe (choix de Mathis, 30/11/2026) : survolé, il s'éclaire ; il
-//     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan.
+//     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan ;
+//   - un thermomètre planté dans le sol du Sahara (choix de Mathis, 02/12/2026), qui ouvre « Météo et climat » : comme le
+//     volcan et ses plaques, survolé ou la fiche ouverte, il fait apparaître sur les terres les cinq grands groupes de
+//     climats (carte de Beck et al., 2018) ; sous le volcan et sous l'air.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -25,6 +28,19 @@ const VOLCAN =
   '<path class="d-ombre" d="M1 -25.6 L7 -24 L22 0 L5 0 Z"></path>' +
   '<path class="d-lave" d="M-6 -24.6 Q-3 -26.4 3 -25.8 L4 -22 Q2 -17 4 -11 Q1 -14 0 -19 Q-3 -15 -6 -9 Q-6 -17 -4 -21 Z"></path>' +
   '<path class="d-bord" d="M-22 0 L-7 -24 Q0 -27 7 -24 L22 0"></path>';
+
+// Les cinq grands groupes de climats de la carte de Beck et al. (2018), dans l'ordre de climats.json (1 à 5) : [couleur, nom]
+const ZONES = [["#2e9d62", "tropical"], ["#e3b341", "sec"], ["#8fbf4f", "tempéré"], ["#6f87d6", "froid"], ["#eef4fa", "polaire"]];
+const PAS_BANDES = 8;                               // degrés de longitude au plus d'un carreau (pour suivre la courbure du globe)
+const SOURCE_CLIMATS = 'Groupes de climats : carte de <a href="https://doi.org/10.1038/sdata.2018.214">Beck et al. (2018)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">licence CC BY 4.0</a>';
+
+// Le thermomètre, planté dans le sol sur son point (0, 0 = le pied), dessiné pour Monde : même taille que le volcan.
+const THERMO =
+  '<ellipse class="d-socle" cx="0" cy="-1" rx="9" ry="3"></ellipse>' +
+  '<path class="d-tube" d="M-4 -12 V-39 A4 4 0 0 1 4 -39 V-12 A7.5 7.5 0 1 1 -4 -12 Z"></path>' +
+  '<path class="d-mercure" d="M-1.6 -12 V-29 H1.6 V-12 A4.6 4.6 0 1 1 -1.6 -12 Z"></path>' +
+  '<path class="d-graduation" d="M6 -36 H10 M6 -30 H9 M6 -24 H10 M6 -18 H9"></path>' +
+  '<path class="d-bord" d="M-4 -12 V-39 A4 4 0 0 1 4 -39 V-12 A7.5 7.5 0 1 1 -4 -12 Z"></path>';
 
 // la source des bords des plaques, près d'eux quand ils sont dessinés (licence ODC-By, section 4.3 ; site/donnees/licences.md)
 const SOURCE = 'Bords des plaques : modèle PB2002 de Peter Bird (2003), d\'après <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius</a>, ' +
@@ -132,6 +148,42 @@ export class DessinsTerre {
       this.ciel.addEventListener("click", (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(c.sujet); });
     }
 
+    // le thermomètre, planté dans le sol comme le volcan ; les bandes de climat (les terres colorées par groupe) sous tout
+    // le reste, visibles seulement quand le thermomètre est survolé ou que sa fiche est ouverte
+    if (cfg.climat) {
+      const k = cfg.climat;
+      this.disqueClimat = svg("circle");
+      defs.append(svg("clipPath", { id: id + "-surface" }, this.disqueClimat));
+      this.pZones = ZONES.map(([couleur]) => svg("path", { fill: couleur, stroke: couleur, "stroke-width": ".5" }));
+      this.climat = svg("g", { class: "climat", "clip-path": `url(#${id}-surface)`, "aria-hidden": "true" }, ...this.pZones);
+      this.devant.unshift(this.climat);
+      this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
+        svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
+      this.devant.push(this.thermo);
+      this.nomThermo = el("span", { class: "nom-dessin nom-thermo", "aria-hidden": "true", texte: k.sujet });
+      this.legendeClimat = el("p", { class: "legende-climat", html: "Les grands groupes de climats<br><span class=\"pastilles\">" +
+        ZONES.map(([c, n]) => `<span class="pastille" style="background:${c}"></span>${n}`).join(" ") + "</span><br>" + SOURCE_CLIMATS });
+      this.couche.append(this.nomThermo, this.legendeClimat);
+      this.thermo.addEventListener("pointerenter", () => this.etat("thermo", true));
+      this.thermo.addEventListener("pointerleave", () => this.etat("thermo", false));
+      this.thermo.addEventListener("focus", () => this.etat("thermo", true));
+      this.thermo.addEventListener("blur", () => this.etat("thermo", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirClimat) ; ici, Entrée au clavier seulement
+      this.thermo.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirClimat(); });
+      // les terres de la carte des climats : chargées tout de suite après le premier dessin (39 Ko, une dizaine compressés)
+      this.appli.charger("donnees/" + k.donnees).then((c) => {
+        this.climats = c;
+        this.cleBandes = null;
+        this.globe.rendre();
+      }).catch((err) => console.error(err));
+      // le thermomètre se signale une fois peu après l'arrivée, s'il est de face
+      const essayerT = () => {
+        if (this.globe.enVol) { this.signalDepartT = setTimeout(essayerT, 300); return; }
+        if (this.zThermo > 0.35) this.signaler("thermo");
+      };
+      this.signalDepartT = setTimeout(essayerT, 1500);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -200,6 +252,10 @@ export class DessinsTerre {
     this.appli.ouvrirSujet(this.cfg.volcan.sujet);
   }
 
+  ouvrirClimat() {
+    if (this.cfg.climat) this.appli.ouvrirSujet(this.cfg.climat.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -217,10 +273,12 @@ export class DessinsTerre {
   etat(quoi, oui) {
     this.couche.classList.toggle("survol-" + quoi, oui);
     if (quoi === "volcan") this.majPlaques();
+    if (quoi === "thermo") this.majClimat();
   }
 
   // Le panneau d'une fiche s'ouvre (page) ou se ferme (null) : les plaques restent tant que leur fiche y est.
   suivreLecteur(page) {
+    if (this.climat) { this.couche.classList.toggle("climat-ouvert", !!page && page === this.appli.page(this.cfg.climat.sujet)); this.majClimat(); }
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -228,6 +286,16 @@ export class DessinsTerre {
 
   plaquesVues() {
     return !!this.cfg.volcan && (this.couche.classList.contains("survol-volcan") || this.couche.classList.contains("plaques-ouvertes"));
+  }
+
+  // les bandes de climat ne se dessinent que quand on les voit (thermomètre survolé ou sa fiche ouverte)
+  climatVu() {
+    return !!this.climat && (this.couche.classList.contains("survol-thermo") || this.couche.classList.contains("climat-ouvert"));
+  }
+
+  majClimat() {
+    this.cleBandes = null;
+    this.globe.rendre();
   }
 
   majPlaques() {
@@ -266,6 +334,18 @@ export class DessinsTerre {
       const cleAir = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
       if (cleAir !== this.cleAir) { this.cleAir = cleAir; this.majAir(g); }
     }
+    if (this.thermo) {
+      const t = this.cfg.climat, p = projeter(t.lon, t.lat, rp);
+      // planté sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.thermo.setAttribute("transform", `translate(${x} ${y})`);
+      this.thermo.style.opacity = op.toFixed(2);
+      this.thermo.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomThermo, x + 30, y - 22);
+      if (this.zThermo != null && this.zThermo < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("thermo");
+      this.zThermo = p.z;
+      if (this.climats && this.climatVu() && cle !== this.cleBandes) { this.cleBandes = cle; this.majBandes(rp, g); }
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -284,6 +364,27 @@ export class DessinsTerre {
         this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
       }
     }
+  }
+
+  // les bandes de climat : les terres de la carte (0,5 degré), en carreaux de face seulement, par groupe (climats.json :
+  // une suite « groupe, longueur » par ligne de la carte) ; le disque du globe coupe ce qui déborde au bord
+  majBandes(rp, g) {
+    this.disqueClimat.setAttribute("cx", g.cx); this.disqueClimat.setAttribute("cy", g.cy); this.disqueClimat.setAttribute("r", g.r);
+    const { u, lon0, lat0, lignes } = this.climats, R = (v) => Math.round(v * 10) / 10, d = ZONES.map(() => "");
+    const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R(g.cx + g.r * q.x), y: R(g.cy - g.r * q.y), z: q.z }; };
+    lignes.forEach((suite, i) => {
+      const haut = lat0 - i * u, bas = haut - u;
+      let lon = lon0;
+      for (let j = 0; j < suite.length; j += 2) {
+        const groupe = suite[j], fin = lon + suite[j + 1] * u;
+        if (groupe > 0) for (let a = lon; a < fin; a += PAS_BANDES) {
+          const b = Math.min(a + PAS_BANDES, fin), q = [pt(a, haut), pt(b, haut), pt(b, bas), pt(a, bas)];
+          if (q[0].z + q[1].z + q[2].z + q[3].z >= 0) d[groupe - 1] += "M" + q.map((v) => v.x + " " + v.y).join("L") + "Z";
+        }
+        lon = fin;
+      }
+    });
+    this.pZones.forEach((e, i) => e.setAttribute("d", d[i]));
   }
 
   // l'air suit le globe : la lueur jusqu'au bout du halo (r + 24), le contour et l'anneau qui attrape la souris au milieu
@@ -326,19 +427,23 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune du volcan passe une fois (pas quand l'ordinateur demande moins d'animations)
-  signaler() {
-    if (calme() || !this.volcan) return;
-    const d = this.volcan.querySelector(".dessin");
-    this.volcan.classList.remove("signale");
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre) passe une fois (pas quand l'ordinateur
+  // demande moins d'animations)
+  signaler(quoi = "volcan") {
+    const e = this[quoi];
+    if (calme() || !e) return;
+    const d = e.querySelector(".dessin");
+    e.classList.remove("signale");
     void d.getBoundingClientRect();                   // pour que l'animation reparte du début
-    this.volcan.classList.add("signale");
-    clearTimeout(this.finSignal);
-    this.finSignal = setTimeout(() => this.volcan.classList.remove("signale"), 1700);
+    e.classList.add("signale");
+    this.finSignal = this.finSignal || {};
+    clearTimeout(this.finSignal[quoi]);
+    this.finSignal[quoi] = setTimeout(() => e.classList.remove("signale"), 1700);
   }
 
   detruire() {
     clearTimeout(this.signalDepart);
-    clearTimeout(this.finSignal);
+    clearTimeout(this.signalDepartT);
+    for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -309,6 +309,29 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .volcan .d-bord { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .2s; }
 .survol-volcan .volcan .d-bord, .plaques-ouvertes .volcan .d-bord { stroke: var(--choix); }
 .survol-volcan .volcan .dessin { transform: scale(1.12); }
+/* le thermomètre (« Météo et climat ») : planté dans le sol comme le volcan ; survolé, ou sa fiche ouverte, les terres se
+   colorent par groupe de climat (sous le volcan et ses plaques) ; la souris les traverse */
+.climat { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.climat * { pointer-events: none; }
+.survol-thermo .climat, .climat-ouvert .climat { opacity: .6; }
+.thermo { cursor: pointer; outline: none; }
+.thermo .prise { fill: transparent; pointer-events: all; }
+.thermo .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.thermo .d-socle { fill: #7a5638; }
+.thermo .d-tube { fill: #e6ebf0; }
+.thermo .d-mercure { fill: #e0462f; }
+.thermo .d-graduation { fill: none; stroke: #e6ebf0; stroke-width: 1.4; stroke-linecap: round; }
+.thermo .d-bord { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .2s; }
+.survol-thermo .thermo .d-bord, .climat-ouvert .thermo .d-bord { stroke: var(--choix); }
+.survol-thermo .thermo .dessin { transform: scale(1.12); }
+.thermo.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.thermo.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+.legende-climat { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; max-width: 460px; font-size: 12.5px; line-height: 1.7; text-align: right; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.survol-thermo .legende-climat, .climat-ouvert .legende-climat { opacity: 1; pointer-events: auto; }
+.scene.lit .legende-climat { right: auto; left: calc(24px - var(--dx, 0px)); text-align: left; max-width: calc(var(--w, 1280px) * .44 - 48px); }
+.legende-climat a { color: inherit; }
+.legende-climat .pastilles { white-space: nowrap; }
+.legende-climat .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; }
 /* il se signale quand il revient de face (le volcan n'est visible qu'environ 40 % du temps quand la Terre tourne) */
 .volcan.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
 .volcan.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
@@ -316,7 +339,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
@@ -333,5 +356,5 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 
 @media (prefers-reduced-motion: reduce) {
   .pin { transition: none; }
-  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .air, .air .eclat, .air .contour-survol { transition: none; }
+  .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .climat, .legende-climat, .air, .air .eclat, .air .contour-survol { transition: none; }
 }
