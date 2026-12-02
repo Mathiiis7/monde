@@ -11,7 +11,9 @@
 //     climats (carte de Beck et al., 2018) ; sous le volcan et sous l'air ;
 //   - une queue de baleine à bosse dans l'Atlantique Sud (choix de Mathis, 02/12/2026), qui ouvre « Les océans » :
 //     survolée, ou la fiche ouverte, elle fait apparaître les grands courants de surface, chauds et froids (d'après la
-//     carte de la NOAA, JetStream), sous le volcan et ses plaques.
+//     carte de la NOAA, JetStream), sous le volcan et ses plaques ;
+//   - une goutte, une feuille et un rocher qui se suivent en rond, au cœur de l'Afrique (choix de Mathis,
+//     02/12/2026 : un dessin qui montre un cycle), qui ouvrent « Les grands cycles » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -53,6 +55,18 @@ const BALEINE =
   '<path class="d-queue" d="M0 -17 Q-12 -21 -22 -40 Q-12 -37.5 -6 -35.5 Q-2 -34 0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q12 -21 0 -17 Z"></path>' +
   '<path class="d-ombre" d="M0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q12 -21 0 -17 Z M0 -19 L2.3 -19 Q3.6 -11 3.6 -1 L0 -1 Z"></path>' +
   '<path class="d-bord" d="M-3.6 -1 Q-3.6 -11 -2.5 -18 Q-13 -22 -22 -40 Q-12 -37.5 -6 -35.5 Q-2 -34 0 -31 Q2 -34 6 -35.5 Q12 -37.5 22 -40 Q13 -22 2.5 -18 Q3.6 -11 3.6 -1"></path>';
+
+// La goutte, la feuille et le rocher qui se suivent en rond (« Les grands cycles »), dessinés pour Monde ; le bas du
+// rond est près du point (0, 0).
+const CYCLES =
+  '<path class="d-goutte" d="M0 -52 Q8 -42 8 -38.5 A8 8 0 0 1 -8 -38.5 Q-8 -42 0 -52 Z"></path>' +
+  '<path class="d-goutte-ombre" d="M0 -52 Q8 -42 8 -38.5 A8 8 0 0 1 0 -30.5 Z"></path>' +
+  '<path class="d-feuille" d="M9 -8 Q9 -22 26 -21 Q26 -6 9 -8 Z"></path>' +
+  '<path class="d-feuille-ombre" d="M9 -8 L26 -21 Q26 -6 9 -8 Z"></path>' +
+  '<path class="d-roche" d="M-26 -6 L-23 -16 L-17 -20 L-11 -17 L-8 -6 Z"></path>' +
+  '<path class="d-roche-ombre" d="M-17 -20 L-11 -17 L-8 -6 H-17 L-14 -13 Z"></path>' +
+  '<path class="d-fleche" d="M11.3 -42.1A21.3 21.3 0 0 1 19.1 -33.3L20.6 -34.0L19.3 -27.1L14.5 -31.0L15.9 -31.8A17.7 17.7 0 0 0 9.4 -39.0Z M9.7 -5.0A21.3 21.3 0 0 1 -4.1 -3.1L-4.4 -1.5L-9.2 -6.8L-3.1 -8.2L-3.4 -6.6A17.7 17.7 0 0 0 8.0 -8.2Z M-21.1 -27.0A21.3 21.3 0 0 1 -15.8 -38.3L-17.0 -39.3L-10.0 -40.7L-11.9 -34.8L-13.2 -35.8A17.7 17.7 0 0 0 -17.5 -26.5Z"></path>' +
+  '<path class="d-bord" d="M0 -52 Q8 -42 8 -38.5 A8 8 0 0 1 -8 -38.5 Q-8 -42 0 -52 Z M9 -8 Q9 -22 26 -21 Q26 -6 9 -8 Z M-26 -6 L-23 -16 L-17 -20 L-11 -17 L-8 -6 Z"></path>';
 
 // la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
 const SOURCE_COURANTS = 'D\'après la carte <a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">Major Ocean Currents</a> de la NOAA (JetStream), domaine public';
@@ -249,6 +263,27 @@ export class DessinsTerre {
       this.signalDepartT = setTimeout(essayerT, 1500);
     }
 
+    // la goutte, la feuille et le rocher en rond (« Les grands cycles ») : posés au cœur de l'Afrique, sans calque
+    if (cfg.cycles) {
+      const y = cfg.cycles;
+      this.cycles = svg("a", { class: "cycles", href: this.appli.page(y.sujet) || "#", "aria-label": y.sujet + " (" + y.lieu + ")" },
+        svg("g", { class: "dessin", html: CYCLES }), svg("circle", { cx: 0, cy: -24, r: 30, class: "prise" }));
+      this.devant.push(this.cycles);
+      this.nomCycles = el("span", { class: "nom-dessin nom-cycles", "aria-hidden": "true", texte: y.sujet });
+      this.couche.append(this.nomCycles);
+      this.cycles.addEventListener("pointerenter", () => this.etat("cycles", true));
+      this.cycles.addEventListener("pointerleave", () => this.etat("cycles", false));
+      this.cycles.addEventListener("focus", () => this.etat("cycles", true));
+      this.cycles.addEventListener("blur", () => this.etat("cycles", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirCycles) ; ici, Entrée au clavier seulement
+      this.cycles.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirCycles(); });
+      const essayerC = () => {
+        if (this.globe.enVol) { this.signalDepartC = setTimeout(essayerC, 300); return; }
+        if (this.zCycles > 0.35) this.signaler("cycles");
+      };
+      this.signalDepartC = setTimeout(essayerC, 2100);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -325,6 +360,10 @@ export class DessinsTerre {
     if (this.cfg.ocean) this.appli.ouvrirSujet(this.cfg.ocean.sujet);
   }
 
+  ouvrirCycles() {
+    if (this.cfg.cycles) this.appli.ouvrirSujet(this.cfg.cycles.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -350,6 +389,7 @@ export class DessinsTerre {
   suivreLecteur(page) {
     if (this.courants) { this.couche.classList.toggle("courants-ouverts", !!page && page === this.appli.page(this.cfg.ocean.sujet)); this.majCourants(); }
     if (this.climat) { this.couche.classList.toggle("climat-ouvert", !!page && page === this.appli.page(this.cfg.climat.sujet)); this.majClimat(); }
+    if (this.cycles) this.couche.classList.toggle("cycles-ouverts", !!page && page === this.appli.page(this.cfg.cycles.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -438,6 +478,17 @@ export class DessinsTerre {
       if (this.zThermo != null && this.zThermo < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("thermo");
       this.zThermo = p.z;
       if (this.climats && this.climatVu() && cle !== this.cleBandes) { this.cleBandes = cle; this.majBandes(rp, g); }
+    }
+    if (this.cycles) {
+      const y0 = this.cfg.cycles, p = projeter(y0.lon, y0.lat, rp);
+      // sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.cycles.setAttribute("transform", `translate(${x} ${y})`);
+      this.cycles.style.opacity = op.toFixed(2);
+      this.cycles.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomCycles, x + 32, y - 24);
+      if (this.zCycles != null && this.zCycles < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("cycles");
+      this.zCycles = p.z;
     }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
@@ -528,7 +579,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -546,6 +597,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepart);
     clearTimeout(this.signalDepartT);
     clearTimeout(this.signalDepartB);
+    clearTimeout(this.signalDepartC);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
