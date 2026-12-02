@@ -13,7 +13,9 @@
 //     survolée, ou la fiche ouverte, elle fait apparaître les grands courants de surface, chauds et froids (d'après la
 //     carte de la NOAA, JetStream), sous le volcan et ses plaques ;
 //   - une goutte, une feuille et un rocher qui se suivent en rond, au cœur de l'Afrique (choix de Mathis,
-//     02/12/2026 : un dessin qui montre un cycle), qui ouvrent « Les grands cycles » ; pas de calque au survol.
+//     02/12/2026 : un dessin qui montre un cycle), qui ouvrent « Les grands cycles » ; pas de calque au survol ;
+//   - une motte de terre coupée en tranche, dans les grandes plaines d'Amérique du Nord (choix du 02/12/2026 :
+//     des dessins tout autour du monde), qui ouvre « Les sols » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -67,6 +69,27 @@ const CYCLES =
   '<path class="d-roche-ombre" d="M-17 -20 L-11 -17 L-8 -6 H-17 L-14 -13 Z"></path>' +
   '<path class="d-fleche" d="M11.3 -42.1A21.3 21.3 0 0 1 19.1 -33.3L20.6 -34.0L19.3 -27.1L14.5 -31.0L15.9 -31.8A17.7 17.7 0 0 0 9.4 -39.0Z M9.7 -5.0A21.3 21.3 0 0 1 -4.1 -3.1L-4.4 -1.5L-9.2 -6.8L-3.1 -8.2L-3.4 -6.6A17.7 17.7 0 0 0 8.0 -8.2Z M-21.1 -27.0A21.3 21.3 0 0 1 -15.8 -38.3L-17.0 -39.3L-10.0 -40.7L-11.9 -34.8L-13.2 -35.8A17.7 17.7 0 0 0 -17.5 -26.5Z"></path>' +
   '<path class="d-bord" d="M0 -52 Q8 -42 8 -38.5 A8 8 0 0 1 -8 -38.5 Q-8 -42 0 -52 Z M9 -8 Q9 -22 26 -21 Q26 -6 9 -8 Z M-26 -6 L-23 -16 L-17 -20 L-11 -17 L-8 -6 Z"></path>';
+
+// La motte de terre coupée en tranche (« Les sols »), dessinée pour Monde : l'herbe, la terre noire et ses racines, la
+// terre claire et son ver, la roche, une jeune pousse dessus ; le bas de la motte est sur le point (0, 0).
+const MOTTE_HAUT = 'Q-8 -22.5 0 -21 Q8 -19.5 16 -21';
+const MOTTE =
+  '<g transform="scale(1.25)">' +
+  '<path class="d-roche" d="M-16 0 L-16 -20 ' + MOTTE_HAUT + ' L16 0 Z"></path>' +
+  '<path class="d-claire" d="M-16 -6 L-16 -20 ' + MOTTE_HAUT + ' L16 -7 Q8 -5 0 -6.5 Q-8 -8 -16 -6 Z"></path>' +
+  '<path class="d-noire" d="M-16 -13 L-16 -20 ' + MOTTE_HAUT + ' L16 -14 Q8 -12 0 -13.5 Q-8 -15 -16 -13 Z"></path>' +
+  '<path class="d-herbe" d="M-16 -18 L-16 -20 ' + MOTTE_HAUT + ' L16 -18.5 Q8 -17 0 -18.5 Q-8 -20 -16 -18 Z"></path>' +
+  '<g class="d-cailloux"><circle cx="-9" cy="-3" r="2"></circle><circle cx="5" cy="-2.5" r="2.4"></circle><circle cx="11.5" cy="-4" r="1.5"></circle></g>' +
+  '<circle class="d-gravier" cx="9" cy="-9.5" r="1.2"></circle>' +
+  '<path class="d-racines" d="M0.2 -20 Q-1 -16 -4 -13.5 M0.2 -19 Q2 -15.5 3 -11.5 M-1.8 -16.5 Q-5 -15.5 -7.5 -16.5"></path>' +
+  '<path class="d-ver" d="M-12.5 -9.5 Q-10 -12 -7 -9.5 Q-4 -7 -1 -9.5"></path>' +
+  '<path class="d-ombre" d="M0 -21 Q8 -19.5 16 -21 L16 0 L0 0 Z"></path>' +
+  '<g transform="translate(0 -20.5)">' +
+  '<path class="d-pousse" d="M-0.8 0 Q-1.6 -5.5 0 -9.5 L1.6 -8.9 Q0.4 -5 0.9 0 Z M0 -7.5 Q-8 -7.5 -9.5 -14.5 Q-1.5 -14.5 0 -7.5 Z"></path>' +
+  '<path class="d-pousse-ombre" d="M0.6 -8.5 Q1.6 -16.5 10 -16.5 Q8.5 -8.5 0.6 -8.5 Z"></path>' +
+  '</g>' +
+  '<path class="d-bord" d="M-16 0 L-16 -20 ' + MOTTE_HAUT + ' L16 0 Z"></path>' +
+  '</g>';
 
 // la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
 const SOURCE_COURANTS = 'D\'après la carte <a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">Major Ocean Currents</a> de la NOAA (JetStream), domaine public';
@@ -284,6 +307,27 @@ export class DessinsTerre {
       this.signalDepartC = setTimeout(essayerC, 2100);
     }
 
+    // la motte de terre coupée en tranche (« Les sols ») : posée dans les grandes plaines d'Amérique du Nord, sans calque
+    if (cfg.sols) {
+      const s = cfg.sols;
+      this.motte = svg("a", { class: "motte", href: this.appli.page(s.sujet) || "#", "aria-label": s.sujet + " (" + s.lieu + ")" },
+        svg("g", { class: "dessin", html: MOTTE }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
+      this.devant.push(this.motte);
+      this.nomMotte = el("span", { class: "nom-dessin nom-motte", "aria-hidden": "true", texte: s.sujet });
+      this.couche.append(this.nomMotte);
+      this.motte.addEventListener("pointerenter", () => this.etat("motte", true));
+      this.motte.addEventListener("pointerleave", () => this.etat("motte", false));
+      this.motte.addEventListener("focus", () => this.etat("motte", true));
+      this.motte.addEventListener("blur", () => this.etat("motte", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirSols) ; ici, Entrée au clavier seulement
+      this.motte.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirSols(); });
+      const essayerS = () => {
+        if (this.globe.enVol) { this.signalDepartS = setTimeout(essayerS, 300); return; }
+        if (this.zMotte > 0.35) this.signaler("motte");
+      };
+      this.signalDepartS = setTimeout(essayerS, 2400);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -364,6 +408,10 @@ export class DessinsTerre {
     if (this.cfg.cycles) this.appli.ouvrirSujet(this.cfg.cycles.sujet);
   }
 
+  ouvrirSols() {
+    if (this.cfg.sols) this.appli.ouvrirSujet(this.cfg.sols.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -390,6 +438,7 @@ export class DessinsTerre {
     if (this.courants) { this.couche.classList.toggle("courants-ouverts", !!page && page === this.appli.page(this.cfg.ocean.sujet)); this.majCourants(); }
     if (this.climat) { this.couche.classList.toggle("climat-ouvert", !!page && page === this.appli.page(this.cfg.climat.sujet)); this.majClimat(); }
     if (this.cycles) this.couche.classList.toggle("cycles-ouverts", !!page && page === this.appli.page(this.cfg.cycles.sujet));
+    if (this.motte) this.couche.classList.toggle("motte-ouverte", !!page && page === this.appli.page(this.cfg.sols.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -490,6 +539,17 @@ export class DessinsTerre {
       if (this.zCycles != null && this.zCycles < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("cycles");
       this.zCycles = p.z;
     }
+    if (this.motte) {
+      const s = this.cfg.sols, p = projeter(s.lon, s.lat, rp);
+      // sur son point ; elle s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.motte.setAttribute("transform", `translate(${x} ${y})`);
+      this.motte.style.opacity = op.toFixed(2);
+      this.motte.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomMotte, x + 32, y - 22);
+      if (this.zMotte != null && this.zMotte < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("motte");
+      this.zMotte = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -579,7 +639,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -598,6 +658,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartT);
     clearTimeout(this.signalDepartB);
     clearTimeout(this.signalDepartC);
+    clearTimeout(this.signalDepartS);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

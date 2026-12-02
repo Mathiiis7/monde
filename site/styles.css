@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -339,7 +339,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
@@ -387,6 +387,27 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .survol-cycles .cycles .dessin { transform: scale(1.12); }
 .cycles.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
 .cycles.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* la motte de terre coupée en tranche (« Les sols ») : pas de calque, le nom et le contour jaune ; le dessin est agrandi
+   d'un quart, son contour est donc un peu plus fin pour paraître comme les autres */
+.motte { cursor: pointer; outline: none; }
+.motte .prise { fill: transparent; pointer-events: all; }
+.motte .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.motte .d-roche { fill: #8f979f; }
+.motte .d-claire { fill: #b08a5e; }
+.motte .d-noire { fill: #4e3727; }
+.motte .d-herbe { fill: #5aa35e; }
+.motte .d-cailloux { fill: #6b737c; }
+.motte .d-gravier { fill: #8f979f; }
+.motte .d-racines { fill: none; stroke: #d9c49c; stroke-width: .9; stroke-linecap: round; }
+.motte .d-ver { fill: none; stroke: #e39a86; stroke-width: 2.2; stroke-linecap: round; }
+.motte .d-ombre { fill: #000; opacity: .22; }
+.motte .d-pousse { fill: #5aa35e; }
+.motte .d-pousse-ombre { fill: #3f8a52; }
+.motte .d-bord { fill: none; stroke: transparent; stroke-width: 1.3; stroke-linejoin: round; transition: stroke .2s; }
+.survol-motte .motte .d-bord, .motte-ouverte .motte .d-bord { stroke: var(--choix); }
+.survol-motte .motte .dessin { transform: scale(1.12); }
+.motte.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.motte.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
 /* les légendes se posent au même endroit : un dessin survolé prend la place de ce que la fiche ouverte d'un autre montre */
 .survol-volcan .courants, .survol-thermo .courants { opacity: 0; }
 .survol-volcan .legende-courants, .survol-thermo .legende-courants { opacity: 0; pointer-events: none; }
