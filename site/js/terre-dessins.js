@@ -1,18 +1,18 @@
-// Les dessins de l'écran « La Terre » qui ouvrent ses fiches (maquette validée par Mathis le 30/11/2026,
+// Les dessins de l'écran « La Terre » qui ouvrent ses fiches (maquette validée par l'auteur le 30/11/2026,
 // outils/maquette/terre-dessins/version-finie.html) :
 //   - un grand Soleil coupé par le haut de la fenêtre, d'où vient la lumière du globe, et la Lune à sa vraie taille par
 //     rapport à la Terre (pas à sa vraie distance) sur son orbite en pointillé : ils ouvrent « La Terre dans l'espace » ;
 //   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Une planète qui bouge » : survolé, il fait
 //     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau ;
-//   - l'air, la fine couche bleutée qui entoure le globe (choix de Mathis, 30/11/2026) : survolé, il s'éclaire ; il
+//   - l'air, la fine couche bleutée qui entoure le globe (choix de l'auteur, 30/11/2026) : survolé, il s'éclaire ; il
 //     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan ;
-//   - un thermomètre planté dans le sol du Sahara (choix de Mathis, 02/12/2026), qui ouvre « Météo et climat » : comme le
+//   - un thermomètre planté dans le sol du Sahara (choix de l'auteur, 02/12/2026), qui ouvre « Météo et climat » : comme le
 //     volcan et ses plaques, survolé ou la fiche ouverte, il fait apparaître sur les terres les cinq grands groupes de
 //     climats (carte de Beck et al., 2018) ; sous le volcan et sous l'air ;
-//   - une queue de baleine à bosse dans l'Atlantique Sud (choix de Mathis, 02/12/2026), qui ouvre « Les océans » :
+//   - une queue de baleine à bosse dans l'Atlantique Sud (choix de l'auteur, 02/12/2026), qui ouvre « Les océans » :
 //     survolée, ou la fiche ouverte, elle fait apparaître les grands courants de surface, chauds et froids (d'après la
 //     carte de la NOAA, JetStream), sous le volcan et ses plaques ;
-//   - une goutte, une feuille et un rocher qui se suivent en rond, au cœur de l'Afrique (choix de Mathis,
+//   - une goutte, une feuille et un rocher qui se suivent en rond, au cœur de l'Afrique (choix de l'auteur,
 //     02/12/2026 : un dessin qui montre un cycle), qui ouvrent « Les grands cycles » ; pas de calque au survol ;
 //   - une motte de terre coupée en tranche, dans les grandes plaines d'Amérique du Nord (choix du 02/12/2026 :
 //     des dessins tout autour du monde), qui ouvre « Les sols » ; pas de calque au survol.

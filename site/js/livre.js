@@ -4,7 +4,7 @@
 // temps ») : un clic, ou Entrée, ouvre la couverture, puis la fiche arrive dans le panneau de droite de l'accueil
 // (accueil.js, ouvrirLecteur) et le livre ouvert se range à gauche ; la croix et Échap referment.
 // Depuis le 26/11/2026 (maquettes outils/maquette/livre/pages.html et croquis.html) : le titre seul sur la couverture
-// (la frise dorée dessous retirée le même jour, demande de Mathis) ; ouvert, un dessin par étape de la fiche sur la page de droite (site/dessins/livre/,
+// (la frise dorée dessous retirée le même jour, demande de l'auteur) ; ouvert, un dessin par étape de la fiche sur la page de droite (site/dessins/livre/,
 // écrits par outils/site/faire-planches.mjs), de fausses lignes à gauche. Quand la fiche change d'étape, elle prévient
 // l'accueil, qui le dit au livre (etape) : une feuille tourne vers l'avant ou vers l'arrière et montre le dessin de l'étape.
 import { el, calme } from "./outils.js";

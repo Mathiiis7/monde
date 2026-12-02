@@ -277,7 +277,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .lieu.batiment:hover { fill: #fff6d8; }
 .lieu.batiment.choisi { fill: var(--choix); }
 
-/* Les dessins de la Terre (terre-dessins.js ; maquette validée par Mathis le 30/11/2026) : le Soleil et la Lune ouvrent
+/* Les dessins de la Terre (terre-dessins.js ; maquette validée par l'auteur le 30/11/2026) : le Soleil et la Lune ouvrent
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */

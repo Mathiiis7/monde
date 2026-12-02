@@ -1,8 +1,8 @@
-// Le sommaire, premier écran de Monde depuis le 26/11/2026 (choix de Mathis parmi trois pistes, maquettes
+// Le sommaire, premier écran de Monde depuis le 26/11/2026 (choix de l'auteur parmi trois pistes, maquettes
 // outils/maquette/accueil/directions.html et sommaire.html) : « Monde », puis une case par partie, de l'histoire à la
 // maison. Une partie qui a des fiches est en clair ; les autres disent seulement leur nombre de sujets (choix de
-// Mathis). La case de l'histoire porte le vieux livre en petit, le même dessin que le grand, sans titre ni frise
-// (d'autres livres pourront venir) ; un clic mène au livre. La case « La carte » est retirée (Mathis : elle menait à la
+// l'auteur). La case de l'histoire porte le vieux livre en petit, le même dessin que le grand, sans titre ni frise
+// (d'autres livres pourront venir) ; un clic mène au livre. La case « La carte » est retirée (elle menait à la
 // Terre, comme la case de la Terre).
 // Les sujets sont comptés dans index.html, cachés compris (ce qui est prévu) ; une fiche est un sujet qui porte un lien.
 import { el } from "./outils.js";
@@ -18,13 +18,13 @@ export class Sommaire {
       const sujets = section ? section.querySelectorAll("li").length : 0;
       const fiches = section ? [...section.querySelectorAll("li a[href]")].map((a) => a.textContent.trim()) : [];
       const p = reglages.paliers[id];
-      // une partie écrite dit juste son nombre de fiches, sans leurs titres, et son image au centre (Mathis, 26/11/2026)
+      // une partie écrite dit juste son nombre de fiches, sans leurs titres, et son image au centre (26/11/2026)
       const compte = fiches.length
         ? (fiches.length === 1 ? "1 fiche" : fiches.length + " fiches")
         : (sujets === 1 ? "1 sujet" : sujets + " sujets") + ", aucune fiche";
       return el("a", { class: "partie" + (fiches.length ? " ecrite" : " vide"), href: "#" + id, "data-vers": id, "aria-label": p.nom + " : " + compte },
         el("h2", { texte: p.nom }),
-        // chaque case a l'image de sa partie (Mathis, 26/11/2026) : le petit livre, ou le palier en petit
+        // chaque case a l'image de sa partie (26/11/2026) : le petit livre, ou le palier en petit
         // (site/dessins/sommaire/, fabriqués par outils/site/faire-vignettes.mjs)
         el("div", { class: "image" }, p.type === "livre" ? petitLivre(p, appli)
           : el("img", { src: `site/dessins/sommaire/${id}.svg`, alt: "", "aria-hidden": "true" })),
@@ -32,7 +32,7 @@ export class Sommaire {
     });
     couche.append(el("div", { class: "sommaire-ecran" },
       el("h1", { texte: "Monde" }),
-      // la phrase sous le titre (paliers.json ; choix de Mathis, 26/11/2026 : sa question) ; plus de lien vers les mentions
+      // la phrase sous le titre (paliers.json ; choix de l'auteur, 26/11/2026 : sa question) ; plus de lien vers les mentions
       // légales (retiré à sa demande le même jour, la page reste à son adresse)
       cfg.phrase ? el("p", { class: "phrase", texte: cfg.phrase }) : null,
       el("nav", { class: "parties", "aria-label": "Les parties de Monde" }, cases)));
@@ -42,7 +42,7 @@ export class Sommaire {
 }
 
 // Le vieux livre du palier de l'histoire, en petit : même dessin, même tirage, sans titre ni frise.
-// Réduit tel quel, son grain de cuir (des filtres de bruit) tombe sous le pixel et fait du crépi (Mathis, 26/11/2026 :
+// Réduit tel quel, son grain de cuir (des filtres de bruit) tombe sous le pixel et fait du crépi (26/11/2026 :
 // « très pixellisé ») : on le dessine donc en grand dans une image, puis on la réduit par moitiés, en lissant.
 function petitLivre(p, appli) {
   const d = dessinerLivre({ u: p.usure, graine: p.tirage });

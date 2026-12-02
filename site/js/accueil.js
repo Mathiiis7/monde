@@ -96,7 +96,7 @@ class Accueil {
     // ni logo « Monde » ni bouton de liste sur la carte (demande du 25/11/2026 : rien d'inutile à l'écran ; la réglette
     // ramène à la planète) ; la liste reste dans la page sans JavaScript, et ?tout garde le bouton pour les essais
     // les grandes questions et les modèles restent cachés tant qu'on écrit les fiches une à une (?tout les montre).
-    // Plus de « ? » (26/11/2026, Mathis : le lexique était vide, « Comment Monde est fait » n'est plus tenu à jour) ; les
+    // Plus de « ? » (26/11/2026 : le lexique était vide, « Comment Monde est fait » n'est plus tenu à jour) ; les
     // mentions légales sont en bas du sommaire.
     if (this.tout) S.append(el("nav", { class: "cap", "aria-label": "À toutes les échelles", style: "right:24px" },
       ["Les grandes questions", "Les modèles et leurs noms"].map((p) => el("button", { texte: p, onclick: (ev) => this.ouvrirPage(p, ev.currentTarget) }))));

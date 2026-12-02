@@ -1,7 +1,7 @@
 // Le globe des paliers « La planète » à « Le département » : la Terre vue de loin (projection orthographique),
 // dessinée en SVG et recalculée à chaque mouvement. Seul le globe garde à la fois les vraies surfaces et les vraies formes.
 // Repris des planches de la maquette (L-globe, M-globe et leurs dérivées Europe, France, région, département).
-// Sauf « Les États », à plat depuis le 26/11/2026 (demande de Mathis, « une carte à plat comme France et Europe ») :
+// Sauf « Les États », à plat depuis le 26/11/2026 (demande de l'auteur, « une carte à plat comme France et Europe ») :
 // la projection Equal Earth, qui garde les vraies surfaces (les formes s'étirent vers les bords) ; voir aPlat().
 import { el, svg, boutonFermer, borne, calme } from "./outils.js";
 import { DessinsTerre } from "./terre-dessins.js";   // le Soleil, la Lune et le volcan de « La Terre » (30/11/2026)
