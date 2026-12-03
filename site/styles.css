@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone, .oiseau, .arbre, .abeille, .foret { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone, .couche[data-vol] .oiseau, .couche[data-vol] .arbre, .couche[data-vol] .abeille, .couche[data-vol] .foret { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone, .oiseau, .arbre, .abeille, .foret, .virus { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone, .couche[data-vol] .oiseau, .couche[data-vol] .arbre, .couche[data-vol] .abeille, .couche[data-vol] .foret, .couche[data-vol] .virus { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -339,7 +339,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone, .survol-oiseau .nom-oiseau, .survol-arbre .nom-arbre, .survol-abeille .nom-abeille, .survol-foret .nom-foret { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone, .survol-oiseau .nom-oiseau, .survol-arbre .nom-arbre, .survol-abeille .nom-abeille, .survol-foret .nom-foret, .survol-virus .nom-virus { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
@@ -510,6 +510,20 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .survol-foret .foret .dessin { transform: scale(1.12); }
 .foret.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
 .foret.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* le virus (« Microbes, virus et pandémies ») : pas de calque, le nom et le contour jaune, tracé sous les formes */
+.virus { cursor: pointer; outline: none; }
+.virus .prise { fill: transparent; pointer-events: all; }
+.virus .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.virus .d-pointe { fill: #c4735f; }
+.virus .d-bouton { fill: #e0662f; }
+.virus .d-corps { fill: #e39a86; }
+.virus .d-corps-ombre { fill: #c4735f; }
+.virus .d-grain { fill: #a85a48; }
+.virus .d-bord { fill: none; stroke: transparent; stroke-width: 2.4; stroke-linejoin: round; transition: stroke .2s; }
+.survol-virus .virus .d-bord, .virus-ouvert .virus .d-bord { stroke: var(--choix); }
+.survol-virus .virus .dessin { transform: scale(1.12); }
+.virus.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.virus.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
 /* les légendes se posent au même endroit : un dessin survolé prend la place de ce que la fiche ouverte d'un autre montre */
 .survol-volcan .courants, .survol-thermo .courants { opacity: 0; }
 .survol-volcan .legende-courants, .survol-thermo .legende-courants { opacity: 0; pointer-events: none; }

@@ -50,7 +50,8 @@
         "vivant": { "sujet": "La diversité du vivant", "lieu": "l'est de l'Australie", "lon": 145, "lat": -27 },
         "evolution": { "sujet": "L'évolution", "lieu": "l'Asie centrale", "lon": 90, "lat": 44 },
         "ecosystemes": { "sujet": "Les écosystèmes", "lieu": "l'Amérique du Sud", "lon": -62, "lat": -30 },
-        "forets": { "sujet": "Les forêts", "lieu": "l'Amazonie", "lon": -66, "lat": 5 }
+        "forets": { "sujet": "Les forêts", "lieu": "l'Amazonie", "lon": -66, "lat": 5 },
+        "microbes": { "sujet": "Microbes, virus et pandémies", "lieu": "l'océan Pacifique", "lon": -150, "lat": 8 }
       }
     },
     "monde": {
