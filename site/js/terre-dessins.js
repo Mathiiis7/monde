@@ -21,6 +21,8 @@
 //   - un oiseau sur sa branche, dans l'est de l'Australie (choix du 02/12/2026), qui ouvre « La diversité du vivant » ;
 //     pas de calque au survol ;
 //   - un arbre dont les branches portent des espèces, en Asie centrale (choix du 03/12/2026), qui ouvre « L'évolution » ;
+//     pas de calque au survol ;
+//   - une abeille sur une fleur, en Amérique du Sud (dessin choisi le 03/12/2026), qui ouvre « Les écosystèmes » ;
 //     pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
@@ -188,6 +190,45 @@ const ARBRE = (() => {
     p("d-butte", BUTTE) + '<g clip-path="url(#arbre-droite)">' + p("d-butte-ombre", BUTTE) + "</g>" +
     tout("d-bois") + '<g clip-path="url(#arbre-droite)">' + tout("d-bois-ombre") + "</g>" +
     bouts.map(([x, y, r, c]) => p("d-" + c, rond(x, y, r)) + p("d-" + c + "-ombre", `M${x} ${r1(y - r)} a${r} ${r} 0 0 1 0 ${r1(2 * r)} Z`)).join("") +
+    "</g>";
+})();
+
+// L'abeille sur sa fleur (« Les écosystèmes »), dessinée pour Monde ; le pied de la tige, sur sa petite butte, est près du
+// point (0, 0). Toutes les formes sont pleines, pour que le contour jaune, tracé sous elles, fasse le tour d'un seul tenant.
+const ABEILLE = (() => {
+  const rond = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  const ovale = (x, y, a, b) => `M${x - a} ${y} a${a} ${b} 0 1 0 ${2 * a} 0 a${a} ${b} 0 1 0 ${-2 * a} 0 Z`;
+  const BUTTE = "M-18 0.6 Q-14 -4.4 -6 -4.4 Q3 -4.4 7 0.6 Q-6 3 -18 0.6 Z";
+  const TIGE = "M-7.6 -3 Q-8.6 -12 -6.4 -23 L-3.8 -22.4 Q-5.8 -12 -5 -3 Z";
+  const FEUILLE = "M-6.4 -9 Q2 -9.5 6 -18 Q-3.5 -18 -6.4 -9 Z";
+  const FEUILLE_GAUCHE = "M-7.4 -7 Q-15 -6 -19 -13.5 Q-10 -15 -7.4 -7 Z";
+  const petales = [[-5, -33], [2, -27.9], [-0.7, -19.7], [-9.3, -19.7], [-12, -27.9]].map(([x, y]) => rond(x, y, 5.4));
+  const COEUR = rond(-5, -25.6, 4.6);
+  // l'abeille : tête à gauche, ailes dressées, abdomen rayé et petit dard
+  const AILE_ARRIERE = "M8 -41 Q3 -53 9.4 -53.6 Q14.4 -53 11.6 -41 Z";
+  const AILE_AVANT = "M10.6 -41.4 Q13 -53.6 19.4 -51 Q22.6 -46.6 14 -39.8 Z";
+  const CORPS = ovale(12.4, -36.6, 8.4, 6);
+  const TETE = rond(2.8, -36.6, 4.2);
+  const DARD = "M20 -38 L24.6 -36.2 L20 -34.8 Z";
+  const contour = [BUTTE, TIGE, FEUILLE, FEUILLE_GAUCHE, ...petales, COEUR, AILE_ARRIERE, AILE_AVANT, CORPS, TETE, DARD].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  const dans = (id, s) => `<g clip-path="url(#${id})">${s}</g>`;
+  return '<g transform="scale(1.04)">' +
+    `<clipPath id="abeille-droite"><path d="M-5 -60 H30 V6 H-5 Z"></path></clipPath><clipPath id="abeille-corps"><path d="${CORPS}"></path></clipPath>` +
+    p("d-bord", contour) +
+    p("d-butte", BUTTE) + dans("abeille-droite", p("d-butte-ombre", BUTTE)) +
+    p("d-tige", TIGE) + p("d-feuille", FEUILLE_GAUCHE) + p("d-feuille-ombre", "M-7.4 -7 L-19 -13.5 Q-15 -6 -7.4 -7 Z") +
+    p("d-feuille", FEUILLE) + p("d-feuille-ombre", "M-6.4 -9 L6 -18 Q2 -9.5 -6.4 -9 Z") +
+    petales.map((d) => p("d-petale", d)).join("") + dans("abeille-droite", petales.map((d) => p("d-petale-ombre", d)).join("")) +
+    p("d-coeur", COEUR) + dans("abeille-droite", p("d-coeur-ombre", COEUR)) +
+    p("d-antenne", "M1.6 -40.2 Q0 -45 -3.4 -45.4 M4.4 -40.6 Q4.6 -45 2 -47") +
+    p("d-aile-arriere", AILE_ARRIERE) + p("d-corps", CORPS) +
+    dans("abeille-corps",
+      p("d-raie", "M8.6 -45 h2.9 v16 h-2.9 Z M14.2 -45 h2.9 v16 h-2.9 Z") +
+      p("d-ombre", "M0 -36 H25 V-28 H0 Z")) +
+    p("d-raie", DARD) + p("d-tete", TETE) +
+    p("d-aile", AILE_AVANT) +
+    '<circle class="d-blanc" cx="1.6" cy="-37.4" r="1.4"></circle><circle class="d-oeil" cx="1.3" cy="-37.3" r="0.8"></circle>' +
     "</g>";
 })();
 
@@ -491,6 +532,27 @@ export class DessinsTerre {
       this.signalDepartE = setTimeout(essayerE, 3300);
     }
 
+    // l'abeille sur sa fleur (« Les écosystèmes ») : posée en Amérique du Sud, sans calque
+    if (cfg.ecosystemes) {
+      const a = cfg.ecosystemes;
+      this.abeille = svg("a", { class: "abeille", href: this.appli.page(a.sujet) || "#", "aria-label": a.sujet + " (" + a.lieu + ")" },
+        svg("g", { class: "dessin", html: ABEILLE }), svg("circle", { cx: 0, cy: -24, r: 30, class: "prise" }));
+      this.devant.push(this.abeille);
+      this.nomAbeille = el("span", { class: "nom-dessin nom-abeille", "aria-hidden": "true", texte: a.sujet });
+      this.couche.append(this.nomAbeille);
+      this.abeille.addEventListener("pointerenter", () => this.etat("abeille", true));
+      this.abeille.addEventListener("pointerleave", () => this.etat("abeille", false));
+      this.abeille.addEventListener("focus", () => this.etat("abeille", true));
+      this.abeille.addEventListener("blur", () => this.etat("abeille", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirAbeille) ; ici, Entrée au clavier seulement
+      this.abeille.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirAbeille(); });
+      const essayerA = () => {
+        if (this.globe.enVol) { this.signalDepartA = setTimeout(essayerA, 300); return; }
+        if (this.zAbeille > 0.35) this.signaler("abeille");
+      };
+      this.signalDepartA = setTimeout(essayerA, 3450);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -587,6 +649,10 @@ export class DessinsTerre {
     if (this.cfg.evolution) this.appli.ouvrirSujet(this.cfg.evolution.sujet);
   }
 
+  ouvrirAbeille() {
+    if (this.cfg.ecosystemes) this.appli.ouvrirSujet(this.cfg.ecosystemes.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -617,6 +683,7 @@ export class DessinsTerre {
     if (this.cyclone) this.couche.classList.toggle("cyclone-ouvert", !!page && page === this.appli.page(this.cfg.risques.sujet));
     if (this.oiseau) this.couche.classList.toggle("oiseau-ouvert", !!page && page === this.appli.page(this.cfg.vivant.sujet));
     if (this.arbre) this.couche.classList.toggle("arbre-ouvert", !!page && page === this.appli.page(this.cfg.evolution.sujet));
+    if (this.abeille) this.couche.classList.toggle("abeille-ouverte", !!page && page === this.appli.page(this.cfg.ecosystemes.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -761,6 +828,17 @@ export class DessinsTerre {
       if (this.zArbre != null && this.zArbre < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("arbre");
       this.zArbre = p.z;
     }
+    if (this.abeille) {
+      const a = this.cfg.ecosystemes, p = projeter(a.lon, a.lat, rp);
+      // sur son point ; elle s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.abeille.setAttribute("transform", `translate(${x} ${y})`);
+      this.abeille.style.opacity = op.toFixed(2);
+      this.abeille.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomAbeille, x + 34, y - 24);
+      if (this.zAbeille != null && this.zAbeille < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("abeille");
+      this.zAbeille = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -850,7 +928,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -873,6 +951,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartR);
     clearTimeout(this.signalDepartW);
     clearTimeout(this.signalDepartE);
+    clearTimeout(this.signalDepartA);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
