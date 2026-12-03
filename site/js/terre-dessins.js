@@ -23,7 +23,9 @@
 //   - un arbre dont les branches portent des espèces, en Asie centrale (choix du 03/12/2026), qui ouvre « L'évolution » ;
 //     pas de calque au survol ;
 //   - une abeille sur une fleur, en Amérique du Sud (dessin choisi le 03/12/2026), qui ouvre « Les écosystèmes » ;
-//     pas de calque au survol.
+//     pas de calque au survol ;
+//   - un grand arbre de forêt tropicale au-dessus du sous-bois, en Amazonie (dessin choisi le 03/12/2026), qui
+//     ouvre « Les forêts » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -229,6 +231,30 @@ const ABEILLE = (() => {
     p("d-raie", DARD) + p("d-tete", TETE) +
     p("d-aile", AILE_AVANT) +
     '<circle class="d-blanc" cx="1.6" cy="-37.4" r="1.4"></circle><circle class="d-oeil" cx="1.3" cy="-37.3" r="0.8"></circle>' +
+    "</g>";
+})();
+
+// Le grand arbre de forêt tropicale (« Les forêts »), dessiné pour Monde ; le pied du tronc, entre les buissons du
+// sous-bois, est près du point (0, 0). Toutes les formes sont pleines, pour que le contour jaune, tracé sous elles,
+// fasse le tour d'un seul tenant (comme l'arbre des espèces).
+const FORET = (() => {
+  const rond = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  const ovale = (x, y, a, b) => `M${x - a} ${y} a${a} ${b} 0 1 0 ${2 * a} 0 a${a} ${b} 0 1 0 ${-2 * a} 0 Z`;
+  const BUTTE = "M-18 0.6 Q-12 -3.6 0 -3.6 Q12 -3.6 18 0.6 Q0 3 -18 0.6 Z";
+  // le tronc droit et haut, avec ses contreforts au pied
+  const TRONC = "M-7.5 -1 Q-2.2 -4 -2 -14 L-1.7 -38 L1.7 -38 L2 -14 Q2.2 -4 7.5 -1 Q0 0.4 -7.5 -1 Z";
+  const BRANCHES = ["M-1.2 -27 L-9.4 -37.4 L-7.4 -39 L0.4 -31 Z", "M1.2 -31 L7.4 -39 L9.4 -37.4 L-0.4 -27 Z"];
+  // la couronne étalée au-dessus des autres, et le sous-bois
+  const COURONNE = [ovale(-10, -39.5, 10, 5.6), ovale(10, -40.5, 10, 5.6), ovale(0, -45, 11.5, 6.8), ovale(0, -39.5, 7, 4.6)];
+  const SOUS_BOIS = [rond(-13, -6, 6), rond(13, -5, 6), rond(-6, -3.6, 4.6), rond(6.4, -3, 4)];
+  const contour = [BUTTE, TRONC, ...BRANCHES, ...COURONNE, ...SOUS_BOIS].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  const droite = (s) => `<g clip-path="url(#foret-droite)">${s}</g>`;
+  const deux = (c, formes) => formes.map((d) => p(c, d)).join("") + droite(formes.map((d) => p(c + "-ombre", d)).join(""));
+  return '<g transform="scale(1.02)">' +
+    '<clipPath id="foret-droite"><path d="M0 -60 H30 V6 H0 Z"></path></clipPath>' +
+    p("d-bord", contour) +
+    deux("d-butte", [BUTTE]) + deux("d-bois", [TRONC, ...BRANCHES]) + deux("d-haut", COURONNE) + deux("d-bas", SOUS_BOIS) +
     "</g>";
 })();
 
@@ -553,6 +579,27 @@ export class DessinsTerre {
       this.signalDepartA = setTimeout(essayerA, 3450);
     }
 
+    // le grand arbre de forêt tropicale (« Les forêts ») : posé en Amazonie, sans calque
+    if (cfg.forets) {
+      const o = cfg.forets;
+      this.foret = svg("a", { class: "foret", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: FORET }), svg("circle", { cx: 0, cy: -25, r: 30, class: "prise" }));
+      this.devant.push(this.foret);
+      this.nomForet = el("span", { class: "nom-dessin nom-foret", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomForet);
+      this.foret.addEventListener("pointerenter", () => this.etat("foret", true));
+      this.foret.addEventListener("pointerleave", () => this.etat("foret", false));
+      this.foret.addEventListener("focus", () => this.etat("foret", true));
+      this.foret.addEventListener("blur", () => this.etat("foret", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirForet) ; ici, Entrée au clavier seulement
+      this.foret.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirForet(); });
+      const essayerF = () => {
+        if (this.globe.enVol) { this.signalDepartF = setTimeout(essayerF, 300); return; }
+        if (this.zForet > 0.35) this.signaler("foret");
+      };
+      this.signalDepartF = setTimeout(essayerF, 3600);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -653,6 +700,10 @@ export class DessinsTerre {
     if (this.cfg.ecosystemes) this.appli.ouvrirSujet(this.cfg.ecosystemes.sujet);
   }
 
+  ouvrirForet() {
+    if (this.cfg.forets) this.appli.ouvrirSujet(this.cfg.forets.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -684,6 +735,7 @@ export class DessinsTerre {
     if (this.oiseau) this.couche.classList.toggle("oiseau-ouvert", !!page && page === this.appli.page(this.cfg.vivant.sujet));
     if (this.arbre) this.couche.classList.toggle("arbre-ouvert", !!page && page === this.appli.page(this.cfg.evolution.sujet));
     if (this.abeille) this.couche.classList.toggle("abeille-ouverte", !!page && page === this.appli.page(this.cfg.ecosystemes.sujet));
+    if (this.foret) this.couche.classList.toggle("foret-ouverte", !!page && page === this.appli.page(this.cfg.forets.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -839,6 +891,17 @@ export class DessinsTerre {
       if (this.zAbeille != null && this.zAbeille < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("abeille");
       this.zAbeille = p.z;
     }
+    if (this.foret) {
+      const o = this.cfg.forets, p = projeter(o.lon, o.lat, rp);
+      // sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.foret.setAttribute("transform", `translate(${x} ${y})`);
+      this.foret.style.opacity = op.toFixed(2);
+      this.foret.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomForet, x + 34, y - 24);
+      if (this.zForet != null && this.zForet < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("foret");
+      this.zForet = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -928,7 +991,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -952,6 +1015,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartW);
     clearTimeout(this.signalDepartE);
     clearTimeout(this.signalDepartA);
+    clearTimeout(this.signalDepartF);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

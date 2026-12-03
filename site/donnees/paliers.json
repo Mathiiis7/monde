@@ -49,7 +49,8 @@
         "risques": { "sujet": "Les risques naturels", "lieu": "la mer des Philippines", "lon": 135, "lat": 16 },
         "vivant": { "sujet": "La diversité du vivant", "lieu": "l'est de l'Australie", "lon": 145, "lat": -27 },
         "evolution": { "sujet": "L'évolution", "lieu": "l'Asie centrale", "lon": 90, "lat": 44 },
-        "ecosystemes": { "sujet": "Les écosystèmes", "lieu": "l'Amérique du Sud", "lon": -62, "lat": -30 }
+        "ecosystemes": { "sujet": "Les écosystèmes", "lieu": "l'Amérique du Sud", "lon": -62, "lat": -30 },
+        "forets": { "sujet": "Les forêts", "lieu": "l'Amazonie", "lon": -66, "lat": 5 }
       }
     },
     "monde": {
