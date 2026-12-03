@@ -11,6 +11,8 @@ const dansPanneau = racine.classList.contains("en-panneau") && window.parent !==
 // clavier, la phrase se surligne (CSS) et une bulle donne la note et pourquoi ; un clic, ou Entrée, ouvre sous son
 // paragraphe ce qui fait baisser la note et les sources (copie du bloc de la partie « Fiabilité et sources », masquée).
 const phraseDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-phrase") : null;
+// un renvoi vers une autre fiche, dans une phrase (03/12/2026) : un vrai lien, qui n'ouvre pas le détail de la note
+const renvoiDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-renvoi") : null;
 let defileMoi = 0;  // quand fiche.js fait défiler lui-même, la bulle reste
 function basculer(phrase, x, y) {
   cacherBulle();
@@ -36,6 +38,18 @@ function fermerDetails() {
   document.querySelectorAll(".f-phrase.actif").forEach((s) => s.classList.remove("actif"));
 }
 document.addEventListener("click", (ev) => {
+  const renvoi = renvoiDe(ev);
+  if (renvoi) {
+    cacherBulle();
+    // dans le panneau de l'accueil, c'est l'accueil qui ouvre l'autre fiche à la place de celle-ci (le dessin de la
+    // fiche ouverte suit) ; un clic avec Ctrl ou Maj garde son effet habituel
+    if (dansPanneau && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
+      ev.preventDefault();
+      const u = new URL(renvoi.href);
+      window.parent.postMessage({ type: "monde:ouvrir-fiche", page: u.pathname, cible: u.hash.slice(1) }, location.origin);
+    }
+    return;
+  }
   const phrase = phraseDe(ev);
   if (!phrase || String(getSelection())) return;  // on sélectionnait du texte : rien ne s'ouvre
   basculer(phrase, ev.clientX, ev.clientY);
@@ -44,6 +58,7 @@ document.addEventListener("click", (ev) => {
   if (ev.detail > 0) phrase.blur();
 });
 document.addEventListener("keydown", (ev) => {
+  if (renvoiDe(ev)) return;  // Entrée sur un renvoi suit le lien
   const phrase = phraseDe(ev);
   if (phrase && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); basculer(phrase); }
 });
@@ -64,9 +79,20 @@ function montrerBulle(phrase, x, y) {
   if (!bulle) { bulle = document.createElement("div"); bulle.className = "f-bulle"; bulle.setAttribute("role", "tooltip"); document.body.append(bulle); }
   if (bullePour !== phrase) {
     bulle.innerHTML = "";
-    const b = document.createElement("b"); b.textContent = phrase.dataset.note; b.style.color = phrase.dataset.couleur || "";
-    const s = document.createElement("span"); s.textContent = phrase.dataset.pourquoi;
-    bulle.append(b, s);
+    const renvoi = phrase.classList.contains("f-renvoi");
+    bulle.classList.toggle("renvoi", renvoi);
+    if (renvoi) {
+      // « À lire dans : Les océans », et dessous la partie quand le renvoi vise une phrase précise (03/12/2026)
+      const ou = document.createElement("span"), b = document.createElement("b");
+      b.textContent = phrase.dataset.fiche;
+      ou.append("À lire dans : ", b);
+      bulle.append(ou);
+      if (phrase.dataset.partie) { const s = document.createElement("span"); s.textContent = `partie « ${phrase.dataset.partie} »`; bulle.append(s); }
+    } else {
+      const b = document.createElement("b"); b.textContent = phrase.dataset.note; b.style.color = phrase.dataset.couleur || "";
+      const s = document.createElement("span"); s.textContent = phrase.dataset.pourquoi;
+      bulle.append(b, s);
+    }
   }
   bullePour = phrase; bulleLigne = k;
   bulle.hidden = false;
@@ -78,10 +104,10 @@ function montrerBulle(phrase, x, y) {
 }
 function cacherBulle() { if (bulle) bulle.hidden = true; }
 // mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement
-document.addEventListener("mousemove", (ev) => { const phrase = phraseDe(ev); if (phrase) montrerBulle(phrase, ev.clientX, ev.clientY); });
+document.addEventListener("mousemove", (ev) => { const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi) montrerBulle(quoi, ev.clientX, ev.clientY); });
 document.addEventListener("mouseout", (ev) => { const phrase = phraseDe(ev); if (phrase && !phrase.contains(ev.relatedTarget)) cacherBulle(); });
 // au clavier seulement (un clic donne aussi le focus à la phrase : la bulle est déjà là, sous la souris)
-document.addEventListener("focusin", (ev) => { const phrase = phraseDe(ev); if (phrase && phrase.matches(":focus-visible")) montrerBulle(phrase); });
+document.addEventListener("focusin", (ev) => { const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi && quoi.matches(":focus-visible")) montrerBulle(quoi); });
 document.addEventListener("focusout", (ev) => { if (bullePour === ev.target && !ev.target.matches(":hover")) cacherBulle(); });
 addEventListener("scroll", () => { if (performance.now() - defileMoi > 150) cacherBulle(); }, { passive: true });
 
@@ -218,6 +244,12 @@ function cibler() {
   const etape = s.closest(".f-etape");
   if (avecHorloge && etape) allerA(etapes.indexOf(etape), false);
   else s.scrollIntoView({ block: "center" });
+  // arrivée par un lien (renvoi d'une autre fiche, 03/12/2026) : le navigateur donne le focus à la phrase visée, ce qui
+  // l'entourait d'un contour jaune dans le panneau ; le surlignage de 3 secondes suffit à la montrer
+  // (au premier chargement, le navigateur le donne après la fin du chargement : on le retire aussi à ce moment-là)
+  const lacher = () => { if (document.activeElement === s) s.blur(); };
+  lacher();
+  if (document.readyState !== "complete") addEventListener("load", () => setTimeout(lacher, 0), { once: true });
   clearTimeout(s.minuteur);
   s.classList.remove("fin-cible");
   s.classList.add("cible");

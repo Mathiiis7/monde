@@ -115,6 +115,15 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-fort { font-weight: 650; }
 .f-bulle { position: fixed; z-index: 30; max-width: 300px; padding: 9px 12px; border-radius: 8px; background: var(--releve); border: 1px solid #4a535e; box-shadow: var(--ombre); font-size: 13px; line-height: 1.45; color: var(--encre-2); pointer-events: none; }
 .f-bulle b { display: block; color: var(--choix); font-size: 13.5px; margin-bottom: 2px; }
+/* Un renvoi vers une autre fiche (03/12/2026, maquette outils/maquette/renvois/maquette.html, variante A) : les
+   mots soulignés d'un pointillé discret, plein au survol ; la bulle dit « À lire dans : <fiche> » et, dessous, la
+   partie visée. Survolé, il ne surligne pas sa phrase : c'est lui qu'on vise, pas la note. */
+.f-renvoi { color: inherit; text-decoration: underline dotted var(--encre-2); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.f-renvoi:hover, .f-renvoi:focus-visible { text-decoration-style: solid; text-decoration-color: var(--encre); }
+.f-renvoi:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; border-radius: 2px; }
+.f-phrase:not(.actif, .cible):has(.f-renvoi:hover) { background: none; }
+.f-bulle.renvoi b { display: inline; color: var(--encre); margin: 0; }
+.f-bulle.renvoi span { display: block; }
 /* une affirmation qui n'est pas celle de la science, à part dans un encadré (demande du 25/11/2026) */
 .f-autre { background: var(--releve); border-radius: 6px; padding: 10px 14px 12px; font-size: 15px; color: var(--encre-2); }
 .f-autre::before { content: "Une autre affirmation"; display: block; font-size: 13px; font-weight: 600; color: var(--encre-2); margin-bottom: 2px; }

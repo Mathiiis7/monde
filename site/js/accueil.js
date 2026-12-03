@@ -60,6 +60,12 @@ class Accueil {
       if (ev.data === "monde:fermer-fiche") this.fermerLecteur();
       // la fiche a changé d'étape : le livre ouvert tourne la page (livre.js)
       else if (ev.data && ev.data.type === "monde:etape" && this.lecteur && this.objet && this.objet.etape) this.objet.etape(ev.data.k, ev.data.anime);
+      // un renvoi vers une autre fiche, cliqué dans le panneau (03/12/2026) : l'autre fiche s'ouvre à sa place, à la
+      // phrase visée ; seulement une fiche publiée de l'accueil, et seulement depuis le panneau
+      else if (ev.data && ev.data.type === "monde:ouvrir-fiche" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
+        const page = Object.values(this.pages).find((p) => new URL(p, location.href).pathname === ev.data.page);
+        if (page) this.ouvrirLecteur(page, /^p-\w+$/.test(ev.data.cible) ? ev.data.cible : "");
+      }
     });
     this.jeton = 0;
     this.suivreAdresse();
@@ -306,9 +312,9 @@ class Accueil {
   // ---- Le panneau de lecture d'une fiche (demande du 25/11/2026) : à droite, sur une part de l'écran (PART_LECTEUR),
   // hors de la scène mise à l'échelle, pour que le texte garde sa taille ; la page de la fiche y est chargée en mode
   // « panneau » (sans sa barre du haut). La croix, Échap ou un changement de palier le ferment.
-  ouvrirLecteur(page) {
+  ouvrirLecteur(page, cible = "") {
     this.fermerPanneaux();
-    const src = page + "?panneau";
+    const src = page + "?panneau" + (cible ? "#" + cible : "");  // cible : une phrase visée par un renvoi (#p-5b)
     if (this.lecteur) {
       this.lecteur.querySelector("iframe").src = src;
     } else {
