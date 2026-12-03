@@ -17,7 +17,11 @@
 //   - une motte de terre coupée en tranche, dans les grandes plaines d'Amérique du Nord (choix du 02/12/2026 :
 //     des dessins tout autour du monde), qui ouvre « Les sols » ; pas de calque au survol ;
 //   - un cyclone vu d'en haut, comme sur une photo de satellite, en mer des Philippines (choix du 02/12/2026), qui ouvre
-//     « Les risques naturels » ; pas de calque au survol.
+//     « Les risques naturels » ; pas de calque au survol ;
+//   - un oiseau sur sa branche, dans l'est de l'Australie (choix du 02/12/2026), qui ouvre « La diversité du vivant » ;
+//     pas de calque au survol ;
+//   - un arbre dont les branches portent des espèces, en Asie centrale (choix du 03/12/2026), qui ouvre « L'évolution » ;
+//     pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -98,6 +102,94 @@ const CYCLONE =
   '<path class="d-nuage" d="' + CYCLONE_NUAGES + '"></path>' +
   '<path class="d-bande" d="M1.1 -1Q2.8 -1.1 3.6 -0.6Q4.5 -0.2 5.1 0.7Q5.7 1.7 5.8 2.9Q5.8 4.1 5.3 5.3Q4.7 6.5 3.7 7.5Q2.7 8.6 1.2 9.3Q-0.2 10.1 -2 10.3Q-3.8 10.5 -5.8 10Q-7.7 9.6 -9.5 8.4Q-11.4 7.2 -12.8 5.4Q-14.3 3.5 -15.1 1.1L-15.9 -1.4Q-14.1 3.4 -12.5 5.2Q-11 7 -9.1 8Q-7.2 9 -5.4 9.3Q-3.5 9.5 -1.8 9.2Q-0.2 8.8 1 8Q2.3 7.2 3 6.1Q3.7 5.1 3.9 4Q4.2 2.9 4 2Q3.9 1.1 3.4 0.5Q3 -0.1 2.5 -0.5Q2 -0.8 1.6 -0.9L1.1 -1ZM-0.6 -1.4Q-0.2 -2.9 0.5 -3.6Q1.2 -4.3 2.3 -4.6Q3.4 -5 4.5 -4.6Q5.7 -4.3 6.7 -3.4Q7.6 -2.5 8.3 -1.2Q9 0.1 9.3 1.7Q9.5 3.3 9.1 5.1Q8.8 6.9 7.8 8.6Q6.7 10.3 5.1 11.7Q3.4 13.1 1.1 13.9Q-1.1 14.7 -3.7 14.7L-6.3 14.7Q-1.1 14.4 1.1 13.5Q3.3 12.6 4.8 11.1Q6.3 9.7 7.2 8Q8 6.3 8.2 4.6Q8.3 2.9 7.9 1.5Q7.5 0.1 6.7 -1Q6 -2 5 -2.5Q4.1 -3.1 3.2 -3.2Q2.3 -3.3 1.5 -3.1Q0.8 -2.9 0.3 -2.5Q-0.1 -2.1 -0.3 -1.8L-0.6 -1.4ZM-1.5 0.1Q-2.9 -0.8 -3.3 -1.6Q-3.7 -2.5 -3.7 -3.6Q-3.7 -4.7 -3 -5.7Q-2.3 -6.7 -1.2 -7.4Q0 -8 1.4 -8.3Q2.9 -8.5 4.5 -8.3Q6.1 -8 7.7 -7.1Q9.2 -6.2 10.6 -4.7Q11.9 -3.2 12.7 -1.2Q13.5 0.8 13.5 3.2Q13.6 5.6 12.9 8L12.1 10.5Q13.4 5.5 13.2 3.1Q13 0.8 12.1 -1.1Q11.1 -3 9.8 -4.4Q8.4 -5.7 6.9 -6.3Q5.3 -7 3.9 -7.1Q2.4 -7.1 1.2 -6.7Q0 -6.3 -0.8 -5.6Q-1.7 -4.8 -2.1 -4Q-2.5 -3.2 -2.5 -2.4Q-2.5 -1.7 -2.3 -1.1Q-2.1 -0.5 -1.8 -0.2L-1.5 0.1ZM-0.4 1.5Q-1.6 2.5 -2.6 2.6Q-3.5 2.8 -4.6 2.4Q-5.6 2 -6.4 1.1Q-7.1 0.1 -7.4 -1.2Q-7.6 -2.4 -7.4 -3.9Q-7.2 -5.4 -6.5 -6.8Q-5.7 -8.3 -4.4 -9.5Q-3.1 -10.7 -1.2 -11.5Q0.6 -12.3 2.8 -12.4Q4.9 -12.6 7.2 -11.9Q9.5 -11.2 11.6 -9.7L13.7 -8.2Q9.4 -11 7.1 -11.6Q4.8 -12.1 2.7 -11.8Q0.6 -11.5 -1.1 -10.6Q-2.8 -9.8 -3.9 -8.5Q-5 -7.2 -5.5 -5.9Q-6 -4.5 -6 -3.2Q-6 -1.9 -5.5 -0.9Q-5.1 0.1 -4.4 0.7Q-3.8 1.4 -3.1 1.6Q-2.4 1.9 -1.8 1.8Q-1.2 1.8 -0.8 1.6L-0.4 1.5ZM1.3 0.8Q1.9 2.3 1.7 3.2Q1.6 4.2 0.9 5.1Q0.2 6 -0.9 6.4Q-2.1 6.8 -3.4 6.7Q-4.7 6.5 -6 5.9Q-7.3 5.2 -8.5 4.1Q-9.6 2.9 -10.4 1.3Q-11.1 -0.4 -11.3 -2.4Q-11.5 -4.4 -11 -6.5Q-10.4 -8.6 -9.1 -10.6Q-7.7 -12.5 -5.7 -14.1L-3.6 -15.6Q-7.6 -12.3 -8.8 -10.3Q-10 -8.3 -10.4 -6.2Q-10.8 -4.1 -10.5 -2.2Q-10.1 -0.4 -9.3 1.1Q-8.4 2.5 -7.3 3.4Q-6.1 4.4 -4.9 4.7Q-3.7 5.1 -2.6 5Q-1.5 4.9 -0.7 4.5Q0.1 4 0.6 3.4Q1.1 2.8 1.2 2.2Q1.4 1.7 1.3 1.2L1.3 0.8Z"></path>' +
   '<circle class="d-coeur" r="4.4"></circle><circle class="d-oeil" r="2.9"></circle>';
+
+// L'oiseau sur sa branche (« La diversité du vivant »), dessiné pour Monde ; le bas de la branche est près du point
+// (0, 0). Le contour jaune est tracé sous les formes (seul son bord de dehors se voit) ; la huppe, le ventre et les ombres
+// sont découpés à la forme du corps et de la branche.
+const OISEAU = (() => {
+  const BRANCHE = "M-23.5 -4.2 Q-8 -9 6 -8.4 Q16 -8 23 -6 Q24.4 -4.6 22.8 -3.8 Q15 -5 6 -4.8 Q-8 -5 -22.2 -0.8 Q-24.8 -1.8 -23.5 -4.2 Z";
+  const FEUILLE = "M15.5 -7 Q18.5 -15 27 -13.5 Q24 -6 15.5 -7 Z";
+  const FEUILLE_BAS = "M-15 -3.5 Q-17 3.5 -24.5 4 Q-23.5 -3 -15 -3.5 Z";
+  const QUEUE = "M-6 -19 L-22.5 -12.5 Q-24 -9.5 -20.5 -8.5 L-3 -12 Z";
+  // le corps, la tête et la huppe d'un seul tenant : rien n'est posé par-dessus le bord
+  const CORPS = "M-9 -17.8 C-6 -22.4 0.5 -22.6 0.5 -27 C0.5 -31 1.8 -34 4.4 -35.8 Q3.8 -39.4 0.6 -41.4 Q6.4 -42.4 9.6 -37.5 C15.2 -37.5 18.2 -33.8 17.8 -28.6 C17.5 -24.5 15.4 -23 14.6 -19.4 C13.4 -12.6 7.6 -9.2 1.4 -9.8 C-4.2 -10.4 -7.8 -14 -9 -17.8 Z";
+  const BEC = "M14 -33.2 L25 -29 L14 -25 Z";
+  const contour = [BRANCHE, FEUILLE, FEUILLE_BAS, QUEUE, CORPS, BEC].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  const dans = (id, s) => `<g clip-path="url(#${id})">${s}</g>`;
+  return '<g transform="scale(1.08)">' +
+    // la huppe, le ventre et les ombres sont découpés à la forme : ils ne peuvent pas dépasser
+    `<clipPath id="oiseau-corps"><path d="${CORPS}"></path></clipPath><clipPath id="oiseau-branche"><path d="${BRANCHE}"></path></clipPath>` +
+    p("d-bord", contour) +
+    p("d-feuille", FEUILLE_BAS) + p("d-feuille-ombre", "M-15 -3.5 L-24.5 4 Q-23.5 -3 -15 -3.5 Z") +
+    p("d-branche", BRANCHE) + dans("oiseau-branche", p("d-ombre", "M0 -12 H28 V2 H0 Z")) +
+    p("d-feuille", FEUILLE) + p("d-feuille-ombre", "M15.5 -7 L27 -13.5 Q24 -6 15.5 -7 Z") +
+    p("d-queue", QUEUE) + p("d-queue-ombre", "M-3 -12 L-20.5 -8.5 Q-24 -9.5 -22.5 -12.5 L-6 -15 Z") +
+    p("d-patte", "M0.5 -11 V-7.6 M6.5 -10.8 V-7.8 M-2 -6.8 Q0.5 -8.6 3 -6.8 M4 -6.9 Q6.5 -8.7 9 -6.9") +
+    p("d-bec", BEC) + p("d-bec-ombre", "M14 -29 H25 L14 -25 Z") +
+    p("d-corps", CORPS) +
+    dans("oiseau-corps",
+      p("d-aile", "M-3 -45 H13 L10 -37.6 Q7 -35.4 3.6 -35.4 L-3 -35 Z") +
+      p("d-ventre", "M22 -26.4 C15.6 -28 11.8 -26.2 10.8 -23 C9.2 -16.4 3 -12.4 -8 -14.2 V-5 H22 Z") +
+      p("d-ombre", "M8 -45 H22 V-5 H8 Z")) +
+    p("d-aile", "M8.6 -19 C4.6 -23.4 -4.4 -23.2 -9 -17.8 C-10.8 -15.6 -12.4 -13.8 -15 -12.4 C-10.6 -11.2 -6.6 -12.4 -3 -13.2 C2 -12.8 6 -15 8.6 -19 Z") +
+    p("d-plume", "M-5 -17.4 Q0 -19.6 5 -18.2 M-6.4 -15 Q-2 -16.4 2 -15.6") +
+    '<circle class="d-blanc" cx="11.4" cy="-30.6" r="2.3"></circle><circle class="d-oeil" cx="11.8" cy="-30.5" r="1.5"></circle><circle class="d-blanc" cx="12.3" cy="-31.1" r="0.5"></circle>' +
+    "</g>";
+})();
+
+// L'arbre des espèces (« L'évolution »), dessiné pour Monde ; le pied, sur sa petite butte, est près du point (0, 0).
+// Toutes les formes sont pleines, pour que le contour jaune, tracé sous elles, fasse le tour d'un seul tenant.
+const ARBRE = (() => {
+  const r1 = (v) => Math.round(v * 10) / 10;
+  // une branche : une courbe de a à b (point de contrôle c) qui s'amincit de la largeur la à lb
+  const branche = (a, c, b, la, lb) => {
+    const g = [], d = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, u = 1 - t;
+      const x = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
+      let tx = u * (c[0] - a[0]) + t * (b[0] - c[0]), ty = u * (c[1] - a[1]) + t * (b[1] - c[1]);
+      const n = Math.hypot(tx, ty) || 1;
+      let nx = -ty / n, ny = tx / n;
+      const l = (la + (lb - la) * t) / 2;
+      d.push(r1(x + nx * l) + " " + r1(y + ny * l)); g.push(r1(x - nx * l) + " " + r1(y - ny * l));
+    }
+    return { toute: "M" + d.join(" L") + " L" + g.reverse().join(" L") + " Z" };
+  };
+  const rond = (x, y, r) => `M${r1(x - r)} ${y} a${r} ${r} 0 1 0 ${r1(2 * r)} 0 a${r} ${r} 0 1 0 ${r1(-2 * r)} 0 Z`;
+  const BUTTE = "M-13 0.6 Q-9 -4.4 0 -4.4 Q9 -4.4 13 0.6 Q0 3 -13 0.6 Z";
+  // le tronc, évasé à son pied, d'un seul tenant (pas de racines posées en travers)
+  const tronc = {
+    toute: "M-6.8 -1.6 Q-3.4 -3.2 -3 -7.5 Q-2.6 -11.5 -2.2 -15.4 L2.2 -15.4 Q2.8 -11.5 3.2 -7.5 Q3.6 -3.2 6.8 -1.6 Q0 0 -6.8 -1.6 Z"
+  };
+  // les deux premières branches, puis celles qui portent les espèces
+  const grosses = [
+    branche([0, -14.6], [-1.5, -21.5], [-10.5, -25.5], 4.4, 3.2),
+    branche([0, -14.6], [1.5, -21.5], [11, -24.5], 4.4, 3.2)
+  ];
+  const fines = [
+    branche([-10.5, -25.5], [-17, -28.5], [-19, -37], 3.2, 2.2),
+    branche([-10.5, -25.5], [-5, -30], [-6, -40], 3.2, 2.2),
+    branche([11, -24.5], [5, -27], [4.5, -33], 3, 2),           // la branche qui s'arrête (grise)
+    branche([11, -24.5], [18, -27.5], [20, -37], 3.2, 2.2)
+  ];
+  const joints = [[-10.5, -25.5, 1.6], [11, -24.5, 1.6]], fourche = [0, -15, 2.2];
+  // les espèces au bout des branches : [x, y, rayon, nom de couleur]
+  const bouts = [[-19, -38.5, 5, "vert"], [-6, -41.5, 5, "orange"], [4.5, -34.2, 3.6, "gris"], [20, -38.5, 5, "bleu"]];
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  // le bois : toutes les formes en clair, puis les mêmes, découpées à leur moitié droite, en foncé (comme les autres
+  // dessins) : aucune ombre ne s'arrête au milieu d'une fourche
+  const bois = [...fines, ...grosses].map((b) => b.toute).concat([...joints, fourche].map((j) => rond(...j)), tronc.toute);
+  const contour = [BUTTE, ...bois, ...bouts.map((b) => rond(b[0], b[1], b[2]))].join(" ");
+  const tout = (c) => bois.map((d) => p(c, d)).join("");
+  return '<g transform="scale(1.08)">' +
+    '<clipPath id="arbre-droite"><path d="M0 -50 H30 V6 H0 Z"></path></clipPath>' +
+    p("d-bord", contour) +
+    p("d-butte", BUTTE) + '<g clip-path="url(#arbre-droite)">' + p("d-butte-ombre", BUTTE) + "</g>" +
+    tout("d-bois") + '<g clip-path="url(#arbre-droite)">' + tout("d-bois-ombre") + "</g>" +
+    bouts.map(([x, y, r, c]) => p("d-" + c, rond(x, y, r)) + p("d-" + c + "-ombre", `M${x} ${r1(y - r)} a${r} ${r} 0 0 1 0 ${r1(2 * r)} Z`)).join("") +
+    "</g>";
+})();
 
 // la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
 const SOURCE_COURANTS = 'D\'après la carte <a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">Major Ocean Currents</a> de la NOAA (JetStream), domaine public';
@@ -357,6 +449,48 @@ export class DessinsTerre {
       this.signalDepartR = setTimeout(essayerR, 2700);
     }
 
+    // l'oiseau sur sa branche (« La diversité du vivant ») : posé dans l'est de l'Australie, sans calque
+    if (cfg.vivant) {
+      const w = cfg.vivant;
+      this.oiseau = svg("a", { class: "oiseau", href: this.appli.page(w.sujet) || "#", "aria-label": w.sujet + " (" + w.lieu + ")" },
+        svg("g", { class: "dessin", html: OISEAU }), svg("circle", { cx: 0, cy: -20, r: 30, class: "prise" }));
+      this.devant.push(this.oiseau);
+      this.nomOiseau = el("span", { class: "nom-dessin nom-oiseau", "aria-hidden": "true", texte: w.sujet });
+      this.couche.append(this.nomOiseau);
+      this.oiseau.addEventListener("pointerenter", () => this.etat("oiseau", true));
+      this.oiseau.addEventListener("pointerleave", () => this.etat("oiseau", false));
+      this.oiseau.addEventListener("focus", () => this.etat("oiseau", true));
+      this.oiseau.addEventListener("blur", () => this.etat("oiseau", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirVivant) ; ici, Entrée au clavier seulement
+      this.oiseau.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirVivant(); });
+      const essayerW = () => {
+        if (this.globe.enVol) { this.signalDepartW = setTimeout(essayerW, 300); return; }
+        if (this.zOiseau > 0.35) this.signaler("oiseau");
+      };
+      this.signalDepartW = setTimeout(essayerW, 3000);
+    }
+
+    // l'arbre des espèces (« L'évolution ») : posé en Asie centrale, sans calque
+    if (cfg.evolution) {
+      const t = cfg.evolution;
+      this.arbre = svg("a", { class: "arbre", href: this.appli.page(t.sujet) || "#", "aria-label": t.sujet + " (" + t.lieu + ")" },
+        svg("g", { class: "dessin", html: ARBRE }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
+      this.devant.push(this.arbre);
+      this.nomArbre = el("span", { class: "nom-dessin nom-arbre", "aria-hidden": "true", texte: t.sujet });
+      this.couche.append(this.nomArbre);
+      this.arbre.addEventListener("pointerenter", () => this.etat("arbre", true));
+      this.arbre.addEventListener("pointerleave", () => this.etat("arbre", false));
+      this.arbre.addEventListener("focus", () => this.etat("arbre", true));
+      this.arbre.addEventListener("blur", () => this.etat("arbre", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirArbre) ; ici, Entrée au clavier seulement
+      this.arbre.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirArbre(); });
+      const essayerE = () => {
+        if (this.globe.enVol) { this.signalDepartE = setTimeout(essayerE, 300); return; }
+        if (this.zArbre > 0.35) this.signaler("arbre");
+      };
+      this.signalDepartE = setTimeout(essayerE, 3300);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -445,6 +579,14 @@ export class DessinsTerre {
     if (this.cfg.risques) this.appli.ouvrirSujet(this.cfg.risques.sujet);
   }
 
+  ouvrirVivant() {
+    if (this.cfg.vivant) this.appli.ouvrirSujet(this.cfg.vivant.sujet);
+  }
+
+  ouvrirArbre() {
+    if (this.cfg.evolution) this.appli.ouvrirSujet(this.cfg.evolution.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -473,6 +615,8 @@ export class DessinsTerre {
     if (this.cycles) this.couche.classList.toggle("cycles-ouverts", !!page && page === this.appli.page(this.cfg.cycles.sujet));
     if (this.motte) this.couche.classList.toggle("motte-ouverte", !!page && page === this.appli.page(this.cfg.sols.sujet));
     if (this.cyclone) this.couche.classList.toggle("cyclone-ouvert", !!page && page === this.appli.page(this.cfg.risques.sujet));
+    if (this.oiseau) this.couche.classList.toggle("oiseau-ouvert", !!page && page === this.appli.page(this.cfg.vivant.sujet));
+    if (this.arbre) this.couche.classList.toggle("arbre-ouvert", !!page && page === this.appli.page(this.cfg.evolution.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -595,6 +739,28 @@ export class DessinsTerre {
       if (this.zCyclone != null && this.zCyclone < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("cyclone");
       this.zCyclone = p.z;
     }
+    if (this.oiseau) {
+      const w = this.cfg.vivant, p = projeter(w.lon, w.lat, rp);
+      // sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.oiseau.setAttribute("transform", `translate(${x} ${y})`);
+      this.oiseau.style.opacity = op.toFixed(2);
+      this.oiseau.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomOiseau, x + 34, y - 22);
+      if (this.zOiseau != null && this.zOiseau < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("oiseau");
+      this.zOiseau = p.z;
+    }
+    if (this.arbre) {
+      const t = this.cfg.evolution, p = projeter(t.lon, t.lat, rp);
+      // sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.arbre.setAttribute("transform", `translate(${x} ${y})`);
+      this.arbre.style.opacity = op.toFixed(2);
+      this.arbre.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomArbre, x + 34, y - 24);
+      if (this.zArbre != null && this.zArbre < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("arbre");
+      this.zArbre = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -684,7 +850,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -705,6 +871,8 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartC);
     clearTimeout(this.signalDepartS);
     clearTimeout(this.signalDepartR);
+    clearTimeout(this.signalDepartW);
+    clearTimeout(this.signalDepartE);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone, .oiseau, .arbre { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone, .couche[data-vol] .oiseau, .couche[data-vol] .arbre { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -339,7 +339,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone, .survol-oiseau .nom-oiseau, .survol-arbre .nom-arbre { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
@@ -420,6 +420,52 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .survol-cyclone .cyclone .dessin { transform: scale(1.12); }
 .cyclone.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
 .cyclone.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* l'oiseau sur sa branche (« La diversité du vivant ») : pas de calque, le nom et le contour jaune ; ce contour est sous
+   les formes, seule sa moitié de dehors se voit, d'où sa largeur double */
+.oiseau { cursor: pointer; outline: none; }
+.oiseau .prise { fill: transparent; pointer-events: all; }
+.oiseau .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.oiseau .d-branche { fill: #8a6444; }
+.oiseau .d-feuille { fill: #5aa35e; }
+.oiseau .d-feuille-ombre { fill: #3f8a52; }
+.oiseau .d-corps { fill: #5f9fcb; }
+.oiseau .d-aile { fill: #356f9e; }
+.oiseau .d-queue { fill: #3f7fb0; }
+.oiseau .d-queue-ombre { fill: #2b5a82; }
+.oiseau .d-plume { fill: none; stroke: #8cc0e4; stroke-width: 1; stroke-linecap: round; }
+.oiseau .d-ventre { fill: #e9b949; }
+.oiseau .d-patte { fill: none; stroke: #e0662f; stroke-width: 1.3; stroke-linecap: round; }
+.oiseau .d-bec { fill: #e8772f; }
+.oiseau .d-bec-ombre { fill: #b84a1d; }
+.oiseau .d-blanc { fill: #f2f5f8; }
+.oiseau .d-oeil { fill: #1f242b; }
+.oiseau .d-ombre { fill: #000; opacity: .17; }
+.oiseau .d-bord { fill: none; stroke: transparent; stroke-width: 2.4; stroke-linejoin: round; transition: stroke .2s; }
+.survol-oiseau .oiseau .d-bord, .oiseau-ouvert .oiseau .d-bord { stroke: var(--choix); }
+.survol-oiseau .oiseau .dessin { transform: scale(1.12); }
+.oiseau.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.oiseau.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* l'arbre des espèces (« L'évolution ») : pas de calque, le nom et le contour jaune, tracé sous les formes comme l'oiseau */
+.arbre { cursor: pointer; outline: none; }
+.arbre .prise { fill: transparent; pointer-events: all; }
+.arbre .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.arbre .d-butte { fill: #7a5638; }
+.arbre .d-butte-ombre { fill: #5c412c; }
+.arbre .d-bois { fill: #8a6444; }
+.arbre .d-bois-ombre { fill: #6b4b31; }
+.arbre .d-vert { fill: #5aa35e; }
+.arbre .d-vert-ombre { fill: #3f8a52; }
+.arbre .d-orange { fill: #e0662f; }
+.arbre .d-orange-ombre { fill: #b84a1d; }
+.arbre .d-gris { fill: #b9bfc6; }
+.arbre .d-gris-ombre { fill: #8f979f; }
+.arbre .d-bleu { fill: #5f9fcb; }
+.arbre .d-bleu-ombre { fill: #3f7fb0; }
+.arbre .d-bord { fill: none; stroke: transparent; stroke-width: 2.4; stroke-linejoin: round; transition: stroke .2s; }
+.survol-arbre .arbre .d-bord, .arbre-ouvert .arbre .d-bord { stroke: var(--choix); }
+.survol-arbre .arbre .dessin { transform: scale(1.12); }
+.arbre.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.arbre.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
 /* les légendes se posent au même endroit : un dessin survolé prend la place de ce que la fiche ouverte d'un autre montre */
 .survol-volcan .courants, .survol-thermo .courants { opacity: 0; }
 .survol-volcan .legende-courants, .survol-thermo .legende-courants { opacity: 0; pointer-events: none; }
