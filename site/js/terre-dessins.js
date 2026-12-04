@@ -27,7 +27,9 @@
 //   - un grand arbre de forêt tropicale au-dessus du sous-bois, en Amazonie (dessin choisi le 03/12/2026), qui
 //     ouvre « Les forêts » ; pas de calque au survol ;
 //   - un virus, une boule hérissée de pointes, dans l'océan Pacifique (dessin choisi le 03/12/2026), qui ouvre
-//     « Microbes, virus et pandémies » ; pas de calque au survol.
+//     « Microbes, virus et pandémies » ; pas de calque au survol ;
+//   - trois personnes debout, en Inde (dessin choisi le 04/12/2026), qui ouvrent « La population humaine » ; pas de
+//     calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -280,6 +282,30 @@ const VIRUS = (() => {
     pointes.map((d) => p("d-pointe", d)).join("") + boutons.map((d) => p("d-bouton", d)).join("") +
     p("d-corps", CORPS) + `<g clip-path="url(#virus-droite)">${p("d-corps-ombre", CORPS)}</g>` +
     p("d-grain", rond(-4.4, -3.4, 2) + rond(3.4, 4.4, 1.7) + rond(4.8, -4.6, 1.3) + rond(-3, 5.4, 1.1)) +
+    "</g>";
+})();
+
+// Les trois personnes (« La population humaine »), debout sur leur point (0, 0 = les pieds), dessinées pour Monde d'après
+// le croquis choisi : une grande devant, deux plus petites à côté ; moitié droite plus foncée.
+const PERSONNES = (() => {
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const personne = (x, s) => {
+    const X = (v) => r1(x + v * s), Y = (v) => r1(v * s - 2.5), r = r1(4.6 * s);
+    return {
+      corps: `M${X(-6)} ${Y(0)} V${Y(-11)} Q${X(-6)} ${Y(-18)} ${X(0)} ${Y(-18)} Q${X(6)} ${Y(-18)} ${X(6)} ${Y(-11)} V${Y(0)} Z`,
+      corpsD: `M${X(0)} ${Y(0)} V${Y(-18)} Q${X(6)} ${Y(-18)} ${X(6)} ${Y(-11)} V${Y(0)} Z`,
+      tete: `M${r1(X(0) - r)} ${Y(-22.8)} a${r} ${r} 0 1 0 ${r1(2 * r)} 0 a${r} ${r} 0 1 0 ${r1(-2 * r)} 0 Z`,
+      teteD: `M${X(0)} ${r1(Y(-22.8) - r)} a${r} ${r} 0 0 1 0 ${r1(2 * r)} Z`,
+    };
+  };
+  const BUTTE = "M-22 0.6 Q-15 -4.4 0 -4.4 Q15 -4.4 22 0.6 Q0 3.2 -22 0.6 Z";
+  const gens = [["gauche", personne(-12, 0.95)], ["droite", personne(12, 0.82)], ["milieu", personne(0, 1.28)]];
+  const contour = [BUTTE, ...gens.flatMap(([, g]) => [g.corps, g.tete])].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return '<g transform="scale(1.2)">' +
+    p("d-bord", contour) + p("d-butte", BUTTE) +
+    gens.map(([nom, g]) => p("d-habit-" + nom, g.corps) + p("d-habit-" + nom + "-ombre", g.corpsD) +
+      p("d-peau-" + nom, g.tete) + p("d-peau-" + nom + "-ombre", g.teteD)).join("") +
     "</g>";
 })();
 
@@ -646,6 +672,27 @@ export class DessinsTerre {
       this.signalDepartV = setTimeout(essayerV, 3750);
     }
 
+    // les trois personnes (« La population humaine ») : posées en Inde, sans calque
+    if (cfg.population) {
+      const o = cfg.population;
+      this.personnes = svg("a", { class: "personnes", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: PERSONNES }), svg("circle", { cx: 0, cy: -20, r: 30, class: "prise" }));
+      this.devant.push(this.personnes);
+      this.nomPersonnes = el("span", { class: "nom-dessin nom-personnes", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomPersonnes);
+      this.personnes.addEventListener("pointerenter", () => this.etat("personnes", true));
+      this.personnes.addEventListener("pointerleave", () => this.etat("personnes", false));
+      this.personnes.addEventListener("focus", () => this.etat("personnes", true));
+      this.personnes.addEventListener("blur", () => this.etat("personnes", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirPopulation) ; ici, Entrée au clavier seulement
+      this.personnes.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirPopulation(); });
+      const essayerP = () => {
+        if (this.globe.enVol) { this.signalDepartP = setTimeout(essayerP, 300); return; }
+        if (this.zPersonnes > 0.35) this.signaler("personnes");
+      };
+      this.signalDepartP = setTimeout(essayerP, 3900);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -754,6 +801,10 @@ export class DessinsTerre {
     if (this.cfg.microbes) this.appli.ouvrirSujet(this.cfg.microbes.sujet);
   }
 
+  ouvrirPopulation() {
+    if (this.cfg.population) this.appli.ouvrirSujet(this.cfg.population.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -787,6 +838,7 @@ export class DessinsTerre {
     if (this.abeille) this.couche.classList.toggle("abeille-ouverte", !!page && page === this.appli.page(this.cfg.ecosystemes.sujet));
     if (this.foret) this.couche.classList.toggle("foret-ouverte", !!page && page === this.appli.page(this.cfg.forets.sujet));
     if (this.virus) this.couche.classList.toggle("virus-ouvert", !!page && page === this.appli.page(this.cfg.microbes.sujet));
+    if (this.personnes) this.couche.classList.toggle("personnes-ouvertes", !!page && page === this.appli.page(this.cfg.population.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -964,6 +1016,17 @@ export class DessinsTerre {
       if (this.zVirus != null && this.zVirus < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("virus");
       this.zVirus = p.z;
     }
+    if (this.personnes) {
+      const o = this.cfg.population, p = projeter(o.lon, o.lat, rp);
+      // debout sur leur point ; elles s'effacent en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.personnes.setAttribute("transform", `translate(${x} ${y})`);
+      this.personnes.style.opacity = op.toFixed(2);
+      this.personnes.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomPersonnes, x + 34, y - 20);
+      if (this.zPersonnes != null && this.zPersonnes < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("personnes");
+      this.zPersonnes = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -1053,7 +1116,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -1079,6 +1142,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartA);
     clearTimeout(this.signalDepartF);
     clearTimeout(this.signalDepartV);
+    clearTimeout(this.signalDepartP);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
