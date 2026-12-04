@@ -16,7 +16,9 @@ const renvoiDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-re
 let defileMoi = 0;  // quand fiche.js fait défiler lui-même, la bulle reste
 function basculer(phrase, x, y) {
   cacherBulle();
-  const n = phrase.dataset.ligne, p = phrase.closest("p");
+  // le détail s'ouvre sous le paragraphe de la phrase ; pour une phrase d'un exemple de la marge, sous le paragraphe qu'il
+  // accompagne, et pour une phrase de l'encadré « Ce que ça change », sous l'encadré (structure par enjeux, 04/12/2026)
+  const n = phrase.dataset.ligne, p = phrase.closest(".f-exemple") ? phrase.closest(".f-bloc") : phrase.closest(".f-change") || phrase.closest("p");
   const ouvert = p.nextElementSibling && p.nextElementSibling.classList.contains("f-detail") ? p.nextElementSibling : null;
   const memeNote = ouvert && ouvert.dataset.ligne === n;
   defileMoi = performance.now();  // si la page raccourcit en refermant, son défilement ne cache pas la bulle
@@ -110,6 +112,23 @@ document.addEventListener("mouseout", (ev) => { const phrase = phraseDe(ev); if 
 document.addEventListener("focusin", (ev) => { const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi && quoi.matches(":focus-visible")) montrerBulle(quoi); });
 document.addEventListener("focusout", (ev) => { if (bullePour === ev.target && !ev.target.matches(":hover")) cacherBulle(); });
 addEventListener("scroll", () => { if (performance.now() - defileMoi > 150) cacherBulle(); }, { passive: true });
+
+// ---- Un exemple de la marge en face de sa phrase (structure par enjeux, 04/12/2026, méthode section 16, point 18) :
+// sans JavaScript, il est en face du début de son paragraphe ; ici, il descend jusqu'à la ligne où commence la phrase
+// qu'il éclaire (« e> @3b » dans le modèle de la fiche). Refait quand la fenêtre change de taille ou que les polices
+// arrivent (la ligne où tombe la phrase change avec elles).
+function placerExemples() {
+  for (const ex of document.querySelectorAll(".f-exemple[data-face]")) {
+    const phrase = document.getElementById(ex.dataset.face), p = ex.parentElement.querySelector(":scope > p");
+    const debut = phrase && p ? phrase.getClientRects()[0] : null;
+    ex.style.setProperty("--decale", debut ? Math.max(0, Math.round(debut.top - p.getBoundingClientRect().top)) + "px" : "0px");
+  }
+}
+if (document.querySelector(".f-exemple[data-face]")) {
+  placerExemples();
+  addEventListener("resize", placerExemples);
+  if (document.fonts) document.fonts.ready.then(placerExemples);
+}
 
 // ---- Le cadran : l'histoire de la Terre ramenée à 24 heures (une comparaison, que le titre « Si l'histoire de la Terre
 // tenait en une journée » annonce comme telle ; la ligne « Calcul de Monde » est retirée le 26/11/2026). Dessin du 26/11/2026
