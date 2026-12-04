@@ -8,7 +8,30 @@
     "courants": { "sorte": "existant", "legende": "Les grands courants de surface (schéma) : <span class=\"pastille\" style=\"background:#e8825e\"></span>chaud <span class=\"pastille\" style=\"background:#8cc6ec\"></span>froid ; d'après la carte <a href=\"https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents\">Major Ocean Currents</a> de la NOAA (JetStream), domaine public" },
     "nuit": { "sorte": "nuit", "legende": "La moitié de la Terre tournée vers le Soleil est dans le jour, l'autre dans la nuit." },
     "montagnes": { "sorte": "aires", "fichier": "calques/montagnes.json", "couleur": "#8a6a4a", "opacite": 0.85, "legende": "<span class=\"pastille\" style=\"background:#8a6a4a\"></span>les grandes chaînes de montagnes ; <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>, domaine public" },
-    "eaux": { "sorte": "aires", "fichier": "calques/eaux.json", "couleur": "#7cc3f0", "opacite": 1, "legende": "<span class=\"pastille\" style=\"background:#7cc3f0\"></span>les plus grands lacs et fleuves ; <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>, domaine public" }
+    "eaux": { "sorte": "aires", "fichier": "calques/eaux.json", "couleur": "#7cc3f0", "opacite": 1, "legende": "<span class=\"pastille\" style=\"background:#7cc3f0\"></span>les plus grands lacs et fleuves ; <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>, domaine public" },
+    "seismes": { "sorte": "points", "fichier": "calques/seismes.json", "opacite": 0.85,
+      "classes": [{ "couleur": "#e5484d", "rayon": 2 }, { "couleur": "#e5484d", "rayon": 3.5 }, { "couleur": "#e5484d", "rayon": 5.5 }],
+      "legende": "<span class=\"pastille\" style=\"background:#e5484d\"></span>les 1 621 séismes de magnitude 7 ou plus depuis 1900, plus gros au-dessus de 8 et de 9 ; catalogue de l'<a href=\"https://earthquake.usgs.gov/earthquakes/search/\">USGS</a> (lu le 04/12/2026), domaine public" },
+    "volcans": { "sorte": "points", "fichier": "calques/volcans.json", "forme": "triangle", "opacite": 0.95,
+      "classes": [{ "couleur": "#ff9f43", "rayon": 3.2 }],
+      "legende": "<span class=\"pastille triangle\" style=\"border-bottom-color:#ff9f43\"></span>les 1 609 volcans de la liste de la <a href=\"https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/volcanoes\">NOAA (NCEI)</a>, accès libre" },
+    "villes": { "sorte": "points", "fichier": "calques/villes.json", "opacite": 0.95,
+      "classes": [{ "couleur": "#ffd166", "rayon": 2.2 }, { "couleur": "#ffd166", "rayon": 3.8 }, { "couleur": "#ffd166", "rayon": 5.8 }],
+      "legende": "<span class=\"pastille\" style=\"background:#ffd166\"></span>les 505 villes d'un million d'habitants ou plus de la liste la plus détaillée de <a href=\"https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/\">Natural Earth</a>, une sélection et non un recensement (toute l'agglomération, estimations LandScan), plus grosses au-dessus de 5 et de 10 millions ; domaine public" },
+    "avions": { "sorte": "lignes", "fichier": "calques/avions.json", "couleur": "#f4f1ea", "opacite": 0.28, "epaisseur": 0.7,
+      "legende": "<span class=\"pastille\" style=\"background:#f4f1ea\"></span>les 4 525 lignes d'avion entre les 200 aéroports les plus reliés, en juin 2014 (les dernières de cette source) ; <a href=\"https://openflights.org/data.php\">OpenFlights</a>, <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">licence ODbL</a>" },
+    "lumieres": { "sorte": "grille", "fichier": "calques/lumieres.json", "voile": 0.6, "opacite": 1,
+      "classes": [{ "couleur": "#8c7a3a" }, { "couleur": "#e0bd52" }, { "couleur": "#fff1b0" }],
+      "legende": "<span class=\"pastille\" style=\"background:#e0bd52\"></span>les lumières de la nuit en 2016, plus claires là où la nuit est plus éclairée ; <a href=\"https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/\">Black Marble</a>, NASA" },
+    "mines": { "sorte": "points", "fichier": "calques/mines.json", "opacite": 0.9,
+      "classes": [{ "couleur": "#c792ea", "rayon": 1.8 }, { "couleur": "#c792ea", "rayon": 3 }, { "couleur": "#c792ea", "rayon": 4.4 }],
+      "legende": "<span class=\"pastille\" style=\"background:#c792ea\"></span>là où les mines prennent au moins 10 km² par carré d'un degré, plus gros au-delà de 50 et de 100 km² ; <a href=\"https://doi.org/10.1594/PANGAEA.942325\">Maus et al. (2022)</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">licence CC BY-SA 4.0</a>" },
+    "rechauffement": { "sorte": "grille", "fichier": "calques/rechauffement.json", "opacite": 0.78,
+      "classes": [{ "couleur": "#a9cfe8" }, { "couleur": "#f3e3a6" }, { "couleur": "#f5bd73" }, { "couleur": "#ec8a4f" }, { "couleur": "#d4472f" }, { "couleur": "#8f1d1d" }],
+      "legende": "L'écart de température de chaque endroit, en moyenne de 2016 à 2025 par rapport à 1951-1980 : <span class=\"pastille\" style=\"background:#a9cfe8\"></span>moins de 0,5 °C, ou un refroidissement <span class=\"pastille\" style=\"background:#f3e3a6\"></span>0,5 à 1 <span class=\"pastille\" style=\"background:#f5bd73\"></span>1 à 1,5 <span class=\"pastille\" style=\"background:#ec8a4f\"></span>1,5 à 2 <span class=\"pastille\" style=\"background:#d4472f\"></span>2 à 3 <span class=\"pastille\" style=\"background:#8f1d1d\"></span>3 et plus ; <a href=\"https://data.giss.nasa.gov/gistemp/\">NASA GISS/GISTEMP</a> (lu le 04/12/2026)" },
+    "ozone": { "sorte": "grille", "fichier": "calques/ozone.json", "opacite": 0.55,
+      "classes": [{ "couleur": "#b48ce8" }],
+      "legende": "<span class=\"pastille\" style=\"background:#b48ce8\"></span>le trou de la couche d'ozone au-dessus de l'Antarctique, du 7 septembre au 13 octobre 2025 (moins de 220 unités Dobson en moyenne) ; <a href=\"https://ozonewatch.gsfc.nasa.gov/\">NASA Ozone Watch</a>" }
   },
   "parties": [
     {
@@ -20,7 +43,7 @@
         { "titre": "Les grands mécanismes de la Terre",
           "phrase": "Sous nos pieds, les plaques bougent ; au-dessus, l'air et la mer circulent : ces mouvements font les reliefs, les dangers naturels et les climats où vivent les humains.",
           "entrees": [
-            { "titre": "Séismes, volcans et montagnes", "fiches": ["Une planète qui bouge"], "dessins": ["volcan"], "calques": ["plaques", "montagnes"], "vue": [70, 5],
+            { "titre": "Séismes, volcans et montagnes", "fiches": ["Une planète qui bouge"], "dessins": ["volcan"], "calques": ["plaques", "montagnes", "seismes", "volcans"], "vue": [70, 5],
               "phrase": "Les plaques de la Terre bougent sans cesse : elles soulèvent les montagnes, et les séismes et les volcans qu'elles provoquent menacent ceux qui vivent à leurs bords." },
             { "titre": "Météo et climat", "fiches": ["Météo et climat"], "dessins": ["climat"], "calques": ["climat", "courants"], "vue": [-5, 10],
               "phrase": "Le Soleil chauffe plus l'équateur que les pôles ; l'air et la mer déplacent cette chaleur et font les climats, et chaque climat décide de la vie qu'on peut y trouver." }
@@ -35,7 +58,7 @@
       "titre": "Ce dont les humains ont besoin",
       "phrase": "Devenus très nombreux, les humains ont besoin de place, de nourriture, d'eau, d'énergie et de matières : c'est en les prenant à la Terre qu'ils la transforment.",
       "entrees": [
-        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["reperes"], "vue": [70, 5],
+        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["villes", "reperes"], "vue": [70, 5],
           "reperes": [{ "lon": 22, "lat": 2, "texte": "Afrique subsaharienne : la population qui grandit le plus" }],
           "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville ; là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
         { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains", "Les sols"], "dessins": ["nourrir"], "calques": ["reperes"], "vue": [0, 25],
@@ -43,10 +66,10 @@
           "phrase": "Pour se nourrir, les humains cultivent et élèvent sur une grande part des terres : c'est ainsi qu'ils transforment le plus la planète." },
         { "titre": "L'eau douce", "fiches": ["L'eau douce"], "dessins": ["eau"], "calques": ["eaux"], "vue": [95, 0],
           "phrase": "Les humains prennent l'eau des rivières et des nappes, d'abord pour arroser les champs ; là où ils en prennent plus qu'il n'en revient, elle vient à manquer une partie de l'année." },
-        { "titre": "L'énergie dans le monde", "fiches": ["L'énergie dans le monde"], "dessins": ["energie"], "calques": ["reperes"], "vue": [55, -15],
+        { "titre": "L'énergie dans le monde", "fiches": ["L'énergie dans le monde"], "dessins": ["energie"], "calques": ["lumieres", "reperes"], "vue": [55, -15],
           "reperes": [{ "lon": 22, "lat": -3, "texte": "Afrique au sud du Sahara : la plupart des gens sans électricité" }],
           "phrase": "Les humains tirent surtout leur énergie du charbon, du pétrole et du gaz, pour se chauffer, se déplacer et fabriquer ; les brûler rejette l'essentiel des gaz qui réchauffent la planète." },
-        { "titre": "Les ressources", "fiches": ["Les ressources"], "dessins": ["ressources"], "calques": [], "vue": [46, 15],
+        { "titre": "Les ressources", "fiches": ["Les ressources"], "dessins": ["ressources"], "calques": ["mines"], "vue": [46, 15],
           "phrase": "Pour construire et fabriquer, les humains extraient toujours plus de sable, de roches et de métaux, dont certains ne se refont pas ; une mine laisse sa marque sur les terres et les eaux longtemps après." }
       ]
     },
@@ -57,11 +80,11 @@
         { "titre": "Les forêts", "fiches": ["Les forêts"], "dessins": ["forets"], "calques": ["reperes"], "vue": [-30, 0],
           "reperes": [{ "lon": -58, "lat": -12, "texte": "Amérique du Sud : la forêt recule le plus", "gauche": true }, { "lon": 22, "lat": 0, "texte": "Afrique : ensuite" }],
           "phrase": "Les forêts abritent une grande part des espèces, gardent du carbone et entretiennent la pluie ; rasées surtout sous les tropiques pour les champs et les prés, leur perte fait reculer les espèces et réchauffe le climat." },
-        { "titre": "Microbes, virus et pandémies", "fiches": ["Microbes, virus et pandémies"], "dessins": ["microbes"], "calques": [], "vue": [-150, 10],
+        { "titre": "Microbes, virus et pandémies", "fiches": ["Microbes, virus et pandémies"], "dessins": ["microbes"], "calques": ["avions"], "vue": [-150, 10],
           "phrase": "Défricher, étendre les élevages et chasser les animaux sauvages multiplient les contacts avec leurs microbes ; les avions les emportent ensuite partout, plus vite que jamais." },
-        { "titre": "Les pollutions", "fiches": ["Les pollutions"], "dessins": ["pollutions"], "calques": [], "vue": [-115, 35],
+        { "titre": "Les pollutions", "fiches": ["Les pollutions"], "dessins": ["pollutions"], "calques": ["ozone"], "vue": [-80, -30],
           "phrase": "Ce que les humains rejettent dans l'air, l'eau et les sols rend malade et abîme le vivant, parfois pour très longtemps ; la couche d'ozone montre qu'un dégât mondial peut aussi se réparer." },
-        { "titre": "Le changement climatique", "fiches": ["Le changement climatique"], "dessins": ["rechauffement"], "calques": [], "vue": [-40, 35],
+        { "titre": "Le changement climatique", "fiches": ["Le changement climatique"], "dessins": ["rechauffement"], "calques": ["rechauffement"], "vue": [-40, 35],
           "phrase": "L'énergie qu'on brûle, les forêts qu'on rase et l'élevage rejettent des gaz qui réchauffent la Terre ; ce réchauffement change déjà les chaleurs, les pluies et la mer." },
         { "titre": "Les océans", "fiches": ["Les océans"], "dessins": ["ocean"], "calques": [], "vue": [-15, -20],
           "phrase": "La mer absorbe une grande part de la chaleur et du carbone en trop, et on y pêche plus vite que les poissons ne se renouvellent : elle se réchauffe, monte, devient plus acide, et sa vie est bousculée." }

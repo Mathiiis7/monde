@@ -53,6 +53,42 @@ function traceLigne(pts, rp, g) {
   }
   return s;
 }
+// un arc de grand cercle de a à b ([lon, lat]), un point tous les 3 degrés environ (une ligne d'avion)
+function arc(a, b) {
+  const v = ([lon, lat]) => [Math.cos(lat * D) * Math.cos(lon * D), Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D)];
+  const p = v(a), q = v(b), w = Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])));
+  const n = Math.max(1, Math.ceil(w / (3 * D))), s = Math.sin(w) || 1, pts = [];
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, f = w ? Math.sin((1 - t) * w) / s : 1 - t, h = w ? Math.sin(t * w) / s : t;
+    const x = f * p[0] + h * q[0], y = f * p[1] + h * q[1], z = f * p[2] + h * q[2];
+    pts.push([Math.atan2(y, x) / D, Math.atan2(z, Math.hypot(x, y)) / D]);
+  }
+  return pts;
+}
+// un point du globe : un rond, ou un triangle pointe en haut (un volcan), de rayon r en pixels
+function tracePoint(x, y, r, forme) {
+  if (forme === "triangle") return `M${R1(x)} ${R1(y - r)}L${R1(x + r * 0.95)} ${R1(y + r * 0.7)}L${R1(x - r * 0.95)} ${R1(y + r * 0.7)}Z`;
+  return `M${R1(x - r)} ${R1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+}
+// une grille (lignes de la carte en suites « classe, longueur », classe 0 = vide) : un carreau par suite, recoupé tous
+// les 6 degrés pour suivre la courbure ; seulement les carreaux de face
+function traceGrille(d, rp, g, nc) {
+  const { u, lon0, lat0, lignes } = d, out = Array.from({ length: nc }, () => "");
+  const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R1(g.cx + g.r * q.x), y: R1(g.cy - g.r * q.y), z: q.z }; };
+  lignes.forEach((suite, i) => {
+    const haut = lat0 - i * u, bas = haut - u;
+    let lon = lon0;
+    for (let j = 0; j < suite.length; j += 2) {
+      const c = suite[j], fin = lon + suite[j + 1] * u;
+      if (c > 0 && c <= nc) for (let a = lon; a < fin - 1e-9; a += 6) {
+        const b = Math.min(a + 6, fin), q = [pt(a, haut), pt(b, haut), pt(b, bas), pt(a, bas)];
+        if (q[0].z + q[1].z + q[2].z + q[3].z > 0) out[c - 1] += "M" + q.map((v) => v.x + " " + v.y).join("L") + "Z";
+      }
+      lon = fin;
+    }
+  });
+  return out;
+}
 // la moitié de la Terre dans la nuit, vue de face : le bord de la nuit (un grand cercle), puis le bord du globe côté nuit
 function traceNuit(g) {
   const [sx, sy, sz] = SOLEIL, n = Math.hypot(sx, sy);
@@ -160,9 +196,21 @@ export class Enjeux {
     if (legendes.length) det.append(el("div", { class: "sur-globe" }, legendes.map((c) => el("p", { html: c.legende }))));
   }
 
+  // les données d'un calque, chargées au premier clic sur son entrée seulement, gardées ensuite ; selon sa sorte :
+  // aires { u, anneaux, traits } ; points { u, points: [lon, lat, classe…] } ; lignes { u, lieux: [lon, lat…],
+  // paires: [a, b…] } (des arcs de grand cercle) ; grille { u, lon0, lat0, lignes: [[classe, longueur…]…] }
   charger(c, def) {
     this.appli.charger("donnees/" + def.fichier).then((d) => {
-      this.donnees[c] = { anneaux: (d.anneaux || []).map((r) => decoder(r, d.u)), traits: (d.traits || []).map((r) => decoder(r, d.u)) };
+      if (def.sorte === "points") {
+        const p = [];
+        for (let i = 0; i < d.points.length; i += 3) p.push([d.points[i] / d.u, d.points[i + 1] / d.u, d.points[i + 2]]);
+        this.donnees[c] = p;
+      } else if (def.sorte === "lignes") {
+        const l = (i) => [d.lieux[2 * i] / d.u, d.lieux[2 * i + 1] / d.u], a = [];
+        for (let i = 0; i < d.paires.length; i += 2) a.push(arc(l(d.paires[i]), l(d.paires[i + 1])));
+        this.donnees[c] = a;
+      } else if (def.sorte === "grille") this.donnees[c] = d;
+      else this.donnees[c] = { anneaux: (d.anneaux || []).map((r) => decoder(r, d.u)), traits: (d.traits || []).map((r) => decoder(r, d.u)) };
       this.cle = null;
       this.globe.rendre();
     }).catch((err) => console.error(err));
@@ -175,12 +223,34 @@ export class Enjeux {
     this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
     this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g) : "");
     this.gAires.replaceChildren();
-    for (const c of this.actifs) {
-      const def = this.cfg.calques[c], d = this.donnees[c];
-      if (!def || def.sorte !== "aires" || !d) continue;
-      const style = { fill: def.couleur, opacity: def.opacite ?? 1 };
-      this.gAires.append(svg("path", { ...style, d: d.anneaux.map((pts) => traceAire(pts, rp, g)).join("") }));
-      if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
+    // dessous les grilles, puis les aires, les lignes et les points par-dessus ; un chemin par classe de couleur
+    const ORDRE = ["grille", "aires", "lignes", "points"];
+    const actifs = this.actifs.filter((c) => this.cfg.calques[c] && this.donnees[c])
+      .sort((a, b) => ORDRE.indexOf(this.cfg.calques[a].sorte) - ORDRE.indexOf(this.cfg.calques[b].sorte));
+    for (const c of actifs) {
+      const def = this.cfg.calques[c], d = this.donnees[c], op = def.opacite ?? 1;
+      // un voile sombre sur tout le globe, pour un calque qui se lit sur fond de nuit (les lumières)
+      if (def.voile) this.gAires.append(svg("circle", { class: "voile", cx: g.cx, cy: g.cy, r: g.r, opacity: def.voile }));
+      if (def.sorte === "aires") {
+        this.gAires.append(svg("path", { fill: def.couleur, opacity: op, d: d.anneaux.map((pts) => traceAire(pts, rp, g)).join("") }));
+        if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
+      } else if (def.sorte === "grille") {
+        traceGrille(d, rp, g, def.classes.length).forEach((s, i) => {
+          if (s) this.gAires.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op, d: s }));
+        });
+      } else if (def.sorte === "lignes") {
+        this.gAires.append(svg("path", { class: "ligne", stroke: def.couleur, opacity: op, "stroke-width": def.epaisseur ?? 1, d: d.map((pts) => traceLigne(pts, rp, g)).join("") }));
+      } else if (def.sorte === "points") {
+        const s = def.classes.map(() => "");
+        for (const [lon, lat, k] of d) {
+          const q = projeter(lon, lat, rp), cl = def.classes[k];
+          if (q.z < 0.05 || !cl) continue;
+          s[k] += tracePoint(g.cx + g.r * q.x, g.cy - g.r * q.y, cl.rayon, def.forme);
+        }
+        s.forEach((x, k) => {
+          if (x) this.gAires.append(svg("path", { class: "point", fill: def.classes[k].couleur, opacity: op, d: x }));
+        });
+      }
     }
     this.gReperes.replaceChildren();
     if (this.actifs.includes("reperes") && this.choix) for (const m of this.choix.reperes || []) {
