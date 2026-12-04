@@ -615,8 +615,8 @@ export class Globe {
       // (un geste qui part du volcan ou de l'air et ne bouge pas l'ouvre : le pointeur est capturé, le clic n'irait pas
       // jusqu'à eux)
       const dessin = (sel) => !!(this.dessins && ev.target && ev.target.closest && ev.target.closest(sel));
-      const volcan = dessin(".volcan"), air = dessin(".air"), thermo = dessin(".thermo"), baleine = dessin(".baleine"), cycles = dessin(".cycles"), motte = dessin(".motte"), cyclone = dessin(".cyclone"), oiseau = dessin(".oiseau"), arbre = dessin(".arbre"), abeille = dessin(".abeille"), foret = dessin(".foret"), virus = dessin(".virus"), personnes = dessin(".personnes");
-      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p, volcan, air, thermo, baleine, cycles, motte, cyclone, oiseau, arbre, abeille, foret, virus, personnes };
+      const volcan = dessin(".volcan"), air = dessin(".air"), thermo = dessin(".thermo"), baleine = dessin(".baleine"), cycles = dessin(".cycles"), motte = dessin(".motte"), cyclone = dessin(".cyclone"), oiseau = dessin(".oiseau"), arbre = dessin(".arbre"), abeille = dessin(".abeille"), foret = dessin(".foret"), virus = dessin(".virus"), personnes = dessin(".personnes"), epi = dessin(".epi");
+      this.glisse = { x: ev.clientX, y: ev.clientY, lon: this.etat.lon, lat: this.etat.lat, k: this.appli.k(), i: this.planete ? null : indice(ev), bouge: false, p, volcan, air, thermo, baleine, cycles, motte, cyclone, oiseau, arbre, abeille, foret, virus, personnes, epi };
       try { S.setPointerCapture(ev.pointerId); } catch (err) { /* pointeur simulé par un essai : rien à capturer */ }
     });
     S.addEventListener("pointermove", (ev) => {
@@ -660,6 +660,7 @@ export class Globe {
       else if (gl && !gl.bouge && gl.foret) this.dessins.ouvrirForet();
       else if (gl && !gl.bouge && gl.virus) this.dessins.ouvrirVirus();
       else if (gl && !gl.bouge && gl.personnes) this.dessins.ouvrirPopulation();
+      else if (gl && !gl.bouge && gl.epi) this.dessins.ouvrirNourrir();
       if (!gl || gl.bouge || this.planete) return;
       if (gl.i == null) this.fermerCarte();
       else this.ouvrirCarte(gl.i, gl.p);

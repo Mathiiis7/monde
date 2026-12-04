@@ -29,7 +29,9 @@
 //   - un virus, une boule hérissée de pointes, dans l'océan Pacifique (dessin choisi le 03/12/2026), qui ouvre
 //     « Microbes, virus et pandémies » ; pas de calque au survol ;
 //   - trois personnes debout, en Inde (dessin choisi le 04/12/2026), qui ouvrent « La population humaine » ; pas de
-//     calque au survol.
+//     calque au survol ;
+//   - un épi de blé, en Europe (dessin choisi le 04/12/2026), qui ouvre « Nourrir les humains » ; pas de calque au
+//     survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -306,6 +308,35 @@ const PERSONNES = (() => {
     p("d-bord", contour) + p("d-butte", BUTTE) +
     gens.map(([nom, g]) => p("d-habit-" + nom, g.corps) + p("d-habit-" + nom + "-ombre", g.corpsD) +
       p("d-peau-" + nom, g.tete) + p("d-peau-" + nom + "-ombre", g.teteD)).join("") +
+    "</g>";
+})();
+
+// L'épi de blé (« Nourrir les humains »), debout sur son point (0, 0 = le pied), dessiné pour Monde d'après le croquis
+// choisi : des grains par paires et leurs barbes, deux feuilles ; la rangée de droite plus foncée.
+const EPI = (() => {
+  const r1 = (v) => Math.round(v * 10) / 10;
+  // un grain : un ovale penché de « angle » degrés, centré sur (x, y)
+  const grain = (x, y, angle) => {
+    const a = angle * Math.PI / 180, dx = r1(4.6 * Math.sin(a)), dy = r1(4.6 * Math.cos(a));
+    return `M${r1(x + dx)} ${r1(y - dy)} A2.6 4.6 ${angle} 0 1 ${r1(x - dx)} ${r1(y + dy)} A2.6 4.6 ${angle} 0 1 ${r1(x + dx)} ${r1(y - dy)} Z`;
+  };
+  const BUTTE = "M-13 0.6 Q-9 -3.8 0 -3.8 Q9 -3.8 13 0.6 Q0 3 -13 0.6 Z";
+  const TIGE = "M-1.3 -2 Q0.2 -15 -1 -29 L1 -29 Q2.2 -15 1.1 -2 Z";
+  const FEUILLE = "M0.8 -8 Q10 -11 13.6 -23 Q3 -20 0.8 -8 Z";
+  const FEUILLE_GAUCHE = "M-0.6 -5 Q-9 -6.5 -12.4 -16 Q-2.5 -14.5 -0.6 -5 Z";
+  const rangs = [-28.5, -33.3, -38.1, -42.9];
+  const gauche = rangs.map((y) => grain(-2.9, y, -32)), droite = rangs.map((y) => grain(2.9, y, 32));
+  const SOMMET = grain(0, -48.6, 0);
+  const barbes = rangs.map((y) => `M-5 ${r1(y - 3.4)} L-8.4 ${r1(y - 11)} M5 ${r1(y - 3.4)} L8.4 ${r1(y - 11)}`).join(" ") +
+    " M0 -53 L0 -61 M-1.4 -52 L-3.8 -59 M1.4 -52 L3.8 -59";
+  const contour = [BUTTE, TIGE, FEUILLE, FEUILLE_GAUCHE, ...gauche, ...droite, SOMMET].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return '<g transform="scale(1.05)">' +
+    p("d-bord", contour) +
+    p("d-butte", BUTTE) + p("d-tige", TIGE) + p("d-feuille", FEUILLE_GAUCHE) + p("d-feuille", FEUILLE) +
+    p("d-barbe", barbes) +
+    gauche.map((d, i) => p("d-grain", d) + p("d-grain-ombre", droite[i])).join("") +
+    p("d-grain", SOMMET) +
     "</g>";
 })();
 
@@ -693,6 +724,27 @@ export class DessinsTerre {
       this.signalDepartP = setTimeout(essayerP, 3900);
     }
 
+    // l'épi de blé (« Nourrir les humains ») : posé en Europe, sans calque
+    if (cfg.nourrir) {
+      const o = cfg.nourrir;
+      this.epi = svg("a", { class: "epi", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: EPI }), svg("circle", { cx: 0, cy: -29, r: 30, class: "prise" }));
+      this.devant.push(this.epi);
+      this.nomEpi = el("span", { class: "nom-dessin nom-epi", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomEpi);
+      this.epi.addEventListener("pointerenter", () => this.etat("epi", true));
+      this.epi.addEventListener("pointerleave", () => this.etat("epi", false));
+      this.epi.addEventListener("focus", () => this.etat("epi", true));
+      this.epi.addEventListener("blur", () => this.etat("epi", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirNourrir) ; ici, Entrée au clavier seulement
+      this.epi.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirNourrir(); });
+      const essayerN = () => {
+        if (this.globe.enVol) { this.signalDepartN = setTimeout(essayerN, 300); return; }
+        if (this.zEpi > 0.35) this.signaler("epi");
+      };
+      this.signalDepartN = setTimeout(essayerN, 4050);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -805,6 +857,10 @@ export class DessinsTerre {
     if (this.cfg.population) this.appli.ouvrirSujet(this.cfg.population.sujet);
   }
 
+  ouvrirNourrir() {
+    if (this.cfg.nourrir) this.appli.ouvrirSujet(this.cfg.nourrir.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -839,6 +895,7 @@ export class DessinsTerre {
     if (this.foret) this.couche.classList.toggle("foret-ouverte", !!page && page === this.appli.page(this.cfg.forets.sujet));
     if (this.virus) this.couche.classList.toggle("virus-ouvert", !!page && page === this.appli.page(this.cfg.microbes.sujet));
     if (this.personnes) this.couche.classList.toggle("personnes-ouvertes", !!page && page === this.appli.page(this.cfg.population.sujet));
+    if (this.epi) this.couche.classList.toggle("epi-ouvert", !!page && page === this.appli.page(this.cfg.nourrir.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -1027,6 +1084,17 @@ export class DessinsTerre {
       if (this.zPersonnes != null && this.zPersonnes < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("personnes");
       this.zPersonnes = p.z;
     }
+    if (this.epi) {
+      const o = this.cfg.nourrir, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.epi.setAttribute("transform", `translate(${x} ${y})`);
+      this.epi.style.opacity = op.toFixed(2);
+      this.epi.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomEpi, x + 22, y - 30);
+      if (this.zEpi != null && this.zEpi < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("epi");
+      this.zEpi = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -1116,7 +1184,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -1143,6 +1211,7 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartF);
     clearTimeout(this.signalDepartV);
     clearTimeout(this.signalDepartP);
+    clearTimeout(this.signalDepartN);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
