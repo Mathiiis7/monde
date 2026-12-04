@@ -35,7 +35,9 @@
 //   - un robinet qui goutte, en Australie-Occidentale (dessin choisi le 04/12/2026), qui ouvre « L'eau douce » ; pas de calque au survol ;
 //   - un rocher et ses cristaux, dans la péninsule Arabique (dessin choisi le 04/12/2026), qui ouvre « Les ressources » ; pas de calque au survol ;
 //   - un pylône électrique, en Nouvelle-Zélande (dessin choisi le 04/12/2026), qui ouvre « L'énergie dans le monde » ; pas de calque au survol ;
-//   - une usine qui fume, dans l'ouest du Canada (dessin choisi le 04/12/2026), qui ouvre « Les pollutions » ; pas de calque au survol.
+//   - une usine qui fume, dans l'ouest du Canada (dessin choisi le 04/12/2026), qui ouvre « Les pollutions » ; pas de calque au survol ;
+//   - un glaçon qui fond, dans l'Atlantique Nord (dessin choisi le 04/12/2026), qui ouvre « Le changement climatique » ; pas de calque au survol ;
+//   - une ville, dans l'est de l'Asie (dessin choisi le 04/12/2026), qui ouvre « L'empreinte des humains » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -44,6 +46,9 @@
 import { el, svg, borne, calme } from "./outils.js";
 
 const D = Math.PI / 180;
+// les dessins posés sur le globe (même nom que leur état de survol, « survol-… ») : voir la fin de maj()
+const DESSINS_GLOBE = ["volcan", "thermo", "baleine", "cycles", "motte", "cyclone", "oiseau", "arbre", "abeille", "foret", "virus",
+  "personnes", "epi", "robinet", "rocher", "pylone", "usine", "glacon", "cite"];
 // la Lune à sa vraie taille : rayon moyen 1 737,4 km pour 6 371,0 km à la Terre (NASA, « Moon Fact Sheet »,
 // nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html, lu le 30/11/2026)
 const TAILLE_LUNE = 1737.4 / 6371.0;
@@ -420,6 +425,35 @@ const USINE = (() => {
     FUMEE.map((d) => p("d-fumee", d)).join("") +
     p("d-cheminee", CHEMINEE) + p("d-atelier", ATELIER) + p("d-ombre", OMBRE) + p("d-rayure", RAYURES) + p("d-fenetre", FENETRES) +
     "</g>";
+})();
+
+// Le glaçon qui fond (« Le changement climatique »), posé sur son eau (0, 0 = la surface), dessiné pour Monde d'après le
+// croquis choisi : un bloc de glace aux coins arrondis, sa moitié droite plus foncée, des gouttes, une flaque d'eau.
+const GLACON = (() => {
+  const FLAQUE = "M-20 -1.5 a20 3 0 1 0 40 0 a20 3 0 1 0 -40 0 Z";
+  const BLOC = "M-12 -4 V-22 Q-12 -24 -10 -24 H10 Q12 -24 12 -22 V-4 Q12 -2 10 -2 H-10 Q-12 -2 -12 -4 Z";
+  const OMBRE = "M0 -24 H10 Q12 -24 12 -22 V-4 Q12 -2 10 -2 H0 Z";
+  const goutte = (x, y, s) => `M${x} ${y} q${3 * s} ${5 * s} ${3 * s} ${7 * s} a${3 * s} ${3 * s} 0 0 1 ${-6 * s} 0 q0 ${-2 * s} ${3 * s} ${-7 * s} Z`;
+  const GOUTTES = [goutte(-12, -12, 0.8), goutte(12, -16, 0.8), goutte(4, -9, 0.7)].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return '<g transform="scale(1.4)">' +
+    p("d-bord", FLAQUE + " " + BLOC) + p("d-flaque", FLAQUE) + p("d-glace", BLOC) + p("d-ombre", OMBRE) +
+    p("d-reflet", "M-8 -20 V-14") + p("d-goutte", GOUTTES) +
+    "</g>";
+})();
+
+// La ville (« L'empreinte des humains »), debout sur son sol (0, 0 = le pied), dessinée pour Monde d'après le croquis
+// choisi : quatre immeubles de tailles différentes, leur côté droit plus foncé, des fenêtres allumées.
+const CITE = (() => {
+  const BATS = [[-21, 22, 10], [-10, 42, 11], [2, 30, 10], [13, 17, 9]];
+  const r = (x, y, l, h) => `M${x} ${y} h${l} v${h} h${-l} Z`;
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  const contour = BATS.map(([x, h, l]) => r(x, -h, l, h)).join(" ");
+  const facades = BATS.map(([x, h, l], i) => p("d-mur" + (i + 1), r(x, -h, l, h))).join("");
+  const ombres = BATS.map(([x, h, l]) => r(x + l * 0.62, -h, Math.round(l * 38) / 100, h)).join(" ");
+  const fenetres = [];
+  for (const [x, h, l] of BATS) for (let y = -h + 3; y < -4; y += 5) for (let i = 0; i < 2; i++) fenetres.push(r(x + 2 + i * (l / 2 - 1), y, 2, 2.6));
+  return '<g transform="scale(1.25)">' + p("d-bord", contour) + facades + p("d-ombre", ombres) + p("d-fenetre", fenetres.join(" ")) + "</g>";
 })();
 
 // la source des courants, citée près d'eux (domaine public ; site/donnees/licences.md)
@@ -911,6 +945,48 @@ export class DessinsTerre {
       this.signalDepartPl = setTimeout(essayerPl, 4650);
     }
 
+    // le glaçon (« Le changement climatique ») : posé dans l'Atlantique Nord, sur une face vide du globe, sans calque
+    if (cfg.rechauffement) {
+      const o = cfg.rechauffement;
+      this.glacon = svg("a", { class: "glacon", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: GLACON }), svg("circle", { cx: 0, cy: -17, r: 27, class: "prise" }));
+      this.devant.push(this.glacon);
+      this.nomGlacon = el("span", { class: "nom-dessin nom-glacon", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomGlacon);
+      this.glacon.addEventListener("pointerenter", () => this.etat("glacon", true));
+      this.glacon.addEventListener("pointerleave", () => this.etat("glacon", false));
+      this.glacon.addEventListener("focus", () => this.etat("glacon", true));
+      this.glacon.addEventListener("blur", () => this.etat("glacon", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirRechauffement) ; ici, Entrée au clavier seulement
+      this.glacon.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirRechauffement(); });
+      const essayerGl = () => {
+        if (this.globe.enVol) { this.signalDepartGl = setTimeout(essayerGl, 300); return; }
+        if (this.zGlacon > 0.35) this.signaler("glacon");
+      };
+      this.signalDepartGl = setTimeout(essayerGl, 4800);
+    }
+
+    // la ville (« L'empreinte des humains ») : posée dans l'est de l'Asie, sur une face vide du globe, sans calque
+    if (cfg.empreinte) {
+      const o = cfg.empreinte;
+      this.cite = svg("a", { class: "cite", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: CITE }), svg("circle", { cx: 0, cy: -27, r: 31, class: "prise" }));
+      this.devant.push(this.cite);
+      this.nomCite = el("span", { class: "nom-dessin nom-cite", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomCite);
+      this.cite.addEventListener("pointerenter", () => this.etat("cite", true));
+      this.cite.addEventListener("pointerleave", () => this.etat("cite", false));
+      this.cite.addEventListener("focus", () => this.etat("cite", true));
+      this.cite.addEventListener("blur", () => this.etat("cite", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirEmpreinte) ; ici, Entrée au clavier seulement
+      this.cite.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirEmpreinte(); });
+      const essayerCt = () => {
+        if (this.globe.enVol) { this.signalDepartCt = setTimeout(essayerCt, 300); return; }
+        if (this.zCite > 0.35) this.signaler("cite");
+      };
+      this.signalDepartCt = setTimeout(essayerCt, 4950);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -1043,6 +1119,14 @@ export class DessinsTerre {
     if (this.cfg.pollutions) this.appli.ouvrirSujet(this.cfg.pollutions.sujet);
   }
 
+  ouvrirRechauffement() {
+    if (this.cfg.rechauffement) this.appli.ouvrirSujet(this.cfg.rechauffement.sujet);
+  }
+
+  ouvrirEmpreinte() {
+    if (this.cfg.empreinte) this.appli.ouvrirSujet(this.cfg.empreinte.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -1082,6 +1166,8 @@ export class DessinsTerre {
     if (this.rocher) this.couche.classList.toggle("rocher-ouvert", !!page && page === this.appli.page(this.cfg.ressources.sujet));
     if (this.pylone) this.couche.classList.toggle("pylone-ouvert", !!page && page === this.appli.page(this.cfg.energie.sujet));
     if (this.usine) this.couche.classList.toggle("usine-ouvert", !!page && page === this.appli.page(this.cfg.pollutions.sujet));
+    if (this.glacon) this.couche.classList.toggle("glacon-ouvert", !!page && page === this.appli.page(this.cfg.rechauffement.sujet));
+    if (this.cite) this.couche.classList.toggle("cite-ouvert", !!page && page === this.appli.page(this.cfg.empreinte.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -1325,6 +1411,28 @@ export class DessinsTerre {
       if (this.zUsine != null && this.zUsine < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("usine");
       this.zUsine = p.z;
     }
+    if (this.glacon) {
+      const o = this.cfg.rechauffement, p = projeter(o.lon, o.lat, rp);
+      // posé sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.glacon.setAttribute("transform", `translate(${x} ${y})`);
+      this.glacon.style.opacity = op.toFixed(2);
+      this.glacon.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomGlacon, x + 32, y - 18);
+      if (this.zGlacon != null && this.zGlacon < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("glacon");
+      this.zGlacon = p.z;
+    }
+    if (this.cite) {
+      const o = this.cfg.empreinte, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; elle s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.cite.setAttribute("transform", `translate(${x} ${y})`);
+      this.cite.style.opacity = op.toFixed(2);
+      this.cite.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomCite, x + 36, y - 28);
+      if (this.zCite != null && this.zCite < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("cite");
+      this.zCite = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -1342,6 +1450,12 @@ export class DessinsTerre {
         this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
         this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
       }
+    }
+    // un dessin survolé que la Terre emporte derrière elle n'est plus survolé : sans ça, le navigateur ne disait pas que
+    // la souris l'avait quitté et son nom restait affiché, posé sur la face cachée, par-dessus un autre dessin
+    // (vu par l'auteur le 04/12/2026 : « Les forêts » au-dessus de l'oiseau d'Australie)
+    for (const quoi of DESSINS_GLOBE) {
+      if (this[quoi] && this[quoi].style.visibility === "hidden" && this.couche.classList.contains("survol-" + quoi)) this.etat(quoi, false);
     }
   }
 
@@ -1414,7 +1528,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi, le robinet, le rocher, le pylône, l'usine) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi, le robinet, le rocher, le pylône, l'usine, le glaçon, la ville) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -1446,6 +1560,8 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartRs);
     clearTimeout(this.signalDepartEn);
     clearTimeout(this.signalDepartPl);
+    clearTimeout(this.signalDepartGl);
+    clearTimeout(this.signalDepartCt);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
