@@ -46,6 +46,9 @@
     "forets": { "sorte": "grille", "fichier": "calques/forets.json", "opacite": 0.85,
       "classes": [{ "couleur": "#d4472f" }, { "couleur": "#6b3d2e" }, { "couleur": "#f5bd73" }, { "couleur": "#f3e3a6" }, { "couleur": "#6f87d6" }, { "couleur": "#c792ea" }, { "couleur": "#a9cfe8" }],
       "legende": "Là où des arbres ont disparu de 2001 à 2024 (au moins un cinquième de la région), la cause la plus fréquente : <span class=\"pastille\" style=\"background:#d4472f\"></span>champs et élevage <span class=\"pastille\" style=\"background:#f5bd73\"></span>culture itinérante, la forêt repousse ensuite <span class=\"pastille\" style=\"background:#f3e3a6\"></span>exploitation du bois <span class=\"pastille\" style=\"background:#6f87d6\"></span>feux <span class=\"pastille\" style=\"background:#6b3d2e\"></span>mines et énergie <span class=\"pastille\" style=\"background:#c792ea\"></span>villes et routes <span class=\"pastille\" style=\"background:#a9cfe8\"></span>autres causes naturelles (tempêtes, crues...) ; <a href=\"https://doi.org/10.5281/zenodo.15366671\">WRI et Google DeepMind</a>, CC BY 4.0" },
+    "pluie": { "sorte": "grille", "fichier": "calques/pluie.json", "opacite": 0.8,
+      "classes": [{ "couleur": "#c9a27a" }, { "couleur": "#efe3b8" }, { "couleur": "#9ccfb8" }, { "couleur": "#3fa3a0" }, { "couleur": "#7d838c" }],
+      "legende": "La part de la pluie tombée sur les terres de 1979 à 2018 qui vient de l'eau évaporée des mers (le reste vient de l'eau évaporée des terres et des plantes) : <span class=\"pastille\" style=\"background:#c9a27a\"></span>moins de 40 % <span class=\"pastille\" style=\"background:#efe3b8\"></span>40 à 60 % <span class=\"pastille\" style=\"background:#9ccfb8\"></span>60 à 80 % <span class=\"pastille\" style=\"background:#3fa3a0\"></span>80 % et plus ; <span class=\"pastille\" style=\"background:#7d838c\"></span>presque pas de pluie (moins de 100 mm par an) ; <a href=\"https://doi.org/10.5281/zenodo.7797182\">Posada-Marín et al.</a>, modèle WAM-2layers, CC BY 4.0" },
     "terres": { "sorte": "grille", "fichier": "calques/terres.json", "opacite": 0.8,
       "classes": [{ "couleur": "#f3e3a6" }, { "couleur": "#e0bd52" }, { "couleur": "#c9a27a" }, { "couleur": "#8a6a4a" }],
       "legende": "Les terres qui nourrissent les humains en 2021, là où elles couvrent au moins 20 % de la région : surtout des champs, <span class=\"pastille\" style=\"background:#f3e3a6\"></span>20 à 50 % <span class=\"pastille\" style=\"background:#e0bd52\"></span>50 % et plus ; surtout des prés pour le bétail, <span class=\"pastille\" style=\"background:#c9a27a\"></span>20 à 50 % <span class=\"pastille\" style=\"background:#8a6a4a\"></span>50 % et plus ; <a href=\"https://doi.org/10.48364/ISIMIP.571261.3\">ISIMIP</a>, d'après LUH2, CC0" },
@@ -73,7 +76,7 @@
           ] },
         { "titre": "Le vivant", "fiches": ["La diversité du vivant", "L'évolution", "Les écosystèmes"], "dessins": ["vivant"], "calques": ["especes"], "vue": [-35, -5],
           "phrase": "Née d'une très longue évolution, une immense variété d'espèces vit en dépendant les unes des autres ; les humains en tirent leur nourriture, des remèdes, un air et une eau de qualité." },
-        { "titre": "Les grands cycles", "fiches": ["Les grands cycles"], "dessins": ["cycles"], "calques": ["eaux"], "vue": [22, 5],
+        { "titre": "Les grands cycles", "fiches": ["Les grands cycles"], "dessins": ["cycles"], "calques": ["pluie", "eaux"], "vue": [22, 5],
           "phrase": "L'eau, le carbone, l'azote et le phosphore passent sans cesse de l'air aux eaux, aux roches et au vivant ; en en ajoutant ou en en déplaçant, les humains réchauffent le climat et font baisser des nappes." }
       ]
     },
