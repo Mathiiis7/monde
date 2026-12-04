@@ -26,6 +26,14 @@
     "mines": { "sorte": "points", "fichier": "calques/mines.json", "opacite": 0.9,
       "classes": [{ "couleur": "#c792ea", "rayon": 1.8 }, { "couleur": "#c792ea", "rayon": 3 }, { "couleur": "#c792ea", "rayon": 4.4 }],
       "legende": "<span class=\"pastille\" style=\"background:#c792ea\"></span>là où les mines prennent au moins 10 km² par carré d'un degré, plus gros au-delà de 50 et de 100 km² ; <a href=\"https://doi.org/10.1594/PANGAEA.942325\">Maus et al. (2022)</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">licence CC BY-SA 4.0</a>" },
+    "cyclones": { "sorte": "lignes", "fichier": "calques/cyclones.json", "couleur": "#bfe6ff", "opacite": 0.55, "epaisseur": 1,
+      "legende": "<span class=\"pastille\" style=\"background:#bfe6ff\"></span>les trajets des 2 131 cyclones de force ouragan ou typhon depuis 1980 (catégorie 1 ou plus), là où ils l'étaient ; <a href=\"https://www.ncei.noaa.gov/products/international-best-track-archive\">IBTrACS, NOAA</a>, accès libre" },
+    "empreinte": { "sorte": "grille", "fichier": "calques/empreinte.json", "opacite": 0.8,
+      "classes": [{ "couleur": "#b9d9b0" }, { "couleur": "#f3e3a6" }, { "couleur": "#ec8a4f" }, { "couleur": "#8f1d1d" }],
+      "legende": "La part des terres très modifiées par les humains (huit pressions additionnées : constructions, population, électricité, champs, pâturages, routes, voies ferrées, rivières navigables) en 2013 : <span class=\"pastille\" style=\"background:#b9d9b0\"></span>moins de 10 % <span class=\"pastille\" style=\"background:#f3e3a6\"></span>10 à 50 % <span class=\"pastille\" style=\"background:#ec8a4f\"></span>50 à 90 % <span class=\"pastille\" style=\"background:#8f1d1d\"></span>90 % et plus ; sans l'Antarctique ; <a href=\"https://doi.org/10.5061/dryad.3tx95x6d9\">Williams et al. 2020</a>, CC0" },
+    "coraux": { "sorte": "grille", "fichier": "calques/coraux.json", "opacite": 0.7,
+      "classes": [{ "couleur": "#f5bd73" }, { "couleur": "#d4472f" }],
+      "legende": "La mer trop chaude pour les coraux en 2025 (le plus haut niveau d'alerte de l'année, de 35° nord à 35° sud, où vivent la plupart des coraux des récifs ; calculé sur toute cette mer, qu'il y ait des coraux ou non) : <span class=\"pastille\" style=\"background:#f5bd73\"></span>alerte 1, risque que les coraux blanchissent sur tout le récif <span class=\"pastille\" style=\"background:#d4472f\"></span>alerte 2, au moins le risque qu'ils blanchissent et que les plus sensibles meurent, jusqu'au risque que presque tous meurent ; <a href=\"https://coralreefwatch.noaa.gov/product/5km/index.php\">NOAA Coral Reef Watch</a>, accès libre" },
     "rechauffement": { "sorte": "grille", "fichier": "calques/rechauffement.json", "opacite": 0.78,
       "classes": [{ "couleur": "#a9cfe8" }, { "couleur": "#f3e3a6" }, { "couleur": "#f5bd73" }, { "couleur": "#ec8a4f" }, { "couleur": "#d4472f" }, { "couleur": "#8f1d1d" }],
       "legende": "L'écart de température de chaque endroit, en moyenne de 2016 à 2025 par rapport à 1951-1980 : <span class=\"pastille\" style=\"background:#a9cfe8\"></span>moins de 0,5 °C, ou un refroidissement <span class=\"pastille\" style=\"background:#f3e3a6\"></span>0,5 à 1 <span class=\"pastille\" style=\"background:#f5bd73\"></span>1 à 1,5 <span class=\"pastille\" style=\"background:#ec8a4f\"></span>1,5 à 2 <span class=\"pastille\" style=\"background:#d4472f\"></span>2 à 3 <span class=\"pastille\" style=\"background:#8f1d1d\"></span>3 et plus ; <a href=\"https://data.giss.nasa.gov/gistemp/\">NASA GISS/GISTEMP</a> (lu le 04/12/2026)" },
@@ -58,7 +66,7 @@
       "titre": "Ce dont les humains ont besoin",
       "phrase": "Devenus très nombreux, les humains ont besoin de place, de nourriture, d'eau, d'énergie et de matières : c'est en les prenant à la Terre qu'ils la transforment.",
       "entrees": [
-        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["villes", "reperes"], "vue": [70, 5],
+        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["cyclones", "villes", "reperes"], "vue": [70, 5],
           "reperes": [{ "lon": 22, "lat": 2, "texte": "Afrique subsaharienne : la population qui grandit le plus" }],
           "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville ; là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
         { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains", "Les sols"], "dessins": ["nourrir"], "calques": ["reperes"], "vue": [0, 25],
@@ -86,7 +94,7 @@
           "phrase": "Ce que les humains rejettent dans l'air, l'eau et les sols rend malade et abîme le vivant, parfois pour très longtemps ; la couche d'ozone montre qu'un dégât mondial peut aussi se réparer." },
         { "titre": "Le changement climatique", "fiches": ["Le changement climatique"], "dessins": ["rechauffement"], "calques": ["rechauffement"], "vue": [-40, 35],
           "phrase": "L'énergie qu'on brûle, les forêts qu'on rase et l'élevage rejettent des gaz qui réchauffent la Terre ; ce réchauffement change déjà les chaleurs, les pluies et la mer." },
-        { "titre": "Les océans", "fiches": ["Les océans"], "dessins": ["ocean"], "calques": [], "vue": [-15, -20],
+        { "titre": "Les océans", "fiches": ["Les océans"], "dessins": ["ocean"], "calques": ["coraux"], "vue": [-15, -20],
           "phrase": "La mer absorbe une grande part de la chaleur et du carbone en trop, et on y pêche plus vite que les poissons ne se renouvellent : elle se réchauffe, monte, devient plus acide, et sa vie est bousculée." }
       ]
     },
@@ -94,7 +102,7 @@
       "titre": "Ce que pèsent les humains",
       "seule": true,
       "entrees": [
-        { "titre": "L'empreinte des humains", "fiches": ["L'empreinte des humains"], "dessins": ["empreinte"], "calques": [], "vue": [110, 28],
+        { "titre": "L'empreinte des humains", "fiches": ["L'empreinte des humains"], "dessins": ["empreinte"], "calques": ["empreinte"], "vue": [110, 28],
           "phrase": "Les humains ont transformé la plus grande partie des terres : ils vivent plus longtemps et mangent mieux qu'avant, mais le vivant recule, le climat change, et ce poids est très inégal d'un humain à l'autre." }
       ]
     }

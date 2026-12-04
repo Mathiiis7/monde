@@ -1,17 +1,17 @@
 // L'écran « La Terre » par enjeux (demande de l'auteur, 04/12/2026 ; plan dans docs/fiches/enjeux-plan.md, chaque
 // entrée dans docs/fiches/enjeux-colonne.md) : à droite, une colonne qui va de comment marche la planète à ce que pèsent
-// les humains ; en arrivant, le globe sans dessin ; un clic sur une entrée montre sur le globe les dessins de ses fiches
-// (chacun ouvre sa fiche) et, pour une fiche, son sujet réparti sur la Terre (les calques), et la colonne dit l'enjeu en
-// une ou deux phrases. Un clic sur une grande partie ne montre que les dessins de ses fiches, sans calque : le globe
-// tourne, ils passent devant l'un après l'autre. Réglages et textes : site/donnees/enjeux.json.
+// les humains ; en arrivant, le globe sans dessin ; un clic sur une entrée montre sur le globe son sujet réparti sur la
+// Terre (les calques ; pour « Une planète faite pour la vie », le Soleil, la Lune et l'air), et la colonne dit l'enjeu en
+// une ou deux phrases, avec le lien de ses fiches. Depuis le 04/12/2026, plus aucun dessin posé sur la Terre (voir
+// CLASSES). Un clic sur une grande partie dit sa phrase, le globe tourne seul. Réglages et textes : site/donnees/enjeux.json.
 import { el, svg } from "./outils.js";
 
 const D = Math.PI / 180;
-// la classe de chaque dessin sur la couche (terre-dessins.js), d'après sa clé dans paliers.json (planete.dessins)
-const CLASSES = { ciel: "ciel", air: "air", volcan: "volcan", climat: "thermo", ocean: "baleine", cycles: "cycles", sols: "motte",
-  risques: "cyclone", vivant: "oiseau", evolution: "arbre", ecosystemes: "abeille", forets: "foret", microbes: "virus",
-  population: "personnes", nourrir: "epi", eau: "robinet", ressources: "rocher", energie: "pylone", pollutions: "usine",
-  rechauffement: "glacon", empreinte: "cite" };
+// les dessins qu'une entrée montre encore : seulement ceux d'autour de la Terre (le Soleil et la Lune, l'air) ; les dessins
+// posés sur la Terre (volcan, usine, pylône…) n'y apparaissent plus, les données des calques les remplacent et les fiches
+// s'ouvrent depuis la colonne (choix de l'auteur, 04/12/2026). Classe sur la couche (terre-dessins.js), d'après la clé du
+// dessin dans paliers.json (planete.dessins).
+const CLASSES = { ciel: "ciel", air: "air" };
 // les calques déjà dessinés par terre-dessins.js : une classe sur la couche les montre
 const EXISTANTS = { plaques: "calque-plaques", climat: "calque-climat", courants: "calque-courants" };
 // le Soleil, vu du globe : en haut à gauche et un peu devant, comme le dessin du Soleil et la lumière du globe
@@ -198,7 +198,7 @@ export class Enjeux {
 
   // les données d'un calque, chargées au premier clic sur son entrée seulement, gardées ensuite ; selon sa sorte :
   // aires { u, anneaux, traits } ; points { u, points: [lon, lat, classe…] } ; lignes { u, lieux: [lon, lat…],
-  // paires: [a, b…] } (des arcs de grand cercle) ; grille { u, lon0, lat0, lignes: [[classe, longueur…]…] }
+  // paires: [a, b…] } (des arcs de grand cercle) ou { u, traits } (comme les aires) ; grille { u, lon0, lat0, lignes: [[classe, longueur…]…] }
   charger(c, def) {
     this.appli.charger("donnees/" + def.fichier).then((d) => {
       if (def.sorte === "points") {
@@ -206,8 +206,9 @@ export class Enjeux {
         for (let i = 0; i < d.points.length; i += 3) p.push([d.points[i] / d.u, d.points[i + 1] / d.u, d.points[i + 2]]);
         this.donnees[c] = p;
       } else if (def.sorte === "lignes") {
-        const l = (i) => [d.lieux[2 * i] / d.u, d.lieux[2 * i + 1] / d.u], a = [];
-        for (let i = 0; i < d.paires.length; i += 2) a.push(arc(l(d.paires[i]), l(d.paires[i + 1])));
+        // des paires de lieux (arcs de grand cercle) ou des traits déjà tracés (les traces des cyclones)
+        const l = (i) => [d.lieux[2 * i] / d.u, d.lieux[2 * i + 1] / d.u], a = (d.traits || []).map((r) => decoder(r, d.u));
+        for (let i = 0; i < (d.paires || []).length; i += 2) a.push(arc(l(d.paires[i]), l(d.paires[i + 1])));
         this.donnees[c] = a;
       } else if (def.sorte === "grille") this.donnees[c] = d;
       else this.donnees[c] = { anneaux: (d.anneaux || []).map((r) => decoder(r, d.u)), traits: (d.traits || []).map((r) => decoder(r, d.u)) };
