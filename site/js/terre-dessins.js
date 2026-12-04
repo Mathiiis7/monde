@@ -33,7 +33,9 @@
 //   - un épi de blé, en Europe (dessin choisi le 04/12/2026), qui ouvre « Nourrir les humains » ; pas de calque au
 //     survol ;
 //   - un robinet qui goutte, en Australie-Occidentale (dessin choisi le 04/12/2026), qui ouvre « L'eau douce » ; pas de calque au survol ;
-//   - un rocher et ses cristaux, dans la péninsule Arabique (dessin choisi le 04/12/2026), qui ouvre « Les ressources » ; pas de calque au survol.
+//   - un rocher et ses cristaux, dans la péninsule Arabique (dessin choisi le 04/12/2026), qui ouvre « Les ressources » ; pas de calque au survol ;
+//   - un pylône électrique, en Nouvelle-Zélande (dessin choisi le 04/12/2026), qui ouvre « L'énergie dans le monde » ; pas de calque au survol ;
+//   - une usine qui fume, dans l'ouest du Canada (dessin choisi le 04/12/2026), qui ouvre « Les pollutions » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -384,6 +386,39 @@ const ROCHER = (() => {
     p("d-cristal", CRISTAL_G) + p("d-cristal", CRISTAL_M) + p("d-cristal", CRISTAL_D) + p("d-face", FACES) +
     p("d-roc", ROC) + p("d-roc-ombre", ROC_OMBRE) + p("d-arete", ARETE) +
     r(-11, -5.5, 1.5) + r(-3.5, -8.5, 1.1) + r(3, -4, 1.7) +
+    "</g>";
+})();
+
+// Le pylône électrique (« L'énergie dans le monde »), debout sur son point (0, 0 = son pied), dessiné pour Monde d'après
+// le croquis choisi : deux montants en treillis, deux traverses avec leurs isolateurs, le départ des câbles.
+const PYLONE = (() => {
+  const CHARPENTE = "M-12 0 L-3 -42 L0 -47 L3 -42 L12 0 M-3 -42 H3 M-16 -32 H16 M-13 -22 H13";
+  const TREILLIS = "M-10 -8 L8 -18 M10 -8 L-8 -18 M-7 -22 L5 -32 M7 -22 L-5 -32";
+  const ISOLATEURS = "M-15 -32 V-27.5 M15 -32 V-27.5 M-12 -22 V-17.5 M12 -22 V-17.5";
+  const CABLES = "M-15 -27.5 Q-20 -24.5 -25 -26 M15 -27.5 Q20 -24.5 25 -26 M-12 -17.5 Q-17 -14.5 -22 -16 M12 -17.5 Q17 -14.5 22 -16";
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return '<g transform="scale(1.1)">' +
+    p("d-bord", CHARPENTE + " " + TREILLIS) +
+    p("d-ombre", CHARPENTE + " " + TREILLIS) + p("d-cable", CABLES) +
+    p("d-fer", CHARPENTE) + p("d-treillis", TREILLIS) + p("d-isolateur", ISOLATEURS) +
+    "</g>";
+})();
+
+// L'usine qui fume (« Les pollutions »), debout sur son point (0, 0 = son pied), dessinée pour Monde d'après le croquis
+// choisi : un atelier au toit en dents de scie, ses fenêtres éclairées, une cheminée rayée de rouge et sa fumée grise.
+const USINE = (() => {
+  const ATELIER = "M-20 0 V-14 L-14 -20 V-14 L-8 -20 V-14 L-2 -20 V-14 L4 -20 V0 Z";
+  const CHEMINEE = "M5 0 V-34 H12 V0 Z";
+  const OMBRE = "M9 0 V-34 H12 V0 Z M-2 0 V-14 L4 -20 V0 Z";
+  const RAYURES = "M5 -31 H12 V-28.6 H5 Z M5 -26 H12 V-23.6 H5 Z";
+  const FENETRES = "M-17 -10 h4 v4 h-4 Z M-10 -10 h4 v4 h-4 Z M-3 -10 h4 v4 h-4 Z";
+  const rond = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  const FUMEE = [rond(10, -38, 4), rond(14, -43, 5), rond(20, -47, 4.5), rond(26, -49, 3.5)];
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return "<g>" +
+    p("d-bord", [ATELIER, CHEMINEE, ...FUMEE].join(" ")) + p("d-trait", [ATELIER, CHEMINEE, ...FUMEE].join(" ")) +
+    FUMEE.map((d) => p("d-fumee", d)).join("") +
+    p("d-cheminee", CHEMINEE) + p("d-atelier", ATELIER) + p("d-ombre", OMBRE) + p("d-rayure", RAYURES) + p("d-fenetre", FENETRES) +
     "</g>";
 })();
 
@@ -834,6 +869,48 @@ export class DessinsTerre {
       this.signalDepartRs = setTimeout(essayerRs, 4350);
     }
 
+    // le pylône (« L'énergie dans le monde ») : posé en Nouvelle-Zélande, sans calque
+    if (cfg.energie) {
+      const o = cfg.energie;
+      this.pylone = svg("a", { class: "pylone", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: PYLONE }), svg("circle", { cx: 0, cy: -22, r: 26, class: "prise" }));
+      this.devant.push(this.pylone);
+      this.nomPylone = el("span", { class: "nom-dessin nom-pylone", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomPylone);
+      this.pylone.addEventListener("pointerenter", () => this.etat("pylone", true));
+      this.pylone.addEventListener("pointerleave", () => this.etat("pylone", false));
+      this.pylone.addEventListener("focus", () => this.etat("pylone", true));
+      this.pylone.addEventListener("blur", () => this.etat("pylone", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirEnergie) ; ici, Entrée au clavier seulement
+      this.pylone.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirEnergie(); });
+      const essayerEn = () => {
+        if (this.globe.enVol) { this.signalDepartEn = setTimeout(essayerEn, 300); return; }
+        if (this.zPylone > 0.35) this.signaler("pylone");
+      };
+      this.signalDepartEn = setTimeout(essayerEn, 4500);
+    }
+
+    // l'usine (« Les pollutions ») : posée dans l'ouest du Canada, sur une face vide du globe, sans calque
+    if (cfg.pollutions) {
+      const o = cfg.pollutions;
+      this.usine = svg("a", { class: "usine", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: USINE }), svg("circle", { cx: 3, cy: -24, r: 27, class: "prise" }));
+      this.devant.push(this.usine);
+      this.nomUsine = el("span", { class: "nom-dessin nom-usine", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomUsine);
+      this.usine.addEventListener("pointerenter", () => this.etat("usine", true));
+      this.usine.addEventListener("pointerleave", () => this.etat("usine", false));
+      this.usine.addEventListener("focus", () => this.etat("usine", true));
+      this.usine.addEventListener("blur", () => this.etat("usine", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirPollutions) ; ici, Entrée au clavier seulement
+      this.usine.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirPollutions(); });
+      const essayerPl = () => {
+        if (this.globe.enVol) { this.signalDepartPl = setTimeout(essayerPl, 300); return; }
+        if (this.zUsine > 0.35) this.signaler("usine");
+      };
+      this.signalDepartPl = setTimeout(essayerPl, 4650);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -958,6 +1035,14 @@ export class DessinsTerre {
     if (this.cfg.ressources) this.appli.ouvrirSujet(this.cfg.ressources.sujet);
   }
 
+  ouvrirEnergie() {
+    if (this.cfg.energie) this.appli.ouvrirSujet(this.cfg.energie.sujet);
+  }
+
+  ouvrirPollutions() {
+    if (this.cfg.pollutions) this.appli.ouvrirSujet(this.cfg.pollutions.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -995,6 +1080,8 @@ export class DessinsTerre {
     if (this.epi) this.couche.classList.toggle("epi-ouvert", !!page && page === this.appli.page(this.cfg.nourrir.sujet));
     if (this.robinet) this.couche.classList.toggle("robinet-ouvert", !!page && page === this.appli.page(this.cfg.eau.sujet));
     if (this.rocher) this.couche.classList.toggle("rocher-ouvert", !!page && page === this.appli.page(this.cfg.ressources.sujet));
+    if (this.pylone) this.couche.classList.toggle("pylone-ouvert", !!page && page === this.appli.page(this.cfg.energie.sujet));
+    if (this.usine) this.couche.classList.toggle("usine-ouvert", !!page && page === this.appli.page(this.cfg.pollutions.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -1216,6 +1303,28 @@ export class DessinsTerre {
       if (this.zRocher != null && this.zRocher < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("rocher");
       this.zRocher = p.z;
     }
+    if (this.pylone) {
+      const o = this.cfg.energie, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.pylone.setAttribute("transform", `translate(${x} ${y})`);
+      this.pylone.style.opacity = op.toFixed(2);
+      this.pylone.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomPylone, x + 24, y - 24);
+      if (this.zPylone != null && this.zPylone < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("pylone");
+      this.zPylone = p.z;
+    }
+    if (this.usine) {
+      const o = this.cfg.pollutions, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; elle s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.usine.setAttribute("transform", `translate(${x} ${y})`);
+      this.usine.style.opacity = op.toFixed(2);
+      this.usine.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomUsine, x + 34, y - 24);
+      if (this.zUsine != null && this.zUsine < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("usine");
+      this.zUsine = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -1305,7 +1414,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi, le robinet, le rocher) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi, le robinet, le rocher, le pylône, l'usine) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -1335,6 +1444,8 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartN);
     clearTimeout(this.signalDepartD);
     clearTimeout(this.signalDepartRs);
+    clearTimeout(this.signalDepartEn);
+    clearTimeout(this.signalDepartPl);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }

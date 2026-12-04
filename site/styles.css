@@ -281,8 +281,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés
    sur la couche : survol-ciel, survol-volcan, survol-air,
    plaques-ouvertes (la fiche est dans le panneau). Pendant le vol d'un palier à l'autre, ils attendent l'arrivée. */
-.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone, .oiseau, .arbre, .abeille, .foret, .virus, .personnes, .epi, .robinet, .rocher { transition: opacity .3s; }
-.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone, .couche[data-vol] .oiseau, .couche[data-vol] .arbre, .couche[data-vol] .abeille, .couche[data-vol] .foret, .couche[data-vol] .virus, .couche[data-vol] .personnes, .couche[data-vol] .epi, .couche[data-vol] .robinet, .couche[data-vol] .rocher { opacity: 0 !important; transition: none; }
+.ciel, .orbite, .lune, .plaques, .volcan, .thermo, .climat, .baleine, .courants, .cycles, .motte, .cyclone, .oiseau, .arbre, .abeille, .foret, .virus, .personnes, .epi, .robinet, .rocher, .pylone, .usine { transition: opacity .3s; }
+.couche[data-vol] .ciel, .couche[data-vol] .orbite, .couche[data-vol] .plaques, .couche[data-vol] .volcan, .couche[data-vol] .thermo, .couche[data-vol] .climat, .couche[data-vol] .baleine, .couche[data-vol] .courants, .couche[data-vol] .cycles, .couche[data-vol] .motte, .couche[data-vol] .cyclone, .couche[data-vol] .oiseau, .couche[data-vol] .arbre, .couche[data-vol] .abeille, .couche[data-vol] .foret, .couche[data-vol] .virus, .couche[data-vol] .personnes, .couche[data-vol] .epi, .couche[data-vol] .robinet, .couche[data-vol] .rocher, .couche[data-vol] .pylone, .couche[data-vol] .usine { opacity: 0 !important; transition: none; }
 /* le panneau d'une fiche ouvert, la Terre glisse à gauche : l'orbite passerait sous la réglette et hors de l'écran, la
    Lune sous le panneau ; elles s'effacent, le Soleil reste */
 .scene.lit .orbite, .scene.lit .lune { opacity: 0; pointer-events: none; }
@@ -339,7 +339,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 @keyframes signal-dessin { 0%, 100% { transform: none; } 35%, 65% { transform: scale(1.12); } }
 .nom-dessin { position: absolute; z-index: 3; transform: translateY(-50%); white-space: nowrap; pointer-events: none; font-size: 14.5px;
   background: rgb(31 36 43 / .9); padding: 6px 11px; border-radius: 8px; box-shadow: var(--ombre); opacity: 0; transition: opacity .15s; }
-.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone, .survol-oiseau .nom-oiseau, .survol-arbre .nom-arbre, .survol-abeille .nom-abeille, .survol-foret .nom-foret, .survol-virus .nom-virus, .survol-personnes .nom-personnes, .survol-epi .nom-epi, .survol-robinet .nom-robinet, .survol-rocher .nom-rocher { opacity: 1; }
+.survol-ciel .nom-ciel, .survol-volcan .nom-volcan, .survol-thermo .nom-thermo, .survol-baleine .nom-baleine, .survol-cycles .nom-cycles, .survol-motte .nom-motte, .survol-cyclone .nom-cyclone, .survol-oiseau .nom-oiseau, .survol-arbre .nom-arbre, .survol-abeille .nom-abeille, .survol-foret .nom-foret, .survol-virus .nom-virus, .survol-personnes .nom-personnes, .survol-epi .nom-epi, .survol-robinet .nom-robinet, .survol-rocher .nom-rocher, .survol-pylone .nom-pylone, .survol-usine .nom-usine { opacity: 1; }
 /* la source des plaques, que leur licence (ODC-By) demande près d'elles ; à gauche quand le panneau d'une fiche est ouvert */
 .source-plaques { position: absolute; z-index: 2; right: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--encre-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .survol-volcan .source-plaques, .plaques-ouvertes .source-plaques { opacity: 1; pointer-events: auto; }
@@ -593,6 +593,38 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .survol-rocher .rocher .dessin { transform: scale(1.12); }
 .rocher.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
 .rocher.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* le pylône électrique (« L'énergie dans le monde ») : pas de calque, le nom et le contour jaune, tracé sous les traits ;
+   un trait sombre sous le métal clair pour qu'il se détache des terres */
+.pylone { cursor: pointer; outline: none; }
+.pylone .prise { fill: transparent; pointer-events: visible; }   /* "visible" : passe derriere la Terre, il ne prend plus la souris */
+.pylone .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.pylone path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pylone .d-ombre { stroke: #2f3a45; stroke-width: 3.4; }
+.pylone .d-fer { stroke: #dfe6ee; stroke-width: 1.7; }
+.pylone .d-treillis { stroke: #c3ccd5; stroke-width: 1.1; }
+.pylone .d-cable { stroke: #c3ccd5; stroke-width: .9; }
+.pylone .d-isolateur { stroke: #ecbc4c; stroke-width: 2.2; }
+.pylone .d-bord { stroke: transparent; stroke-width: 6.6; transition: stroke .2s; }
+.survol-pylone .pylone .d-bord, .pylone-ouvert .pylone .d-bord { stroke: var(--choix); }
+.survol-pylone .pylone .dessin { transform: scale(1.12); }
+.pylone.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.pylone.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
+/* l'usine qui fume (« Les pollutions ») : pas de calque, le nom et le contour jaune, tracé sous les formes */
+.usine { cursor: pointer; outline: none; }
+.usine .prise { fill: transparent; pointer-events: visible; }   /* "visible" : passe derriere la Terre, il ne prend plus la souris */
+.usine .dessin { transition: transform .2s; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.usine .d-trait { fill: none; stroke: #2f3a45; stroke-width: 2.4; stroke-linejoin: round; }
+.usine .d-fumee { fill: #aeb6bf; }
+.usine .d-cheminee { fill: #dfe6ee; }
+.usine .d-atelier { fill: #b9c1ca; }
+.usine .d-ombre { fill: rgb(31 36 43 / .22); }
+.usine .d-rayure { fill: #e0462f; }
+.usine .d-fenetre { fill: #ffe9a8; }
+.usine .d-bord { fill: none; stroke: transparent; stroke-width: 6.4; stroke-linejoin: round; transition: stroke .2s; }
+.survol-usine .usine .d-bord, .usine-ouvert .usine .d-bord { stroke: var(--choix); }
+.survol-usine .usine .dessin { transform: scale(1.12); }
+.usine.signale .d-bord { animation: signal-bord 1.6s ease-in-out; }
+.usine.signale .dessin { animation: signal-dessin 1.6s ease-in-out; }
 /* les légendes se posent au même endroit : un dessin survolé prend la place de ce que la fiche ouverte d'un autre montre */
 .survol-volcan .courants, .survol-thermo .courants { opacity: 0; }
 .survol-volcan .legende-courants, .survol-thermo .legende-courants { opacity: 0; pointer-events: none; }
