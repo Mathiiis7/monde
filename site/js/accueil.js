@@ -169,6 +169,8 @@ class Accueil {
         : cfg.type === "plan"
         ? { dessin: await charger("dessins/" + cfg.dessin, true), lieux: await charger("donnees/" + cfg.lieux) }
         : await charger("donnees/" + cfg.donnees);
+      // l'écran « La Terre » par enjeux (04/12/2026) : la colonne et ses textes (terre-enjeux.js)
+      if (cfg.enjeux) donnees = { terres: donnees, enjeux: await charger("donnees/" + cfg.enjeux) };
       if (cfg.decoupage) {
         const [regions, departements] = await Promise.all([charger("donnees/" + cfg.decoupage.regions), charger("donnees/" + cfg.decoupage.departements)]);
         donnees = { ...donnees, decoupage: { regions, departements } };
@@ -200,7 +202,9 @@ class Accueil {
     // (vers ou depuis la carte à plat des États, 26/11/2026 : pas de vol, on plonge)
     appli.depuis = Classe === Globe && !cfg.plat && ancien && ancien.etatVue && !calme() ? ancien.etatVue() : null;
     const vol = !!appli.depuis;
-    const [cfgVu, donneesVues] = this.filtrer(id, cfg, donnees);
+    let [cfgVu, donneesVues] = this.filtrer(id, cfg, donnees);
+    // (une copie des textes de la colonne à chaque arrivée : la colonne y accroche ses boutons)
+    if (cfg.enjeux) { cfgVu = { ...cfgVu, enjeuxDonnees: structuredClone(donnees.enjeux) }; donneesVues = donnees.terres; }
     const objet = new Classe(couche, cfgVu, donneesVues, appli);
     this.objet = objet; this.couche = couche;
     this.transition(ancienne, ancien, couche, this.ordre.indexOf(id) > this.ordre.indexOf(avant), vol);

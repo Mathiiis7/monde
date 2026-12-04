@@ -1,0 +1,79 @@
+{
+  "_lire": "La colonne de l'écran « La Terre » (validée par l'auteur le 04/12/2026, docs/fiches/enjeux-colonne.md ; phrases à sourcer). Chaque entrée : titre, phrase, fiches (sujets d'index.html, leurs pages), dessins (clés de paliers.json, planete.dessins), calques (voir calques), vue [lon, lat] où le globe se tourne. Une grande partie montre les dessins de ses entrées, sans calque, et le globe tourne. cx : le centre du globe, entre la réglette et la colonne.",
+  "titre": "Les grands enjeux",
+  "cx": 520,
+  "calques": {
+    "plaques": { "sorte": "existant", "legende": "Bords des plaques : modèle PB2002 de Peter Bird (2003), d'après <a href=\"https://github.com/fraxen/tectonicplates\">Hugo Ahlenius</a>, <a href=\"https://opendatacommons.org/licenses/by/1-0/\">licence ODC-By</a>" },
+    "climat": { "sorte": "existant", "legende": "Les grands groupes de climats : <span class=\"pastille\" style=\"background:#2e9d62\"></span>tropical <span class=\"pastille\" style=\"background:#e3b341\"></span>sec <span class=\"pastille\" style=\"background:#8fbf4f\"></span>tempéré <span class=\"pastille\" style=\"background:#6f87d6\"></span>froid <span class=\"pastille\" style=\"background:#eef4fa\"></span>polaire ; carte de <a href=\"https://doi.org/10.1038/sdata.2018.214\">Beck et al. (2018)</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence CC BY 4.0</a>" },
+    "courants": { "sorte": "existant", "legende": "Les grands courants de surface (schéma) : <span class=\"pastille\" style=\"background:#e8825e\"></span>chaud <span class=\"pastille\" style=\"background:#8cc6ec\"></span>froid ; d'après la carte <a href=\"https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents\">Major Ocean Currents</a> de la NOAA (JetStream), domaine public" },
+    "nuit": { "sorte": "nuit", "legende": "La moitié de la Terre tournée vers le Soleil est dans le jour, l'autre dans la nuit." },
+    "montagnes": { "sorte": "aires", "fichier": "calques/montagnes.json", "couleur": "#8a6a4a", "opacite": 0.85, "legende": "<span class=\"pastille\" style=\"background:#8a6a4a\"></span>les grandes chaînes de montagnes ; <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>, domaine public" },
+    "eaux": { "sorte": "aires", "fichier": "calques/eaux.json", "couleur": "#7cc3f0", "opacite": 1, "legende": "<span class=\"pastille\" style=\"background:#7cc3f0\"></span>les plus grands lacs et fleuves ; <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>, domaine public" }
+  },
+  "parties": [
+    {
+      "titre": "Comment marche la planète",
+      "phrase": "Le Soleil, l'air, l'eau, les roches et le vivant font de la Terre une planète habitable ; c'est ce fonctionnement que les activités humaines viennent modifier.",
+      "entrees": [
+        { "titre": "Une planète faite pour la vie", "fiches": ["Ce qui rend la Terre habitable", "La Terre dans l'espace"], "dessins": ["ciel", "air"], "calques": ["nuit"], "vue": [10, 10],
+          "phrase": "Bien placée autour du Soleil et entourée d'air, la Terre garde une eau liquide et une chaleur douce grâce à l'effet de serre ; c'est cet effet que les gaz rejetés par les humains renforcent." },
+        { "titre": "Les grands mécanismes de la Terre",
+          "phrase": "Sous nos pieds, les plaques bougent ; au-dessus, l'air et la mer circulent : ces mouvements font les reliefs, les dangers naturels et les climats où vivent les humains.",
+          "entrees": [
+            { "titre": "Séismes, volcans et montagnes", "fiches": ["Une planète qui bouge"], "dessins": ["volcan"], "calques": ["plaques", "montagnes"], "vue": [70, 5],
+              "phrase": "Les plaques de la Terre bougent sans cesse : elles soulèvent les montagnes, et les séismes et les volcans qu'elles provoquent menacent ceux qui vivent à leurs bords." },
+            { "titre": "Météo et climat", "fiches": ["Météo et climat"], "dessins": ["climat"], "calques": ["climat", "courants"], "vue": [-5, 10],
+              "phrase": "Le Soleil chauffe plus l'équateur que les pôles ; l'air et la mer déplacent cette chaleur et font les climats, et chaque climat décide de la vie qu'on peut y trouver." }
+          ] },
+        { "titre": "Le vivant", "fiches": ["La diversité du vivant", "L'évolution", "Les écosystèmes"], "dessins": ["vivant"], "calques": [], "vue": [135, -15],
+          "phrase": "Née d'une très longue évolution, une immense variété d'espèces vit en dépendant les unes des autres ; les humains en tirent leur nourriture, des remèdes, un air et une eau de qualité." },
+        { "titre": "Les grands cycles", "fiches": ["Les grands cycles"], "dessins": ["cycles"], "calques": ["eaux"], "vue": [22, 5],
+          "phrase": "L'eau, le carbone, l'azote et le phosphore passent sans cesse de l'air aux eaux, aux roches et au vivant ; en en ajoutant ou en en déplaçant, les humains réchauffent le climat et font baisser des nappes." }
+      ]
+    },
+    {
+      "titre": "Ce dont les humains ont besoin",
+      "phrase": "Devenus très nombreux, les humains ont besoin de place, de nourriture, d'eau, d'énergie et de matières : c'est en les prenant à la Terre qu'ils la transforment.",
+      "entrees": [
+        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["reperes"], "vue": [70, 5],
+          "reperes": [{ "lon": 22, "lat": 2, "texte": "Afrique subsaharienne : la population qui grandit le plus" }],
+          "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville ; là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
+        { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains", "Les sols"], "dessins": ["nourrir"], "calques": ["reperes"], "vue": [0, 25],
+          "reperes": [{ "lon": 20, "lat": 2, "texte": "Afrique : les champs s'étendent le plus" }, { "lon": -60, "lat": -12, "texte": "Amérique du Sud : ensuite", "gauche": true }],
+          "phrase": "Pour se nourrir, les humains cultivent et élèvent sur une grande part des terres : c'est ainsi qu'ils transforment le plus la planète." },
+        { "titre": "L'eau douce", "fiches": ["L'eau douce"], "dessins": ["eau"], "calques": ["eaux"], "vue": [95, 0],
+          "phrase": "Les humains prennent l'eau des rivières et des nappes, d'abord pour arroser les champs ; là où ils en prennent plus qu'il n'en revient, elle vient à manquer une partie de l'année." },
+        { "titre": "L'énergie dans le monde", "fiches": ["L'énergie dans le monde"], "dessins": ["energie"], "calques": ["reperes"], "vue": [55, -15],
+          "reperes": [{ "lon": 22, "lat": -3, "texte": "Afrique au sud du Sahara : la plupart des gens sans électricité" }],
+          "phrase": "Les humains tirent surtout leur énergie du charbon, du pétrole et du gaz, pour se chauffer, se déplacer et fabriquer ; les brûler rejette l'essentiel des gaz qui réchauffent la planète." },
+        { "titre": "Les ressources", "fiches": ["Les ressources"], "dessins": ["ressources"], "calques": [], "vue": [46, 15],
+          "phrase": "Pour construire et fabriquer, les humains extraient toujours plus de sable, de roches et de métaux, dont certains ne se refont pas ; une mine laisse sa marque sur les terres et les eaux longtemps après." }
+      ]
+    },
+    {
+      "titre": "Ce que ça change sur la planète",
+      "phrase": "En prenant place, nourriture, eau, énergie et matières, les humains font reculer les forêts et la vie sauvage, rejettent des polluants et des gaz, et changent le climat et la mer.",
+      "entrees": [
+        { "titre": "Les forêts", "fiches": ["Les forêts"], "dessins": ["forets"], "calques": ["reperes"], "vue": [-30, 0],
+          "reperes": [{ "lon": -58, "lat": -12, "texte": "Amérique du Sud : la forêt recule le plus", "gauche": true }, { "lon": 22, "lat": 0, "texte": "Afrique : ensuite" }],
+          "phrase": "Les forêts abritent une grande part des espèces, gardent du carbone et entretiennent la pluie ; rasées surtout sous les tropiques pour les champs et les prés, leur perte fait reculer les espèces et réchauffe le climat." },
+        { "titre": "Microbes, virus et pandémies", "fiches": ["Microbes, virus et pandémies"], "dessins": ["microbes"], "calques": [], "vue": [-150, 10],
+          "phrase": "Défricher, étendre les élevages et chasser les animaux sauvages multiplient les contacts avec leurs microbes ; les avions les emportent ensuite partout, plus vite que jamais." },
+        { "titre": "Les pollutions", "fiches": ["Les pollutions"], "dessins": ["pollutions"], "calques": [], "vue": [-115, 35],
+          "phrase": "Ce que les humains rejettent dans l'air, l'eau et les sols rend malade et abîme le vivant, parfois pour très longtemps ; la couche d'ozone montre qu'un dégât mondial peut aussi se réparer." },
+        { "titre": "Le changement climatique", "fiches": ["Le changement climatique"], "dessins": ["rechauffement"], "calques": [], "vue": [-40, 35],
+          "phrase": "L'énergie qu'on brûle, les forêts qu'on rase et l'élevage rejettent des gaz qui réchauffent la Terre ; ce réchauffement change déjà les chaleurs, les pluies et la mer." },
+        { "titre": "Les océans", "fiches": ["Les océans"], "dessins": ["ocean"], "calques": [], "vue": [-15, -20],
+          "phrase": "La mer absorbe une grande part de la chaleur et du carbone en trop, et on y pêche plus vite que les poissons ne se renouvellent : elle se réchauffe, monte, devient plus acide, et sa vie est bousculée." }
+      ]
+    },
+    {
+      "titre": "Ce que pèsent les humains",
+      "seule": true,
+      "entrees": [
+        { "titre": "L'empreinte des humains", "fiches": ["L'empreinte des humains"], "dessins": ["empreinte"], "calques": [], "vue": [110, 28],
+          "phrase": "Les humains ont transformé la plus grande partie des terres : ils vivent plus longtemps et mangent mieux qu'avant, mais le vivant recule, le climat change, et ce poids est très inégal d'un humain à l'autre." }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,7 @@
 // La Terre s'arrête de tourner quand la souris est dessus (pour viser le volcan) ; le volcan n'est de face qu'environ
 // 40 % du temps : il se signale (son contour jaune passe une fois) peu après l'arrivée et chaque fois qu'il revient de face.
 import { el, svg, borne, calme } from "./outils.js";
+import { Enjeux } from "./terre-enjeux.js";
 
 const D = Math.PI / 180;
 // les dessins posés sur le globe (même nom que leur état de survol, « survol-… ») : voir la fin de maj()
@@ -1044,6 +1045,12 @@ export class DessinsTerre {
       };
       this.signalDepart = setTimeout(essayer, 1200);
     }
+
+    // l'écran par enjeux (04/12/2026) : la colonne de droite décide des dessins et des calques montrés (terre-enjeux.js)
+    if (this.globe.cfg.enjeuxDonnees) {
+      this.enjeux = new Enjeux(this, this.globe.cfg.enjeuxDonnees);
+      this.enjeux.construire(defs);
+    }
   }
 
   // ce qui se pose par-dessus le globe, après sa lumière et son bord
@@ -1174,12 +1181,12 @@ export class DessinsTerre {
   }
 
   plaquesVues() {
-    return !!this.cfg.volcan && (this.couche.classList.contains("survol-volcan") || this.couche.classList.contains("plaques-ouvertes"));
+    return !!this.cfg.volcan && (this.couche.classList.contains("survol-volcan") || this.couche.classList.contains("plaques-ouvertes") || this.couche.classList.contains("calque-plaques"));
   }
 
   // les bandes de climat ne se dessinent que quand on les voit (thermomètre survolé ou sa fiche ouverte)
   climatVu() {
-    return !!this.climat && (this.couche.classList.contains("survol-thermo") || this.couche.classList.contains("climat-ouvert"));
+    return !!this.climat && (this.couche.classList.contains("survol-thermo") || this.couche.classList.contains("climat-ouvert") || this.couche.classList.contains("calque-climat"));
   }
 
   majClimat() {
@@ -1189,6 +1196,8 @@ export class DessinsTerre {
 
   // les courants ne se dessinent que quand on les voit (baleine survolée ou sa fiche ouverte)
   courantsVus() {
+    // par enjeux, les courants vont avec « Météo et climat » (04/12/2026), plus avec la baleine
+    if (this.enjeux) return !!this.courants && this.couche.classList.contains("calque-courants");
     return !!this.courants && (this.couche.classList.contains("survol-baleine") || this.couche.classList.contains("courants-ouverts"));
   }
 
@@ -1451,6 +1460,7 @@ export class DessinsTerre {
         this.pPlaques.setAttribute("d", this.plaques.map((pts) => traceLigne(pts, rp, g)).join(""));
       }
     }
+    if (this.enjeux) this.enjeux.maj(rp, g, cle);
     // un dessin survolé que la Terre emporte derrière elle n'est plus survolé : sans ça, le navigateur ne disait pas que
     // la souris l'avait quitté et son nom restait affiché, posé sur la face cachée, par-dessus un autre dessin
     // (vu par l'auteur le 04/12/2026 : « Les forêts » au-dessus de l'oiseau d'Australie)

@@ -672,3 +672,65 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
   .pin { transition: none; }
   .ciel, .orbite, .lune, .plaques, .volcan, .volcan .dessin, .plaques .trait, .nom-dessin, .source-plaques, .climat, .legende-climat, .baleine, .baleine .dessin, .courants, .legende-courants, .cycles, .cycles .dessin, .air, .air .eclat, .air .contour-survol { transition: none; }
 }
+
+
+/* ---- L'écran « La Terre » par enjeux (04/12/2026, terre-enjeux.js) : la colonne à droite ; en arrivant, le globe sans
+   dessin ; une entrée choisie montre les dessins de ses fiches (classe voir-… sur la couche) et ses calques (calque-…).
+   Les légendes et les sources des calques passent dans la colonne. */
+.colonne { position: absolute; z-index: 4; right: calc(24px - var(--dx, 0px)); top: calc(20px - var(--dy, 0px)); bottom: calc(20px - var(--dy, 0px));
+  width: 330px; box-sizing: border-box; overflow: auto; padding: 18px 18px 16px; background: var(--surface); border-radius: 12px; box-shadow: var(--ombre); }
+.colonne h2 { margin: 0 0 8px; font-family: var(--titre); font-size: 24px; font-weight: 500; }
+.colonne .entree { display: block; width: 100%; margin: 0; padding: 5px 8px; border: 0; border-radius: 6px; background: none; color: var(--encre-2);
+  font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; }
+.colonne .entree:hover { color: var(--encre); background: var(--releve); }
+.colonne .entree.n0 { margin-top: 10px; color: var(--encre); font-weight: 600; font-size: 14.5px; }
+.colonne .entree.n1 { padding-left: 18px; }
+.colonne .entree.n2 { padding-left: 32px; }
+.colonne .entree.choisi { color: var(--encre); background: var(--releve); }
+.colonne .entree.choisi::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--choix); }
+.colonne .detail { margin: 4px 0 6px; padding: 8px 10px 4px; border-radius: 6px; background: var(--fond); font-size: 13.5px; line-height: 1.5; }
+.colonne .detail p { margin: 0 0 8px; }
+.colonne .phrase { color: var(--encre); }
+.colonne .fiches { color: var(--encre-2); }
+.colonne .fiches a { color: var(--encre); text-decoration: underline dotted; text-underline-offset: 3px; }
+.colonne .sur-globe p { color: var(--encre-2); font-size: 12.5px; }
+.colonne .sur-globe a { color: inherit; }
+.colonne .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: 0; }
+/* le panneau d'une fiche passe par-dessus la colonne */
+.scene.lit .colonne { visibility: hidden; }
+
+/* les dessins : seulement ceux de l'entrée choisie (le !important passe devant la visibilité posée par le globe) */
+.enjeux:not(.voir-ciel) .ciel, .enjeux:not(.voir-ciel) .orbite, .enjeux:not(.voir-air) .air,
+.enjeux:not(.voir-volcan) .volcan, .enjeux:not(.voir-thermo) .thermo, .enjeux:not(.voir-baleine) .baleine,
+.enjeux:not(.voir-cycles) .cycles, .enjeux:not(.voir-motte) .motte, .enjeux:not(.voir-cyclone) .cyclone,
+.enjeux:not(.voir-oiseau) .oiseau, .enjeux:not(.voir-arbre) .arbre, .enjeux:not(.voir-abeille) .abeille,
+.enjeux:not(.voir-foret) .foret, .enjeux:not(.voir-virus) .virus, .enjeux:not(.voir-personnes) .personnes,
+.enjeux:not(.voir-epi) .epi, .enjeux:not(.voir-robinet) .robinet, .enjeux:not(.voir-rocher) .rocher,
+.enjeux:not(.voir-pylone) .pylone, .enjeux:not(.voir-usine) .usine, .enjeux:not(.voir-glacon) .glacon,
+.enjeux:not(.voir-cite) .cite { visibility: hidden !important; }
+/* cachés, leurs zones de clic (.prise, pointer-events: all, qui passe outre la visibilité) ne doivent pas répondre */
+.enjeux:not(.voir-ciel) .ciel *, .enjeux:not(.voir-air) .air *, .enjeux:not(.voir-volcan) .volcan *,
+.enjeux:not(.voir-thermo) .thermo *, .enjeux:not(.voir-baleine) .baleine *,
+.enjeux:not(.voir-cycles) .cycles *, .enjeux:not(.voir-motte) .motte *, .enjeux:not(.voir-cyclone) .cyclone *,
+.enjeux:not(.voir-oiseau) .oiseau *, .enjeux:not(.voir-arbre) .arbre *, .enjeux:not(.voir-abeille) .abeille *,
+.enjeux:not(.voir-foret) .foret *, .enjeux:not(.voir-virus) .virus *,
+.enjeux:not(.voir-personnes) .personnes *, .enjeux:not(.voir-epi) .epi *,
+.enjeux:not(.voir-robinet) .robinet *, .enjeux:not(.voir-rocher) .rocher *,
+.enjeux:not(.voir-pylone) .pylone *, .enjeux:not(.voir-usine) .usine *, .enjeux:not(.voir-glacon) .glacon *,
+.enjeux:not(.voir-cite) .cite *, .enjeux:not(.voir-ciel) .orbite * { pointer-events: none !important; }
+/* l'air, choisi : sa lueur reste visible */
+.enjeux.voir-air:not(.survol-air) .air .eclat { opacity: .75; }
+/* les calques déjà dans le site, montrés par l'entrée choisie ; leurs légendes flottantes laissent la place à la colonne */
+.calque-plaques .plaques .trait { stroke-opacity: .95; }
+.calque-climat .climat { opacity: .6; }
+.calque-courants .courants { opacity: .95; }
+/* par enjeux, les courants ne viennent plus avec la baleine (survolée ou sa fiche ouverte) */
+.enjeux:not(.calque-courants) .courants { opacity: 0 !important; }
+.enjeux .legende-climat, .enjeux .legende-courants, .enjeux .source-plaques { display: none; }
+/* les nouveaux calques : la nuit, les aires (montagnes, lacs…), les lieux nommés par une fiche */
+.calques-enjeux { pointer-events: none; }
+.calques-enjeux .nuit { fill: #06101a; opacity: .5; }
+.calques-enjeux .trait { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.reperes { pointer-events: none; }
+.reperes circle { fill: none; stroke: #ffb27a; stroke-width: 2.2; }
+.reperes text { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: #ffd9bd; paint-order: stroke; stroke: #1f242b; stroke-width: 3.5px; stroke-linejoin: round; }

@@ -143,6 +143,8 @@ const ICONES = {
 export class Globe {
   constructor(couche, cfg, donnees, appli) {
     this.couche = couche; this.cfg = cfg; this.g = cfg.globe; this.appli = appli;
+    // l'écran « La Terre » par enjeux (04/12/2026) : le globe au milieu de la place entre la réglette et la colonne
+    if (cfg.enjeuxDonnees) this.g = { ...cfg.globe, cx: cfg.enjeuxDonnees.cx };
     this.planete = cfg.type === "terres";
     this.plat = !!cfg.plat;                          // une carte à plat (Les États) : rien ne tourne, vue.r est l'échelle
     this.etire = this.plat ? LARGEUR_PLAT : 1;       // la demi-largeur de la carte, en vue.r (pour placeLecteur)
@@ -584,6 +586,20 @@ export class Globe {
     this.tourne = requestAnimationFrame(pas);
   }
 
+  // L'écran par enjeux : le globe se tourne vers une fiche et s'y tient (il ne repart pas seul) ; lacher() le laisse
+  // tourner à nouveau (une grande partie choisie, ou plus rien).
+  tenir(lon, lat) {
+    this.tenu = true;
+    clearTimeout(this.reprise);
+    this.allerVers(lon, lat);
+  }
+
+  lacher() {
+    if (!this.tenu) return;
+    this.tenu = false;
+    if (this.g.tourne && !calme() && !this.detruit) this.lancer();
+  }
+
   arreter() {
     cancelAnimationFrame(this.tourne);
     if (this.etat.auto) { this.etat.auto = false; this.majCommandes(); }
@@ -594,7 +610,7 @@ export class Globe {
   // demande moins d'animations ; tant qu'on la tient (glisser), on attend encore.
   reprendre() {
     clearTimeout(this.reprise);
-    if (!this.planete || !this.g.tourne || calme() || this.detruit) return;
+    if (!this.planete || !this.g.tourne || calme() || this.detruit || this.tenu) return;
     this.reprise = setTimeout(() => {
       if (this.detruit || this.etat.auto) return;
       if (this.glisse || this.enVol) { this.reprendre(); return; }
