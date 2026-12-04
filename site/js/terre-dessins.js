@@ -31,7 +31,9 @@
 //   - trois personnes debout, en Inde (dessin choisi le 04/12/2026), qui ouvrent « La population humaine » ; pas de
 //     calque au survol ;
 //   - un épi de blé, en Europe (dessin choisi le 04/12/2026), qui ouvre « Nourrir les humains » ; pas de calque au
-//     survol.
+//     survol ;
+//   - un robinet qui goutte, en Australie-Occidentale (dessin choisi le 04/12/2026), qui ouvre « L'eau douce » ; pas de calque au survol ;
+//   - un rocher et ses cristaux, dans la péninsule Arabique (dessin choisi le 04/12/2026), qui ouvre « Les ressources » ; pas de calque au survol.
 // Réglages dans paliers.json (planete.dessins) ; un dessin dont le sujet est caché dans index.html n'est pas posé
 // (filtrer() dans accueil.js). Le Soleil reste en place ; l'orbite, la Lune, les plaques et le volcan suivent le globe
 // quand il glisse de côté pour le panneau d'une fiche.
@@ -337,6 +339,51 @@ const EPI = (() => {
     p("d-barbe", barbes) +
     gauche.map((d, i) => p("d-grain", d) + p("d-grain-ombre", droite[i])).join("") +
     p("d-grain", SOMMET) +
+    "</g>";
+})();
+
+// Le robinet qui goutte (« L'eau douce »), debout sur son point (0, 0 = la flaque), dessiné pour Monde d'après le croquis
+// choisi : une patte au mur, un tuyau et son bec, un robinet bleu à poignée, une goutte et sa flaque.
+const ROBINET = (() => {
+  const PATTE = "M-17 -41 H-13 V-28 H-17 Z";
+  const TUYAU = "M-13 -37 H3 Q11 -37 11 -29 V-25 H4 V-29 Q4 -31 2 -31 H-13 Z";
+  const TUYAU_OMBRE = "M-13 -33.4 H2 Q6.5 -33.4 7.5 -30 V-25 H11 V-29 Q11 -37 3 -37 L3 -36 Q8.5 -34 7.5 -33 L-13 -33 Z";
+  const LEVRE = "M3 -26 H12 V-23.4 H3 Z";
+  const TIGE = "M-7.6 -42 H-4.4 V-37 H-7.6 Z";
+  const POIGNEE = "M-11.5 -45.4 H-0.5 A1.8 1.8 0 0 1 -0.5 -41.8 H-11.5 A1.8 1.8 0 0 1 -11.5 -45.4 Z";
+  const GOUTTE = "M7.5 -20 Q11.4 -13.8 11.4 -11.4 A3.9 3.9 0 0 1 3.6 -11.4 Q3.6 -13.8 7.5 -20 Z";
+  const REFLET = "M5.6 -12 Q5.4 -9.8 7.2 -9.2";
+  const FLAQUE = "M-3.5 0 A11 2.8 0 0 1 18.5 0 A11 2.8 0 0 1 -3.5 0 Z";
+  const ONDE = "M2 0 A5.5 1.3 0 0 1 13 0 A5.5 1.3 0 0 1 2 0";
+  const contour = [PATTE, TUYAU, LEVRE, TIGE, POIGNEE, GOUTTE, FLAQUE].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  return '<g transform="scale(1.2) translate(-0.8 0)">' +
+    p("d-bord", contour) +
+    p("d-flaque", FLAQUE) + p("d-onde", ONDE) +
+    p("d-patte", PATTE) + p("d-metal", TUYAU) + p("d-metal-ombre", TUYAU_OMBRE) + p("d-patte", LEVRE) +
+    p("d-bleu", TIGE) + p("d-bleu", POIGNEE) +
+    p("d-goutte", GOUTTE) + p("d-reflet", REFLET) +
+    "</g>";
+})();
+
+// Le rocher et ses cristaux (« Les ressources »), debout sur son point (0, 0 = son pied), dessiné pour Monde d'après le
+// croquis choisi : trois cristaux violets plantés derrière un rocher gris, avec des paillettes de métal doré.
+const ROCHER = (() => {
+  const CRISTAL_G = "M-11 -13 L-11.5 -29 L-8 -34 L-4.5 -30 L-3 -14 Z";
+  const CRISTAL_M = "M-3 -14 L-2 -35 L2.5 -41 L7 -36 L6 -14 Z";
+  const CRISTAL_D = "M5 -13 L10.5 -27 L14.5 -28.5 L15.5 -24 L11 -11 Z";
+  const FACES = "M-8 -34 L-4.5 -30 L-3 -14 L-7 -14 Z M2.5 -41 L7 -36 L6 -14 L1.5 -14 Z M14.5 -28.5 L15.5 -24 L11 -11 L9 -12 Z";
+  const ROC = "M-19 0 L-17 -11 L-9 -17 L2 -15 L8 -18 L15 -11 L19 0 Z";
+  const ROC_OMBRE = "M2 -15 L8 -18 L15 -11 L19 0 L7 0 L9 -8 Z";
+  const ARETE = "M-17 -11 L-8 -9 L-9 -17 M-8 -9 L2 -15";
+  const contour = [CRISTAL_G, CRISTAL_M, CRISTAL_D, ROC].join(" ");
+  const p = (c, d) => `<path class="${c}" d="${d}"></path>`;
+  const r = (x, y, c) => `<circle class="d-or" cx="${x}" cy="${y}" r="${c}"></circle>`;
+  return '<g transform="scale(1.1)">' +
+    p("d-bord", contour) +
+    p("d-cristal", CRISTAL_G) + p("d-cristal", CRISTAL_M) + p("d-cristal", CRISTAL_D) + p("d-face", FACES) +
+    p("d-roc", ROC) + p("d-roc-ombre", ROC_OMBRE) + p("d-arete", ARETE) +
+    r(-11, -5.5, 1.5) + r(-3.5, -8.5, 1.1) + r(3, -4, 1.7) +
     "</g>";
 })();
 
@@ -745,6 +792,48 @@ export class DessinsTerre {
       this.signalDepartN = setTimeout(essayerN, 4050);
     }
 
+    // le robinet qui goutte (« L'eau douce ») : posé dans l'ouest de l'Australie, sans calque
+    if (cfg.eau) {
+      const o = cfg.eau;
+      this.robinet = svg("a", { class: "robinet", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: ROBINET }), svg("circle", { cx: 0, cy: -27, r: 29, class: "prise" }));
+      this.devant.push(this.robinet);
+      this.nomRobinet = el("span", { class: "nom-dessin nom-robinet", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomRobinet);
+      this.robinet.addEventListener("pointerenter", () => this.etat("robinet", true));
+      this.robinet.addEventListener("pointerleave", () => this.etat("robinet", false));
+      this.robinet.addEventListener("focus", () => this.etat("robinet", true));
+      this.robinet.addEventListener("blur", () => this.etat("robinet", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirEau) ; ici, Entrée au clavier seulement
+      this.robinet.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirEau(); });
+      const essayerD = () => {
+        if (this.globe.enVol) { this.signalDepartD = setTimeout(essayerD, 300); return; }
+        if (this.zRobinet > 0.35) this.signaler("robinet");
+      };
+      this.signalDepartD = setTimeout(essayerD, 4200);
+    }
+
+    // le rocher et ses cristaux (« Les ressources ») : posé dans la péninsule Arabique, sans calque
+    if (cfg.ressources) {
+      const o = cfg.ressources;
+      this.rocher = svg("a", { class: "rocher", href: this.appli.page(o.sujet) || "#", "aria-label": o.sujet + " (" + o.lieu + ")" },
+        svg("g", { class: "dessin", html: ROCHER }), svg("circle", { cx: 0, cy: -22, r: 26, class: "prise" }));
+      this.devant.push(this.rocher);
+      this.nomRocher = el("span", { class: "nom-dessin nom-rocher", "aria-hidden": "true", texte: o.sujet });
+      this.couche.append(this.nomRocher);
+      this.rocher.addEventListener("pointerenter", () => this.etat("rocher", true));
+      this.rocher.addEventListener("pointerleave", () => this.etat("rocher", false));
+      this.rocher.addEventListener("focus", () => this.etat("rocher", true));
+      this.rocher.addEventListener("blur", () => this.etat("rocher", false));
+      // la souris passe par le globe (glisser, voir globe.js : ouvrirRessources) ; ici, Entrée au clavier seulement
+      this.rocher.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirRessources(); });
+      const essayerRs = () => {
+        if (this.globe.enVol) { this.signalDepartRs = setTimeout(essayerRs, 300); return; }
+        if (this.zRocher > 0.35) this.signaler("rocher");
+      };
+      this.signalDepartRs = setTimeout(essayerRs, 4350);
+    }
+
     // l'air : un anneau autour du globe, posé avant les plaques et le volcan (ils restent devant lui) ; au repos, rien de
     // plus que le halo du globe (globe.js) ; survolé, une lueur plus claire et un fin contour jaune
     if (cfg.air) {
@@ -861,6 +950,14 @@ export class DessinsTerre {
     if (this.cfg.nourrir) this.appli.ouvrirSujet(this.cfg.nourrir.sujet);
   }
 
+  ouvrirEau() {
+    if (this.cfg.eau) this.appli.ouvrirSujet(this.cfg.eau.sujet);
+  }
+
+  ouvrirRessources() {
+    if (this.cfg.ressources) this.appli.ouvrirSujet(this.cfg.ressources.sujet);
+  }
+
   ouvrirAir() {
     this.appli.ouvrirSujet(this.cfg.air.sujet);
   }
@@ -896,6 +993,8 @@ export class DessinsTerre {
     if (this.virus) this.couche.classList.toggle("virus-ouvert", !!page && page === this.appli.page(this.cfg.microbes.sujet));
     if (this.personnes) this.couche.classList.toggle("personnes-ouvertes", !!page && page === this.appli.page(this.cfg.population.sujet));
     if (this.epi) this.couche.classList.toggle("epi-ouvert", !!page && page === this.appli.page(this.cfg.nourrir.sujet));
+    if (this.robinet) this.couche.classList.toggle("robinet-ouvert", !!page && page === this.appli.page(this.cfg.eau.sujet));
+    if (this.rocher) this.couche.classList.toggle("rocher-ouvert", !!page && page === this.appli.page(this.cfg.ressources.sujet));
     if (!this.cfg.volcan) return;
     this.couche.classList.toggle("plaques-ouvertes", !!page && page === this.appli.page(this.cfg.volcan.sujet));
     this.majPlaques();
@@ -1095,6 +1194,28 @@ export class DessinsTerre {
       if (this.zEpi != null && this.zEpi < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("epi");
       this.zEpi = p.z;
     }
+    if (this.robinet) {
+      const o = this.cfg.eau, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.robinet.setAttribute("transform", `translate(${x} ${y})`);
+      this.robinet.style.opacity = op.toFixed(2);
+      this.robinet.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomRobinet, x + 24, y - 28);
+      if (this.zRobinet != null && this.zRobinet < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("robinet");
+      this.zRobinet = p.z;
+    }
+    if (this.rocher) {
+      const o = this.cfg.ressources, p = projeter(o.lon, o.lat, rp);
+      // debout sur son point ; il s'efface en passant derrière la Terre, comme le volcan
+      const op = borne((p.z - 0.3) / 0.2, 0, 1), x = Math.round((g.cx + g.r * p.x) * 10) / 10, y = Math.round((g.cy - g.r * p.y) * 10) / 10;
+      this.rocher.setAttribute("transform", `translate(${x} ${y})`);
+      this.rocher.style.opacity = op.toFixed(2);
+      this.rocher.style.visibility = op > 0 ? "visible" : "hidden";
+      this.poserNom(this.nomRocher, x + 24, y - 24);
+      if (this.zRocher != null && this.zRocher < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("rocher");
+      this.zRocher = p.z;
+    }
     if (this.volcan) {
       const v = this.cfg.volcan, p = projeter(v.lon, v.lat, rp);
       // debout sur son point ; il s'efface en passant derrière la Terre (plus tôt que les étiquettes : debout, il
@@ -1184,7 +1305,7 @@ export class DessinsTerre {
     this.nuitTrou.setAttribute("r", (lu.r * 1.08).toFixed(1));
   }
 
-  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi) passe une fois (pas quand l'ordinateur
+  // le contour jaune d'un dessin posé sur la Terre (le volcan, le thermomètre, la baleine, les cycles, la motte, le cyclone, l'oiseau, l'arbre, l'abeille, la forêt, le virus, les personnes, l'épi, le robinet, le rocher) passe une fois (pas quand l'ordinateur
   // demande moins d'animations)
   signaler(quoi = "volcan") {
     const e = this[quoi];
@@ -1212,6 +1333,8 @@ export class DessinsTerre {
     clearTimeout(this.signalDepartV);
     clearTimeout(this.signalDepartP);
     clearTimeout(this.signalDepartN);
+    clearTimeout(this.signalDepartD);
+    clearTimeout(this.signalDepartRs);
     for (const t of Object.values(this.finSignal || {})) clearTimeout(t);
   }
 }
