@@ -3,8 +3,8 @@
 // les humains ; en arrivant, le globe sans dessin ; un clic sur une entrée montre sur le globe son sujet réparti sur la
 // Terre (les calques ; pour « Une planète faite pour la vie », le Soleil, la Lune et l'air), et la colonne dit l'enjeu en
 // une ou deux phrases, avec le lien de ses fiches. Depuis le 04/12/2026, plus aucun dessin posé sur la Terre (voir
-// CLASSES). Un clic sur une grande partie dit sa phrase, le globe tourne seul. Réglages et textes : site/donnees/enjeux.json.
-import { el, svg } from "./outils.js";
+// CLASSES). Un clic sur une grande partie dit sa phrase. Le globe ne tourne plus seul (05/12/2026) : on le tourne à la main. Réglages et textes : site/donnees/enjeux.json.
+import { el, svg, repere } from "./outils.js";
 
 const D = Math.PI / 180;
 // la couleur d'une note, du vert au rouge : le barème des fiches (outils/fiches/faire-page-fiche.py, COULEUR)
@@ -94,47 +94,102 @@ export function traceCases(d, rp, g, nc, pas) {
     for (let x = 0; x <= larg; x++) { const q = (lon0 + x * u) * D; t[2 * x] = Math.cos(q); t[2 * x + 1] = Math.sin(q); }
     return t;
   })();
-  const X = new Float64Array(4), Y = new Float64Array(4);
+  // Les points de chaque ligne entre deux rangées (h = haut de la rangée h, bas de la rangée h - 1) : les bouts des
+  // suites des deux rangées et une case sur k. Le bas d'une rangée et le haut de la suivante passent ainsi par les mêmes
+  // points, arrondis pareil : aucune fente entre deux rangées (avant le 05/12/2026, chaque rangée se découpait à sa
+  // façon et des lignes du fond transparaissaient entre elles).
+  const nl = lignes.length;
+  if (d.marques?.k !== k) d.marques = Object.assign((() => {
+    const m = new Uint8Array((nl + 1) * (larg + 1));
+    for (let h = 0; h <= nl; h++) for (let x = 0; x <= larg; x += k) m[h * (larg + 1) + x] = 1;
+    lignes.forEach((suite, i) => {
+      let x = 0;
+      for (let j = 1; j < suite.length; j += 2) { x += suite[j]; m[i * (larg + 1) + x] = m[(i + 1) * (larg + 1) + x] = 1; }
+    });
+    return m;
+  })(), { k });
+  const marques = d.marques, lat =new Float64Array(2 * (nl + 1));
+  for (let h = 0; h <= nl; h++) { const p = (lat0 - h * u) * D; lat[2 * h] = Math.cos(p); lat[2 * h + 1] = Math.sin(p); }
+  let z = 0;
+  const pt = (x, h) => {
+    const cp = lat[2 * h], sp = lat[2 * h + 1], P = cp * tl[2 * x], Q = cp * tl[2 * x + 1];
+    z += P * c[0] + Q * c[1] + sp * c[2];
+    return Math.round(cx + r * (P * e[0] + Q * e[1] + sp * e[2])) + " " + Math.round(cy - r * (P * n[0] + Q * n[1] + sp * n[2]));
+  };
   lignes.forEach((suite, i) => {
-    const p1 = (lat0 - i * u) * D, p2 = p1 - u * D;
-    const ch = Math.cos(p1), sh = Math.sin(p1), cb = Math.cos(p2), sb = Math.sin(p2);
+    const mh = i * (larg + 1), mb = mh + larg + 1;
     let x0 = 0;
     for (let j = 0; j < suite.length; j += 2) {
       const cl = suite[j], fin = x0 + suite[j + 1];
-      if (cl > 0 && cl <= nc) for (let a = x0; a < fin; a += k) {
-        const b = Math.min(a + k, fin);
-        let z = 0, s = "M";
-        // les coins : (a, haut), (b, haut), (b, bas), (a, bas)
-        for (let m = 0; m < 4; m++) {
-          const ix = m === 0 || m === 3 ? a : b, cp = m < 2 ? ch : cb, sp = m < 2 ? sh : sb;
-          const P = cp * tl[2 * ix], Q = cp * tl[2 * ix + 1];
-          z += P * c[0] + Q * c[1] + sp * c[2];
-          X[m] = Math.round(cx + r * (P * e[0] + Q * e[1] + sp * e[2]));
-          Y[m] = Math.round(cy - r * (P * n[0] + Q * n[1] + sp * n[2]));
-        }
-        if (z > 0) out[cl - 1] += "M" + X[0] + " " + Y[0] + "L" + X[1] + " " + Y[1] + "L" + X[2] + " " + Y[2] + "L" + X[3] + " " + Y[3] + "Z";
+      if (cl > 0 && cl <= nc) for (let a = x0; a < fin;) {
+        const b = Math.min((Math.floor(a / k) + 1) * k, fin);
+        z = 0;
+        // le haut de a à b, puis le bas de b à a, par tous les points marqués de ces deux lignes
+        let s = "M" + pt(a, i);
+        for (let x = a + 1; x <= b; x++) if (x === b || marques[mh + x]) s += "L" + pt(x, i);
+        for (let x = b; x >= a; x--) if (x === b || x === a || marques[mb + x]) s += "L" + pt(x, i + 1);
+        if (z > 0) out[cl - 1] += s + "Z";
+        a = b;
       }
       x0 = fin;
     }
   });
   return out;
 }
-// la moitié de la Terre dans la nuit, vue de face : le bord de la nuit (un grand cercle), puis le bord du globe côté nuit
-// L'axe de la Terre, vu d'ici, quand le Soleil est dessiné à gauche (demande de l'auteur, 05/12/2026) : penché de
-// 23,44° par rapport à la perpendiculaire à l'orbite, il garde toujours la même direction dans l'espace. Le Soleil restant
-// à gauche, l'axe semble donc tourner au fil de l'année : au solstice de décembre, le pôle Nord penche à l'opposé du
-// Soleil (à droite), à celui de juin vers lui, aux équinoxes vers nous ou loin de nous. Renvoie la latitude du point du
-// globe qui nous fait face et le roulis (l'axe penché à l'écran, en degrés vers la droite).
-const INCLINAISON = 23.44;
-function axeDuJour(date = new Date()) {
-  const solstice = Date.UTC(date.getUTCFullYear() - 1, 11, 21);
-  const phi = 2 * Math.PI * (((date - solstice) / 864e5) % 365.25) / 365.25, i = INCLINAISON * D;
-  const ax = Math.sin(i) * Math.cos(phi), ay = Math.cos(i), az = Math.sin(i) * Math.sin(phi);
-  return { lat: Math.asin(az) / D, roulis: Math.atan2(ax, ay) / D };
+// Le Soleil à cet instant (date : maintenant), d'après les formules simplifiées du Soleil de l'Astronomical Almanac
+// (US Naval Observatory, « Approximate Solar Coordinates », environ une minute d'arc près de l'an 2000 ; le temps sidéral : aa.usno.navy.mil/faq/GAST) : sa
+// longitude sur l'écliptique (lambda, en degrés), l'inclinaison de l'axe de la Terre (eps) et le point de la Terre où il
+// est à la verticale (lat, lon). Demande de l'auteur du 05/12/2026 : un globe à l'heure, tout ce qui est affiché réel.
+export function soleilDuMoment(date = new Date()) {
+  const n = date.getTime() / 864e5 + 2440587.5 - 2451545.0;            // jours depuis le 1er janvier 2000 à midi
+  const g = (357.529 + 0.98560028 * n) * D, q = 280.459 + 0.98564736 * n;
+  const lambda = q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g), eps = 23.439 - 0.00000036 * n;
+  const l = lambda * D, e = eps * D;
+  const dec = Math.asin(Math.sin(e) * Math.sin(l)) / D;
+  const ad = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / D;     // ascension droite
+  const tsg = 280.46061837 + 360.98564736629 * n;                       // temps sidéral de Greenwich, en degrés
+  const lon = ((ad - tsg) % 360 + 540) % 360 - 180;
+  return { lambda, eps, lat: dec, lon };
+}
+// le point du Soleil à la verticale, en 3D sur la sphère
+function versSoleil(s) {
+  const p = s.lat * D, l = s.lon * D;
+  return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
 }
 
-function traceNuit(g, so) {
-  const [sx, sy, sz] = directionSoleil(g, so), n = Math.hypot(sx, sy);
+// Le globe vu comme en vrai à cet instant, le Soleil dans la direction où il est dessiné (directionSoleil) : l'axe de la
+// Terre garde la même direction dans l'espace, penché de eps par rapport à la perpendiculaire à l'orbite (le haut de
+// l'écran). Le Soleil restant à gauche, l'axe semble tourner au fil de l'année : au solstice de décembre, le pôle Nord
+// penche à l'opposé du Soleil, à celui de juin vers lui, aux équinoxes vers nous (mars) ou loin de nous (septembre).
+// Puis la longitude qui met le point du Soleil à la verticale juste en face du Soleil dessiné. Renvoie lon et lat du
+// point du globe qui nous fait face et le roulis (l'axe penché à l'écran, en degrés vers la droite).
+function vueDuMoment(g, so, s = soleilDuMoment()) {
+  const [dx, , dz] = directionSoleil(g, so), h = Math.hypot(dx, dz) || 1, ca = -dx / h, sa = dz / h;
+  const l = s.lambda * D, e = s.eps * D;
+  // l'axe quand le Soleil est pile à gauche, puis tourné autour de la verticale de l'écran vers le Soleil dessiné
+  const x0 = -Math.sin(e) * Math.sin(l), y = Math.cos(e), z0 = Math.sin(e) * Math.cos(l);
+  const ax = x0 * ca + z0 * sa, az = -x0 * sa + z0 * ca;
+  const lat = Math.asin(az) / D, roulis = Math.atan2(ax, y) / D;
+  // la longitude : celle où le point du Soleil, vu à l'écran, est le plus près de la direction du Soleil dessiné
+  const S = versSoleil(s), d = [ca * -1, 0, sa], ecart = (lon) => {
+    const { c, e: ee, n } = repere(lon, lat, roulis);
+    const p = [S[0] * ee[0] + S[1] * ee[1] + S[2] * ee[2], S[0] * n[0] + S[1] * n[1] + S[2] * n[2], S[0] * c[0] + S[1] * c[1] + S[2] * c[2]];
+    return Math.hypot(p[0] - d[0], p[1] - d[1], p[2] - d[2]);
+  };
+  let lon = 0, mieux = Infinity;
+  for (let x = -180; x < 180; x += 2) { const v = ecart(x); if (v < mieux) { mieux = v; lon = x; } }
+  for (let pas = 1; pas > 0.001; pas /= 2) for (const x of [lon - pas, lon + pas]) { const v = ecart(x); if (v < mieux) { mieux = v; lon = x; } }
+  return { lon, lat, roulis };
+}
+
+// La moitié de la Terre dans la nuit, vue de face, à cet instant : en face du point où le Soleil est à la verticale
+// (soleilDuMoment), quelle que soit la façon dont on a tourné le globe. Le bord de la nuit (un grand cercle), puis le
+// bord du globe côté nuit ; le Soleil pile devant : pas de nuit visible, pile derrière : tout le globe.
+function traceNuit(g, rp, s = soleilDuMoment()) {
+  const S = versSoleil(s), { c, e, n: nn } = rp;
+  const sx = S[0] * e[0] + S[1] * e[1] + S[2] * e[2], sy = S[0] * nn[0] + S[1] * nn[1] + S[2] * nn[2], sz = S[0] * c[0] + S[1] * c[1] + S[2] * c[2];
+  const n = Math.hypot(sx, sy);
+  if (n < 1e-6) return sz > 0 ? "" : `M${R1(g.cx - g.r)} ${R1(g.cy)}a${g.r} ${g.r} 0 1 0 ${2 * g.r} 0a${g.r} ${g.r} 0 1 0 ${-2 * g.r} 0Z`;
   const a = [-sy / n, sx / n, 0];
   const b = [sy * a[2] - sz * a[1], sz * a[0] - sx * a[2], sx * a[1] - sy * a[0]];
   const pts = [];
@@ -181,6 +236,12 @@ export class Enjeux {
     this.d.devant.unshift(this.gCalques);              // sous les dessins et sous les autres calques
     this.d.devant.push(this.gReperes);                 // les lieux nommés, par-dessus
     this.couche.classList.add("enjeux");
+    // la nuit avance avec l'heure (15 degrés par heure) : redessinée chaque minute tant qu'elle est montrée
+    clearInterval(this.minuteur);
+    this.minuteur = setInterval(() => {
+      if (!this.couche.isConnected) return clearInterval(this.minuteur);
+      if (this.actifs.includes("nuit")) { this.cle = null; this.globe.rendre(); }
+    }, 60000);
 
     const col = el("aside", { class: "colonne", "aria-label": this.cfg.titre }, el("h2", { texte: this.cfg.titre }));
     const entrees = [];
@@ -244,12 +305,12 @@ export class Enjeux {
     }
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
     if (soleil) {
-      // le Soleil et la Lune : l'axe penché de la saison du jour, et la Terre tourne sur elle-même autour de lui
-      const a = axeDuJour();
+      // le Soleil et la Lune : le globe se tourne comme il est vu à cet instant, le Soleil dessiné à gauche (vueDuMoment)
+      const a = vueDuMoment(this.globe.vue, this.d.soleil);
       this.globe.roulisVise = a.roulis;
       this.globe.tenu = false;
-      this.globe.allerVers(this.globe.etat.lon, a.lat);
-    } else this.globe.lacher();   // le globe continue de tourner là où il est, sans se recentrer (demande du 05/12/2026)
+      this.globe.allerVers(a.lon, a.lat);
+    } else this.globe.lacher();   // le globe reste là où il est, sans se recentrer (demande du 05/12/2026)
     this.cle = null;
     this.globe.rendre();
   }
@@ -283,8 +344,11 @@ export class Enjeux {
       ? el("span", { class: "notee", tabindex: "0", role: "button", "aria-expanded": "false", texte: e.phrase })
       : e.phrase));
     const fiches = (e.fiches || []).filter((f) => this.appli.page(f));
-    if (fiches.length) det.append(el("p", { class: "fiches" }, el("span", { texte: fiches.length > 1 ? "Les fiches : " : "La fiche : " }),
-      fiches.flatMap((f, i) => [i ? el("span", { texte: " · " }) : null, el("a", { href: this.appli.page(f), texte: f, onclick: (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(f); } })])));
+    // un bouton par fiche, bien visible sous la phrase (avant le 06/12/2026, un petit lien « La fiche : … » qui se
+    // voyait mal, demande de l'auteur) ; une seule fiche : « Lire la fiche », plusieurs : leur nom
+    if (fiches.length) det.append(el("p", { class: "fiches" }, fiches.map((f) => el("a", {
+      class: "lire", href: this.appli.page(f), title: f, texte: fiches.length > 1 ? "Lire « " + f + " »" : "Lire la fiche",
+      onclick: (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(f); } }))));
     // un chiffre de l'enjeu, avec sa source (enjeux.json, « chiffre »)
     if (e.chiffre) det.append(el("p", { class: "chiffre", html: e.chiffre }));
     const legendes = (e.entrees ? [] : e.calques || []).map((c) => this.cfg.calques[c]).filter((c) => c && c.legende);
@@ -394,7 +458,7 @@ export class Enjeux {
     if (cle === this.cle) return;
     this.cle = cle;
     this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
-    this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g, this.d.soleil) : "");
+    this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g, rp) : "");
     this.gAires.replaceChildren(); this.gMer.replaceChildren();
     // dessous les grilles, puis les aires, les lignes et les points par-dessus ; un chemin par classe de couleur
     const ORDRE = ["grille", "aires", "lignes", "points"];

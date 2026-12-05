@@ -46,3 +46,15 @@ export function boutonFermer(nom, action, style) {
 export const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// L'orientation du globe à l'écran, vu au-dessus du point (lon, lat) : c vers nous, e vers la droite, n vers le haut.
+// roulis : l'axe de la Terre penché à l'écran, en degrés vers la droite (0 : le nord en haut). Sert quand le Soleil est
+// dessiné, l'axe penché de 23,44° comme en vrai (terre-enjeux.js, demande de l'auteur du 05/12/2026).
+export function repere(lon, lat, roulis = 0) {
+  const D = Math.PI / 180, l = lon * D, p = lat * D;
+  const c = [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+  const e = [-Math.sin(l), Math.cos(l), 0], n = [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)];
+  if (!roulis) return { c, e, n };
+  const r = roulis * D, cr = Math.cos(r), sr = Math.sin(r);
+  return { c, e: e.map((v, i) => cr * v + sr * n[i]), n: n.map((v, i) => cr * v - sr * e[i]) };
+}

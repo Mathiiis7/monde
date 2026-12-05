@@ -25,7 +25,7 @@
     },
     "planete": {
       "nom": "La Terre", "echelle": "de la Terre", "type": "terres", "donnees": "terres.json",
-      "globe": { "cx": 640, "cy": 400, "r": 221, "lon": 10, "lat": 2, "pas": [30, 20], "tourne": true },
+      "globe": { "cx": 640, "cy": 400, "r": 221, "lon": 10, "lat": 2, "pas": [30, 20], "tourne": false },
       "enjeux": "enjeux.json",
       "aria": "La Terre vue de l'espace, sans frontières. Glisse pour la faire tourner.",
       "_question": "La question de Monde, sous la Terre le 26/11/2026, est passée le même jour sous « Monde » dans le sommaire (« phrase ») ; le globe est revenu à cy 400.",

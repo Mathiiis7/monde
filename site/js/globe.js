@@ -3,21 +3,11 @@
 // Repris des planches de la maquette (L-globe, M-globe et leurs dérivées Europe, France, région, département).
 // Sauf « Les États », à plat depuis le 26/11/2026 (demande de l'auteur, « une carte à plat comme France et Europe ») :
 // la projection Equal Earth, qui garde les vraies surfaces (les formes s'étirent vers les bords) ; voir aPlat().
-import { el, svg, boutonFermer, borne, calme } from "./outils.js";
+import { el, svg, boutonFermer, borne, calme, repere } from "./outils.js";
 import { DessinsTerre } from "./terre-dessins.js";   // le Soleil, la Lune et le volcan de « La Terre » (30/11/2026)
 
 const D = Math.PI / 180;
 
-// roulis : l'axe de la Terre penché à l'écran, en degrés vers la droite (0 : le nord en haut). Sert quand le Soleil est
-// dessiné, l'axe penché de 23,44° comme en vrai (terre-enjeux.js, demande de l'auteur du 05/12/2026).
-function repere(lon, lat, roulis = 0) {
-  const l = lon * D, p = lat * D;
-  const c = [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
-  const e = [-Math.sin(l), Math.cos(l), 0], n = [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)];
-  if (!roulis) return { c, e, n };
-  const r = roulis * D, cr = Math.cos(r), sr = Math.sin(r);
-  return { c, e: e.map((v, i) => cr * v + sr * n[i]), n: n.map((v, i) => cr * v - sr * e[i]) };
-}
 
 // Un contour : [lon, lat, puis les écarts] en 1/u de degré, à partir de la case `debut`. On ajoute des points tous les
 // `pas` degrés pour que les longs côtés suivent la courbure du globe. Renvoie les points sur la sphère, en 3D.

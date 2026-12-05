@@ -737,7 +737,11 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne .fiches { color: var(--encre-2); }
 .colonne .chiffre { color: var(--encre-2); font-size: 12.5px; }
 .colonne .chiffre a { color: inherit; }
-.colonne .fiches a { color: var(--encre); text-decoration: underline dotted; text-underline-offset: 3px; }
+/* « Lire la fiche » : un vrai bouton sous la phrase (06/12/2026), clair sur le fond sombre de la colonne */
+.colonne .detail .fiches { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.colonne .fiches a.lire { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--fond); font-size: 13px; font-weight: 600; text-decoration: none; transition: background .15s; }
+.colonne .fiches a.lire:hover { background: #ffffff; }
+.colonne .fiches a.lire:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
 /* les légendes de l'entrée choisie, en bas à gauche (comme celles des climats et des courants avant le 04/12/2026) */
 .legendes-globe { position: absolute; z-index: 2; left: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); max-width: 360px;
   font-size: 12.5px; line-height: 1.6; color: var(--encre-2); }
