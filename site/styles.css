@@ -181,6 +181,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .st.on .o { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px rgb(238 240 242 / .18); }
 /* repliée (demande du 25/11/2026) : seulement +, le nom de l'échelle où l'on est, et − ; toute la liste seulement au clic sur
    ce nom (26/11/2026 : dépliée au survol, elle déplaçait + et − sous la souris) ; accueil.js, deplier() */
+/* le Soleil dessiné à gauche, à la hauteur du globe (05/12/2026) : la réglette monte sous « Sommaire » pour le laisser voir */
+.scene:has(.couche.voir-ciel) .ech { top: 84px; transform: none; }
 .ech:not(.deplie) .st:not(.on), .ech:not(.deplie) .rail::before, .ech:not(.deplie) .st .o { display: none; }
 .ech:not(.deplie) .st.on { justify-content: center; padding: 0 4px; }
 
@@ -693,6 +695,12 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne.avec-choix .entree.choisi, .colonne.avec-choix .entree:hover { opacity: 1; }
 .colonne .detail { margin: 4px 0 6px; padding: 8px 10px 4px; border-radius: 6px; background: var(--fond); font-size: 13.5px; line-height: 1.5; }
 .colonne .detail p { margin: 0 0 8px; }
+/* une grande partie : un trait fin au-dessus ; une entrée qui en regroupe d'autres (sans fiche) : son texte sans encadré,
+   en retrait sous son titre (demande de l'auteur, 05/12/2026) */
+.colonne .entree.n0 { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--filet); border-radius: 0 0 6px 6px; }
+.colonne .detail.groupe { margin: 2px 0 8px; padding: 0 8px 0 18px; background: none; color: var(--encre-2); }
+.colonne .detail.groupe .phrase { color: var(--encre-2); }
+.colonne .entree.n1 + .detail.groupe { padding-left: 28px; }
 .colonne .phrase { color: var(--encre); }
 .colonne .fiches { color: var(--encre-2); }
 .colonne .chiffre { color: var(--encre-2); font-size: 12.5px; }
@@ -702,7 +710,10 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .legendes-globe { position: absolute; z-index: 2; left: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); max-width: 360px;
   font-size: 12.5px; line-height: 1.6; color: var(--encre-2); }
 .legendes-globe[hidden] { display: none; }
-.legendes-globe p { margin: 8px 0 0; }
+.legendes-globe p { margin: 10px 0 0; }
+/* ce que montre la carte en clair, sa source dessous, plus petite et plus pâle (demande de l'auteur, 05/12/2026) */
+.legendes-globe .dit { color: var(--encre); font-size: 13px; }
+.legendes-globe .source { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; opacity: .75; }
 .legendes-globe a { color: inherit; }
 .legendes-globe .cle { white-space: nowrap; }
 .scene.lit .legendes-globe { max-width: calc(var(--w, 1280px) * .44 - 48px); }

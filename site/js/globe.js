@@ -8,13 +8,15 @@ import { DessinsTerre } from "./terre-dessins.js";   // le Soleil, la Lune et le
 
 const D = Math.PI / 180;
 
-function repere(lon, lat) {
+// roulis : l'axe de la Terre penché à l'écran, en degrés vers la droite (0 : le nord en haut). Sert quand le Soleil est
+// dessiné, l'axe penché de 23,44° comme en vrai (terre-enjeux.js, demande de l'auteur du 05/12/2026).
+function repere(lon, lat, roulis = 0) {
   const l = lon * D, p = lat * D;
-  return {
-    c: [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)],
-    e: [-Math.sin(l), Math.cos(l), 0],
-    n: [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)]
-  };
+  const c = [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+  const e = [-Math.sin(l), Math.cos(l), 0], n = [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)];
+  if (!roulis) return { c, e, n };
+  const r = roulis * D, cr = Math.cos(r), sr = Math.sin(r);
+  return { c, e: e.map((v, i) => cr * v + sr * n[i]), n: n.map((v, i) => cr * v - sr * e[i]) };
 }
 
 // Un contour : [lon, lat, puis les écarts] en 1/u de degré, à partir de la case `debut`. On ajoute des points tous les
@@ -79,7 +81,7 @@ function trace(v, rp, g) {
   let s = "", vus = 0, px = 0, py = 1;
   for (let k = 0; k < m; k++) {
     const X = v[3 * k], Y = v[3 * k + 1], Z = v[3 * k + 2];
-    let x = X * e[0] + Y * e[1];
+    let x = X * e[0] + Y * e[1] + Z * e[2];
     let y = X * n[0] + Y * n[1] + Z * n[2];
     const z = X * c[0] + Y * c[1] + Z * c[2];
     if (z < 0) {
@@ -111,7 +113,7 @@ function dedans(lon, lat, ll) {
 function projeter(lon, lat, rp) {
   const p = lat * D, q = lon * D, { c, e, n } = rp;
   const X = Math.cos(p) * Math.cos(q), Y = Math.cos(p) * Math.sin(q), Z = Math.sin(p);
-  return { x: X * e[0] + Y * e[1], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
+  return { x: X * e[0] + Y * e[1] + Z * e[2], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
 }
 
 const a = (item, f) => item.f.indexOf(f) >= 0;
@@ -477,8 +479,15 @@ export class Globe {
   }
 
   rendre() {
-    const e = this.etat, rp = repere(e.lon, e.lat), g = this.vue;
-    const cle = [e.lon.toFixed(2), e.lat.toFixed(2), g.r.toFixed(1), g.cx.toFixed(1), g.cy.toFixed(1)].join(), neuf = cle !== this.cle;
+    // le roulis va vers celui qu'on vise (roulisVise), en douceur, sauf quand l'ordinateur demande moins d'animations
+    const vise = this.roulisVise || 0;
+    if ((this.roulis || 0) !== vise) {
+      const r = this.roulis || 0;
+      this.roulis = calme() || Math.abs(vise - r) < 0.05 ? vise : r + (vise - r) * 0.12;
+      if (this.roulis !== vise) this.dessiner();
+    }
+    const e = this.etat, rp = repere(e.lon, e.lat, this.roulis || 0), g = this.vue;
+    const cle = [e.lon.toFixed(2), e.lat.toFixed(2), (this.roulis || 0).toFixed(2), g.r.toFixed(1), g.cx.toFixed(1), g.cy.toFixed(1)].join(), neuf = cle !== this.cle;
     this.cle = cle;
     if (this.planete) {
       // une couche invisible n'est pas recalculée ; elle le sera quand elle réapparaîtra

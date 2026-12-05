@@ -467,7 +467,7 @@ const SOURCE = 'Bords des plaques : modèle PB2002 de Peter Bird (2003), d\'apr�
 function projeter(lon, lat, rp) {
   const p = lat * D, q = lon * D, { c, e, n } = rp;
   const X = Math.cos(p) * Math.cos(q), Y = Math.cos(p) * Math.sin(q), Z = Math.sin(p);
-  return { x: X * e[0] + Y * e[1], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
+  return { x: X * e[0] + Y * e[1] + Z * e[2], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
 }
 
 // Un trait ouvert [sorte, lon, lat, écarts…] en 1/u de degré → points en degrés, un tous les `pas` degrés au moins
@@ -1212,11 +1212,14 @@ export class DessinsTerre {
   }
 
   // le haut du Soleil reste calé sur le haut de la fenêtre (la scène couvre toute la fenêtre, le cadre est au centre)
-  placerSoleil() {
+  // ou, quand son y est vide (« soleil » [x, null, rayon], 05/12/2026) : à gauche, à la hauteur du centre du globe (le
+  // Soleil dans le plan de l'orbite de la Terre), x compté depuis le bord gauche de la fenêtre
+  placerSoleil(g = this.gVu) {
     if (!this.gSoleil) return;
-    const dy = (this.appli.marges && this.appli.marges().dy) || 0, s = this.soleil0;
-    this.soleil = { x: s.x, y: s.y - dy, r: s.r };
-    this.gSoleil.setAttribute("transform", `translate(${s.x} ${Math.round((s.y - dy) * 10) / 10})`);
+    const m = (this.appli.marges && this.appli.marges()) || {}, dx = m.dx || 0, dy = m.dy || 0, s = this.soleil0;
+    const x = s.y == null ? s.x - dx : s.x, y = s.y == null ? (g ? g.cy : 400) : s.y - dy;
+    this.soleil = { x, y, r: s.r };
+    this.gSoleil.setAttribute("transform", `translate(${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10})`);
     this.cleCiel = null;
   }
 
@@ -1234,7 +1237,8 @@ export class DessinsTerre {
   // À chaque dessin du globe : la vue (cx, cy, r) et l'orientation (rp).
   maj(rp, g, cle) {
     if (this.ciel) {
-      if (!this.soleil) this.placerSoleil();
+      this.gVu = g;
+      if (!this.soleil || (this.soleil0.y == null && this.soleil.y !== g.cy)) this.placerSoleil(g);
       const cleCiel = [g.cx.toFixed(1), g.cy.toFixed(1), g.r.toFixed(1)].join();
       if (cleCiel !== this.cleCiel) { this.cleCiel = cleCiel; this.majCiel(g); }
     }

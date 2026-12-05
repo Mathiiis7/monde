@@ -25,7 +25,7 @@ function directionSoleil(g, so) {
 function projeter(lon, lat, rp) {
   const p = lat * D, q = lon * D, { c, e, n } = rp;
   const X = Math.cos(p) * Math.cos(q), Y = Math.cos(p) * Math.sin(q), Z = Math.sin(p);
-  return { x: X * e[0] + Y * e[1], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
+  return { x: X * e[0] + Y * e[1] + Z * e[2], y: X * n[0] + Y * n[1] + Z * n[2], z: X * c[0] + Y * c[1] + Z * c[2] };
 }
 const R1 = (v) => Math.round(v * 10) / 10;
 
@@ -95,6 +95,19 @@ function traceGrille(d, rp, g, nc) {
   return out;
 }
 // la moitié de la Terre dans la nuit, vue de face : le bord de la nuit (un grand cercle), puis le bord du globe côté nuit
+// L'axe de la Terre, vu d'ici, quand le Soleil est dessiné à gauche (demande de l'auteur, 05/12/2026) : penché de
+// 23,44° par rapport à la perpendiculaire à l'orbite, il garde toujours la même direction dans l'espace. Le Soleil restant
+// à gauche, l'axe semble donc tourner au fil de l'année : au solstice de décembre, le pôle Nord penche à l'opposé du
+// Soleil (à droite), à celui de juin vers lui, aux équinoxes vers nous ou loin de nous. Renvoie la latitude du point du
+// globe qui nous fait face et le roulis (l'axe penché à l'écran, en degrés vers la droite).
+const INCLINAISON = 23.44;
+function axeDuJour(date = new Date()) {
+  const solstice = Date.UTC(date.getUTCFullYear() - 1, 11, 21);
+  const phi = 2 * Math.PI * (((date - solstice) / 864e5) % 365.25) / 365.25, i = INCLINAISON * D;
+  const ax = Math.sin(i) * Math.cos(phi), ay = Math.cos(i), az = Math.sin(i) * Math.sin(phi);
+  return { lat: Math.asin(az) / D, roulis: Math.atan2(ax, ay) / D };
+}
+
 function traceNuit(g, so) {
   const [sx, sy, sz] = directionSoleil(g, so), n = Math.hypot(sx, sy);
   const a = [-sy / n, sx / n, 0];
@@ -135,8 +148,11 @@ export class Enjeux {
     const ajouter = (e, niveau, parent) => {
       e.parent = parent;
       entrees.push(e);
-      e.bouton = el("button", { class: "entree n" + niveau, "aria-expanded": "false", texte: e.titre, onclick: () => this.choisir(e) });
-      e.detail = el("div", { class: "detail", hidden: true });
+      // une entrée qui en regroupe d'autres, sans fiche à elle (« groupe ») : son texte s'ouvre sans encadré, pour la
+      // distinguer d'une entrée qui a sa fiche (demande de l'auteur, 05/12/2026)
+      const groupe = e.entrees ? " groupe" : "";
+      e.bouton = el("button", { class: "entree n" + niveau + groupe, "aria-expanded": "false", texte: e.titre, onclick: () => this.choisir(e) });
+      e.detail = el("div", { class: "detail" + groupe, hidden: true });
       col.append(e.bouton, e.detail);
       for (const f of e.entrees || []) ajouter(f, niveau + 1, e);
     };
@@ -183,7 +199,13 @@ export class Enjeux {
       if (def && def.fichier && !this.donnees[c]) this.charger(c, def);
     }
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
-    if (e.vue && !e.entrees) this.globe.tenir(e.vue[0], e.vue[1]);
+    if ((e.dessins || []).includes("ciel")) {
+      // le Soleil et la Lune : l'axe penché de la saison du jour, et la Terre tourne sur elle-même autour de lui
+      const a = axeDuJour();
+      this.globe.roulisVise = a.roulis;
+      this.globe.tenu = false;
+      this.globe.allerVers(e.vue ? e.vue[0] : this.globe.etat.lon, a.lat);
+    } else if (e.vue && !e.entrees) this.globe.tenir(e.vue[0], e.vue[1]);
     else this.globe.lacher();
     this.cle = null;
     this.globe.rendre();
@@ -204,6 +226,7 @@ export class Enjeux {
     for (const c of [...this.couche.classList]) if (c.startsWith("voir-") || c.startsWith("calque-")) this.couche.classList.remove(c);
     this.choix = null; this.actifs = [];
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
+    this.globe.roulisVise = 0;
     this.globe.lacher();
     this.cle = null;
     this.globe.rendre();
@@ -221,7 +244,9 @@ export class Enjeux {
     const legendes = (e.entrees ? [] : e.calques || []).map((c) => this.cfg.calques[c]).filter((c) => c && c.legende);
     // une pastille reste sur la même ligne que son nom, quand il est court
     const coller = (h) => h.replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
-    this.legendes.replaceChildren(...legendes.map((c) => el("p", { html: coller(c.legende) })));
+    // ce que montre la carte, puis sa source sur une ligne à part (enjeux.json, « legende » et « source », 05/12/2026)
+    this.legendes.replaceChildren(...legendes.map((c) => el("p", {},
+      el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null)));
     this.legendes.hidden = !legendes.length;
   }
 
