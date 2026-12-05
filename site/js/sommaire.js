@@ -4,7 +4,8 @@
 // l'auteur). La case de l'histoire porte le vieux livre en petit, le même dessin que le grand, sans titre ni frise
 // (d'autres livres pourront venir) ; un clic mène au livre. La case « La carte » est retirée (elle menait à la
 // Terre, comme la case de la Terre).
-// Les sujets sont comptés dans index.html, cachés compris (ce qui est prévu) ; une fiche est un sujet qui porte un lien.
+// Les sujets sont comptés dans index.html, cachés compris (ce qui est prévu) ; une fiche est un sujet qui porte un lien
+// et n'est pas caché : une fiche retirée par un regroupement garde son lien mais est cachée (05/12/2026).
 import { el } from "./outils.js";
 import { dessinerLivre } from "./dessin-livre.js";
 
@@ -16,7 +17,7 @@ export class Sommaire {
     const cases = reglages.ordre.filter((id) => reglages.paliers[id].type !== "sommaire").map((id) => {
       const section = document.querySelector(`#sommaire section[data-palier="${id}"]`);
       const sujets = section ? section.querySelectorAll("li").length : 0;
-      const fiches = section ? [...section.querySelectorAll("li a[href]")].map((a) => a.textContent.trim()) : [];
+      const fiches = section ? [...section.querySelectorAll("li:not([hidden]) a[href]")].map((a) => a.textContent.trim()) : [];
       const p = reglages.paliers[id];
       // une partie écrite dit juste son nombre de fiches, sans leurs titres, et son image au centre (26/11/2026)
       const compte = fiches.length

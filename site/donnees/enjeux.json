@@ -62,22 +62,22 @@
   "parties": [
     {
       "titre": "Comment marche la planète",
-      "phrase": "Le Soleil, l'air, l'eau, les roches et le vivant font de la Terre une planète habitable ; c'est ce fonctionnement que les activités humaines viennent modifier.",
+      "phrase": "Le Soleil, l'air, l'eau, les roches et le vivant font de la Terre une planète habitable. C'est ce fonctionnement que les activités humaines viennent modifier.",
       "entrees": [
         { "titre": "Une planète faite pour la vie", "fiches": ["Une planète faite pour la vie"], "dessins": ["ciel", "air"], "calques": ["nuit"], "vue": [10, 10],
-          "phrase": "Bien placée autour du Soleil et entourée d'air, la Terre garde une eau liquide et une chaleur douce grâce à l'effet de serre ; c'est cet effet que les gaz rejetés par les humains renforcent." },
+          "phrase": "Bien placée autour du Soleil et entourée d'air, la Terre garde une eau liquide et une chaleur douce grâce à l'effet de serre. C'est cet effet que les gaz rejetés par les humains renforcent." },
         { "titre": "Les grands mécanismes de la Terre",
-          "phrase": "Sous nos pieds, les plaques bougent ; au-dessus, l'air et la mer circulent : ces mouvements font les reliefs, les dangers naturels et les climats où vivent les humains.",
+          "phrase": "Sous nos pieds, les plaques bougent. Au-dessus, l'air et la mer circulent : ces mouvements font les reliefs, les dangers naturels et les climats où vivent les humains.",
           "entrees": [
             { "titre": "Séismes, volcans et montagnes", "fiches": ["Séismes, volcans et montagnes"], "dessins": ["volcan"], "calques": ["plaques", "montagnes", "seismes", "volcans"], "vue": [70, 5],
               "phrase": "Les plaques de la Terre bougent sans cesse : elles soulèvent les montagnes, et les séismes et les volcans qu'elles provoquent menacent ceux qui vivent à leurs bords." },
             { "titre": "Météo et climat", "fiches": ["Météo et climat"], "dessins": ["climat"], "calques": ["climat", "courants"], "vue": [-5, 10],
-              "phrase": "Le Soleil chauffe plus l'équateur que les pôles ; l'air et la mer déplacent cette chaleur et font les climats, et chaque climat décide de la vie qu'on peut y trouver." }
+              "phrase": "Le Soleil chauffe plus l'équateur que les pôles. L'air et la mer déplacent cette chaleur et font les climats, et chaque climat décide de la vie qu'on peut y trouver." }
           ] },
         { "titre": "Le vivant", "fiches": ["Le vivant"], "dessins": ["vivant"], "calques": ["especes"], "vue": [-35, -5],
-          "phrase": "Née d'une très longue évolution, une immense variété d'espèces vit en dépendant les unes des autres ; les humains en tirent leur nourriture, des remèdes, un air et une eau de qualité." },
+          "phrase": "Née d'une très longue évolution, une immense variété d'espèces vit en dépendant les unes des autres. Les humains en tirent leur nourriture, des remèdes, un air et une eau de qualité." },
         { "titre": "Les grands cycles", "fiches": ["Les grands cycles"], "dessins": ["cycles"], "calques": ["pluie", "eaux"], "vue": [22, 5],
-          "phrase": "L'eau, le carbone, l'azote et le phosphore passent sans cesse de l'air aux eaux, aux roches et au vivant ; en en ajoutant ou en en déplaçant, les humains réchauffent le climat et font baisser des nappes." }
+          "phrase": "L'eau, le carbone, l'azote et le phosphore passent sans cesse de l'air aux eaux, aux roches et au vivant. En en ajoutant ou en en déplaçant, les humains réchauffent le climat et font baisser des nappes." }
       ]
     },
     {
@@ -86,17 +86,17 @@
       "entrees": [
         { "titre": "Combien et où vivent les humains", "fiches": ["Combien et où vivent les humains"], "dessins": ["population", "risques"], "calques": ["cyclones", "villes", "reperes"], "vue": [70, 5],
           "reperes": [{ "lon": 22, "lat": 2, "texte": "Afrique subsaharienne : la population qui grandit le plus" }],
-          "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville ; là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
+          "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville. Là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
         { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains"], "dessins": ["nourrir"], "calques": ["terres", "reperes"], "vue": [0, 25],
           "reperes": [{ "lon": 20, "lat": 2, "texte": "Afrique : les champs s'étendent le plus" }, { "lon": -60, "lat": -12, "texte": "Amérique du Sud : ensuite", "gauche": true }],
           "phrase": "Pour se nourrir, les humains cultivent et élèvent sur une grande part des terres : c'est ainsi qu'ils transforment le plus la planète." },
         { "titre": "L'eau douce", "fiches": ["L'eau douce"], "dessins": ["eau"], "calques": ["stress", "eaux"], "vue": [95, 0],
-          "phrase": "Les humains prennent l'eau des rivières et des nappes, d'abord pour arroser les champs ; là où ils en prennent plus qu'il n'en revient, elle vient à manquer une partie de l'année." },
+          "phrase": "Les humains prennent l'eau des rivières et des nappes, d'abord pour arroser les champs. Là où ils en prennent plus qu'il n'en revient, elle vient à manquer une partie de l'année." },
         { "titre": "L'énergie dans le monde", "fiches": ["L'énergie dans le monde"], "dessins": ["energie"], "calques": ["lumieres", "reperes"], "vue": [55, -15],
           "reperes": [{ "lon": 22, "lat": -3, "texte": "Afrique au sud du Sahara : la plupart des gens sans électricité" }],
-          "phrase": "Les humains tirent surtout leur énergie du charbon, du pétrole et du gaz, pour se chauffer, se déplacer et fabriquer ; les brûler rejette l'essentiel des gaz qui réchauffent la planète." },
+          "phrase": "Les humains tirent surtout leur énergie du charbon, du pétrole et du gaz, pour se chauffer, se déplacer et fabriquer. Les brûler rejette l'essentiel des gaz qui réchauffent la planète." },
         { "titre": "Les ressources", "fiches": ["Les ressources"], "dessins": ["ressources"], "calques": ["mines"], "vue": [46, 15],
-          "phrase": "Pour construire et fabriquer, les humains extraient toujours plus de sable, de roches et de métaux, dont certains ne se refont pas ; une mine laisse sa marque sur les terres et les eaux longtemps après." }
+          "phrase": "Pour construire et fabriquer, les humains extraient toujours plus de sable, de roches et de métaux, dont certains ne se refont pas. Une mine laisse sa marque sur les terres et les eaux longtemps après." }
       ]
     },
     {
@@ -105,13 +105,13 @@
       "entrees": [
         { "titre": "Les forêts", "fiches": ["Les forêts"], "dessins": ["forets"], "calques": ["forets", "reperes"], "vue": [-30, 0],
           "reperes": [{ "lon": -58, "lat": -12, "texte": "Amérique du Sud : la forêt recule le plus", "gauche": true }, { "lon": 22, "lat": 0, "texte": "Afrique : ensuite" }],
-          "phrase": "Les forêts abritent une grande part des espèces, gardent du carbone et entretiennent la pluie ; rasées surtout sous les tropiques pour les champs et les prés, leur perte fait reculer les espèces et réchauffe le climat." },
+          "phrase": "Les forêts abritent une grande part des espèces, gardent du carbone et entretiennent la pluie. Rasées surtout sous les tropiques pour les champs et les prés, leur perte fait reculer les espèces et réchauffe le climat." },
         { "titre": "Microbes, virus et pandémies", "fiches": ["Microbes, virus et pandémies"], "dessins": ["microbes"], "calques": ["avions"], "vue": [-150, 10],
-          "phrase": "Défricher, étendre les élevages et chasser les animaux sauvages multiplient les contacts avec leurs microbes ; les avions les emportent ensuite partout, plus vite que jamais." },
+          "phrase": "Défricher, étendre les élevages et chasser les animaux sauvages multiplient les contacts avec leurs microbes. Les avions les emportent ensuite partout, plus vite que jamais." },
         { "titre": "Les pollutions", "fiches": ["Les pollutions"], "dessins": ["pollutions"], "calques": ["particules", "ozone"], "vue": [70, -25],
-          "phrase": "Ce que les humains rejettent dans l'air, l'eau et les sols rend malade et abîme le vivant, parfois pour très longtemps ; la couche d'ozone montre qu'un dégât mondial peut aussi se réparer." },
+          "phrase": "Ce que les humains rejettent dans l'air, l'eau et les sols rend malade et abîme le vivant, parfois pour très longtemps. La couche d'ozone montre qu'un dégât mondial peut aussi se réparer." },
         { "titre": "Le changement climatique", "fiches": ["Le changement climatique"], "dessins": ["rechauffement"], "calques": ["rechauffement"], "vue": [-40, 35],
-          "phrase": "L'énergie qu'on brûle, les forêts qu'on rase et l'élevage rejettent des gaz qui réchauffent la Terre ; ce réchauffement change déjà les chaleurs, les pluies et la mer.",
+          "phrase": "L'énergie qu'on brûle, les forêts qu'on rase et l'élevage rejettent des gaz qui réchauffent la Terre. Ce réchauffement change déjà les chaleurs, les pluies et la mer.",
           "chiffre": "Les avions émettent environ 2,4 % du CO2 dû aux humains (2018) ; avec leurs traînées de condensation, ils pèsent environ 3,5 % de ce que les humains ajoutent au réchauffement (2011) ; <a href=\"https://doi.org/10.1016/j.atmosenv.2020.117834\">Lee et al. 2021</a>." },
         { "titre": "Les océans", "fiches": ["Les océans"], "dessins": ["ocean"], "calques": ["coraux"], "vue": [-15, -20],
           "phrase": "La mer absorbe une grande part de la chaleur et du carbone en trop, et on y pêche plus vite que les poissons ne se renouvellent : elle se réchauffe, monte, devient plus acide, et sa vie est bousculée." }

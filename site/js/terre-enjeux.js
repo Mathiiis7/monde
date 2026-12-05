@@ -14,8 +14,13 @@ const D = Math.PI / 180;
 const CLASSES = { ciel: "ciel", air: "air" };
 // les calques déjà dessinés par terre-dessins.js : une classe sur la couche les montre
 const EXISTANTS = { plaques: "calque-plaques", climat: "calque-climat", courants: "calque-courants" };
-// le Soleil, vu du globe : en haut à gauche et un peu devant, comme le dessin du Soleil et la lumière du globe
-const SOLEIL = (() => { const v = [-0.75, 0.55, 0.37], n = Math.hypot(...v); return v.map((c) => c / n); })();
+// le Soleil, vu du globe : du côté où il est dessiné (so, centre du dessin, terre-dessins.js), et un peu devant, comme la
+// lumière du globe ; avant le 05/12/2026, une direction fixe « en haut à gauche » qui ne suivait pas le dessin (vu par
+// l'auteur). Sans dessin du Soleil : en haut à gauche.
+function directionSoleil(g, so) {
+  const x = so ? so.x - g.cx : -0.75, y = so ? g.cy - so.y : 0.55, z = 0.4 * Math.hypot(x, y), n = Math.hypot(x, y, z) || 1;
+  return [x / n, y / n, z / n];
+}
 
 function projeter(lon, lat, rp) {
   const p = lat * D, q = lon * D, { c, e, n } = rp;
@@ -90,8 +95,8 @@ function traceGrille(d, rp, g, nc) {
   return out;
 }
 // la moitié de la Terre dans la nuit, vue de face : le bord de la nuit (un grand cercle), puis le bord du globe côté nuit
-function traceNuit(g) {
-  const [sx, sy, sz] = SOLEIL, n = Math.hypot(sx, sy);
+function traceNuit(g, so) {
+  const [sx, sy, sz] = directionSoleil(g, so), n = Math.hypot(sx, sy);
   const a = [-sy / n, sx / n, 0];
   const b = [sy * a[2] - sz * a[1], sz * a[0] - sx * a[2], sx * a[1] - sy * a[0]];
   const pts = [];
@@ -138,6 +143,7 @@ export class Enjeux {
     // le bilan n'a qu'une fiche : une seule entrée, au titre de la partie
     for (const p of this.cfg.parties) ajouter(p.seule ? { ...p.entrees[0], titre: p.titre, autreTitre: p.entrees[0].titre } : p, 0, null);
     this.colonne = col;
+    this.entrees = entrees;
     // arrivée depuis le lien « Voir sur la carte » d'une fiche : ?enjeu=<titre de l'entrée> la choisit comme un clic
     // (demande de l'auteur, 05/12/2026) ; un titre inconnu ne fait rien
     const voulu = new URLSearchParams(location.search).get("enjeu");
@@ -158,6 +164,11 @@ export class Enjeux {
     if (meme) return;                                  // un second clic referme l'entrée
     this.choix = e;
     e.bouton.classList.add("choisi");
+    // plus de point devant l'entrée choisie : les autres s'estompent, celles de sa grande partie un peu moins (demande
+    // de l'auteur, 05/12/2026)
+    const partie = (x) => (x.parent ? partie(x.parent) : x);
+    for (const x of this.entrees) if (x !== e && partie(x) === partie(e)) x.bouton.classList.add("famille");
+    this.colonne.classList.add("avec-choix");
     e.bouton.setAttribute("aria-expanded", "true");
     this.remplir(e);
     e.detail.hidden = false;
@@ -182,6 +193,8 @@ export class Enjeux {
     const e = this.choix;
     if (e) {
       e.bouton.classList.remove("choisi");
+      for (const x of this.entrees) x.bouton.classList.remove("famille");
+      this.colonne.classList.remove("avec-choix");
       e.bouton.setAttribute("aria-expanded", "false");
       e.detail.hidden = true;
       e.detail.replaceChildren();
@@ -238,7 +251,7 @@ export class Enjeux {
     if (cle === this.cle) return;
     this.cle = cle;
     this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
-    this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g) : "");
+    this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g, this.d.soleil) : "");
     this.gAires.replaceChildren();
     // dessous les grilles, puis les aires, les lignes et les points par-dessus ; un chemin par classe de couleur
     const ORDRE = ["grille", "aires", "lignes", "points"];
