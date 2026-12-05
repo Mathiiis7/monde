@@ -193,18 +193,22 @@ export class Enjeux {
     if (bas > col.scrollTop) col.scrollTop = Math.min(bas, e.bouton.offsetTop - 8);
     for (const k of this.dessinsDe(e)) if (CLASSES[k]) this.couche.classList.add("voir-" + CLASSES[k]);
     this.actifs = e.entrees ? [] : e.calques || [];
+    // dès que le Soleil est dessiné (une entrée qui le montre, ou la grande partie qui la contient), la nuit l'est aussi,
+    // en face de lui, et l'axe de la Terre penche comme en vrai (demande de l'auteur, 05/12/2026)
+    const soleil = this.dessinsDe(e).includes("ciel");
+    if (soleil && !this.actifs.includes("nuit")) this.actifs = [...this.actifs, "nuit"];
     for (const c of this.actifs) {
       if (EXISTANTS[c]) this.couche.classList.add(EXISTANTS[c]);
       const def = this.cfg.calques[c];
       if (def && def.fichier && !this.donnees[c]) this.charger(c, def);
     }
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
-    if ((e.dessins || []).includes("ciel")) {
+    if (soleil) {
       // le Soleil et la Lune : l'axe penché de la saison du jour, et la Terre tourne sur elle-même autour de lui
       const a = axeDuJour();
       this.globe.roulisVise = a.roulis;
       this.globe.tenu = false;
-      this.globe.allerVers(e.vue ? e.vue[0] : this.globe.etat.lon, a.lat);
+      this.globe.allerVers(e.vue && !e.entrees ? e.vue[0] : this.globe.etat.lon, a.lat);
     } else if (e.vue && !e.entrees) this.globe.tenir(e.vue[0], e.vue[1]);
     else this.globe.lacher();
     this.cle = null;
