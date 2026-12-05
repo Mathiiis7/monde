@@ -2,7 +2,7 @@
 // outils/maquette/terre-dessins/version-finie.html) :
 //   - un grand Soleil coupé par le haut de la fenêtre, d'où vient la lumière du globe, et la Lune à sa vraie taille par
 //     rapport à la Terre (pas à sa vraie distance) sur son orbite en pointillé : ils ouvrent « La Terre dans l'espace » ;
-//   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Séismes, volcans et montagnes » : survolé, il fait
+//   - un petit volcan posé sur le Piton de la Fournaise, seul accès à « Les plaques de la Terre » : survolé, il fait
 //     apparaître les bords des plaques avec leur source ; ils restent tant que la fiche est ouverte dans le panneau ;
 //   - l'air, la fine couche bleutée qui entoure le globe (choix de l'auteur, 30/11/2026) : survolé, il s'éclaire ; il
 //     ouvre « Ce qui rend la Terre habitable ». Seul l'anneau autour du globe y réagit, sous la Lune et le volcan ;
