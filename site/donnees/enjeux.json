@@ -64,7 +64,7 @@
       "titre": "Comment marche la planète",
       "phrase": "Le Soleil, l'air, l'eau, les roches et le vivant font de la Terre une planète habitable ; c'est ce fonctionnement que les activités humaines viennent modifier.",
       "entrees": [
-        { "titre": "Une planète faite pour la vie", "fiches": ["Ce qui rend la Terre habitable", "La Terre dans l'espace"], "dessins": ["ciel", "air"], "calques": ["nuit"], "vue": [10, 10],
+        { "titre": "Une planète faite pour la vie", "fiches": ["Une planète faite pour la vie"], "dessins": ["ciel", "air"], "calques": ["nuit"], "vue": [10, 10],
           "phrase": "Bien placée autour du Soleil et entourée d'air, la Terre garde une eau liquide et une chaleur douce grâce à l'effet de serre ; c'est cet effet que les gaz rejetés par les humains renforcent." },
         { "titre": "Les grands mécanismes de la Terre",
           "phrase": "Sous nos pieds, les plaques bougent ; au-dessus, l'air et la mer circulent : ces mouvements font les reliefs, les dangers naturels et les climats où vivent les humains.",
@@ -74,7 +74,7 @@
             { "titre": "Météo et climat", "fiches": ["Météo et climat"], "dessins": ["climat"], "calques": ["climat", "courants"], "vue": [-5, 10],
               "phrase": "Le Soleil chauffe plus l'équateur que les pôles ; l'air et la mer déplacent cette chaleur et font les climats, et chaque climat décide de la vie qu'on peut y trouver." }
           ] },
-        { "titre": "Le vivant", "fiches": ["La diversité du vivant", "L'évolution", "Les écosystèmes"], "dessins": ["vivant"], "calques": ["especes"], "vue": [-35, -5],
+        { "titre": "Le vivant", "fiches": ["Le vivant"], "dessins": ["vivant"], "calques": ["especes"], "vue": [-35, -5],
           "phrase": "Née d'une très longue évolution, une immense variété d'espèces vit en dépendant les unes des autres ; les humains en tirent leur nourriture, des remèdes, un air et une eau de qualité." },
         { "titre": "Les grands cycles", "fiches": ["Les grands cycles"], "dessins": ["cycles"], "calques": ["pluie", "eaux"], "vue": [22, 5],
           "phrase": "L'eau, le carbone, l'azote et le phosphore passent sans cesse de l'air aux eaux, aux roches et au vivant ; en en ajoutant ou en en déplaçant, les humains réchauffent le climat et font baisser des nappes." }
@@ -84,10 +84,10 @@
       "titre": "Ce dont les humains ont besoin",
       "phrase": "Devenus très nombreux, les humains ont besoin de place, de nourriture, d'eau, d'énergie et de matières : c'est en les prenant à la Terre qu'ils la transforment.",
       "entrees": [
-        { "titre": "Combien et où vivent les humains", "fiches": ["La population humaine", "Les risques naturels"], "dessins": ["population", "risques"], "calques": ["cyclones", "villes", "reperes"], "vue": [70, 5],
+        { "titre": "Combien et où vivent les humains", "fiches": ["Combien et où vivent les humains"], "dessins": ["population", "risques"], "calques": ["cyclones", "villes", "reperes"], "vue": [70, 5],
           "reperes": [{ "lon": 22, "lat": 2, "texte": "Afrique subsaharienne : la population qui grandit le plus" }],
           "phrase": "Moins de décès, puis moins de naissances, ont rendu les humains très nombreux, surtout en Asie et de plus en plus en ville ; là où beaucoup vivent exposés et mal protégés, un séisme ou un cyclone fait bien plus de victimes." },
-        { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains", "Les sols"], "dessins": ["nourrir"], "calques": ["terres", "reperes"], "vue": [0, 25],
+        { "titre": "Nourrir les humains", "fiches": ["Nourrir les humains"], "dessins": ["nourrir"], "calques": ["terres", "reperes"], "vue": [0, 25],
           "reperes": [{ "lon": 20, "lat": 2, "texte": "Afrique : les champs s'étendent le plus" }, { "lon": -60, "lat": -12, "texte": "Amérique du Sud : ensuite", "gauche": true }],
           "phrase": "Pour se nourrir, les humains cultivent et élèvent sur une grande part des terres : c'est ainsi qu'ils transforment le plus la planète." },
         { "titre": "L'eau douce", "fiches": ["L'eau douce"], "dessins": ["eau"], "calques": ["stress", "eaux"], "vue": [95, 0],
