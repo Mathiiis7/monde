@@ -44,7 +44,7 @@
 // La Terre s'arrête de tourner quand la souris est dessus (pour viser le volcan) ; le volcan n'est de face qu'environ
 // 40 % du temps : il se signale (son contour jaune passe une fois) peu après l'arrivée et chaque fois qu'il revient de face.
 import { el, svg, borne, calme } from "./outils.js";
-import { Enjeux, grossir, enMouvement } from "./terre-enjeux.js";
+import { Enjeux, traceCases } from "./terre-enjeux.js";
 
 const D = Math.PI / 180;
 // les dessins posés sur le globe (même nom que leur état de survol, « survol-… ») : voir la fin de maj()
@@ -624,7 +624,7 @@ export class DessinsTerre {
     // le reste, visibles seulement quand le thermomètre est survolé ou que sa fiche est ouverte
     if (cfg.climat) {
       const k = cfg.climat;
-      this.pZones = ZONES.map(([couleur]) => svg("path", { fill: couleur, stroke: couleur, "stroke-width": ".5" }));
+      this.pZones = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur }));
       this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pZones);   // découpé aux terres par majClimat
       this.devant.unshift(this.climat);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
@@ -1510,23 +1510,8 @@ export class DessinsTerre {
   // les bandes de climat : les terres de la carte (0,5 degré), en carreaux de face seulement, par groupe (climats.json :
   // une suite « groupe, longueur » par ligne de la carte) ; les terres du globe coupent ce qui déborde sur la mer
   majBandes(rp, g) {
-    // le globe qui bouge : la carte en grandes cases (1 degré), la fine revient à l'arrêt (terre-enjeux.js, grossir)
-    const bouge = enMouvement(this.climats, () => { this.cleBandes = null; this.globe.rendre(); });
-    const carte = bouge ? (this.climats.gros ??= grossir(this.climats, 2)) : this.climats;
-    const { u, lon0, lat0, lignes } = carte, R = (v) => Math.round(v * 10) / 10, d = ZONES.map(() => "");
-    const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R(g.cx + g.r * q.x), y: R(g.cy - g.r * q.y), z: q.z }; };
-    lignes.forEach((suite, i) => {
-      const haut = lat0 - i * u, bas = haut - u;
-      let lon = lon0;
-      for (let j = 0; j < suite.length; j += 2) {
-        const groupe = suite[j], fin = lon + suite[j + 1] * u;
-        if (groupe > 0) for (let a = lon; a < fin; a += PAS_BANDES) {
-          const b = Math.min(a + PAS_BANDES, fin), q = [pt(a, haut), pt(b, haut), pt(b, bas), pt(a, bas)];
-          if (q[0].z + q[1].z + q[2].z + q[3].z >= 0) d[groupe - 1] += "M" + q.map((v) => v.x + " " + v.y).join("L") + "Z";
-        }
-        lon = fin;
-      }
-    });
+    // toujours à 0,5 degré, même quand le globe tourne (terre-enjeux.js, traceCases)
+    const d = traceCases(this.climats, rp, g, ZONES.length, PAS_BANDES);
     this.pZones.forEach((e, i) => e.setAttribute("d", d[i]));
   }
 
