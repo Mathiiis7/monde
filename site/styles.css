@@ -758,13 +758,13 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .enjeux:not(.calque-courants) .courants { opacity: 0 !important; }
 .enjeux .legende-climat, .enjeux .legende-courants, .enjeux .source-plaques { display: none; }
 /* les nouveaux calques : la nuit, les aires (montagnes, lacs…), les lieux nommés par une fiche */
-.calques-enjeux { pointer-events: none; }
+.calques-enjeux, .calques-mer { pointer-events: none; }
 .calques-enjeux .nuit { fill: #06101a; opacity: .5; }
 .calques-enjeux .trait { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* les points (séismes, volcans, villes, mines), les lignes d'avion, les cases d'une grille, le voile de nuit sous les lumières */
 .calques-enjeux .point { stroke: #1f242b; stroke-width: .6; stroke-opacity: .55; }
 .calques-enjeux .ligne { fill: none; stroke-linecap: round; }
-.calques-enjeux .case { stroke-width: 1; stroke-linejoin: round; }   /* 1 : couvre les fins joints entre les rangées (05/12/2026) */
+.calques-enjeux .case, .calques-mer .case { stroke-width: 1; stroke-linejoin: round; }   /* 1 : couvre les fins joints entre les rangées (05/12/2026) */
 .calques-enjeux .voile { fill: #06101a; }
 .reperes { pointer-events: none; }
 .reperes circle { fill: none; stroke: #ffb27a; stroke-width: 2.2; }

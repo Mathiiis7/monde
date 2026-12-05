@@ -78,9 +78,10 @@ function tracePoint(x, y, r, forme) {
 // une grille (lignes de la carte en suites « classe, longueur », classe 0 = vide) : un carreau par suite, recoupé tous
 // les 6 degrés pour suivre la courbure ; seulement les carreaux de face. Une carte des seules terres (« surTerre » dans
 // enjeux.json) est découpée à la forme des terres du globe (terre-dessins.js, clipTerres)
-// Une grille plus grossière (f cases de côté en une : 2 degrés pour f = 4), pour le globe qui bouge : seize fois moins
+// Une grille plus grossière (f cases de côté en une : 1 degré pour f = 2), pour le globe qui bouge : quatre fois moins
 // de carreaux à tracer et à peindre, la grille fine revient dès qu'il s'arrête (à-coups signalés par l'auteur,
-// 05/12/2026). Chaque grande case prend la classe la plus fréquente de ses petites cases remplies, si au moins un tiers
+// 05/12/2026 ; mesuré avec outils/site/mesurer-fluidite.mjs : f = 2 suffit, f = 1 laisse des à-coups sur le
+// réchauffement et l'empreinte). Chaque grande case prend la classe la plus fréquente de ses petites cases remplies, si au moins un tiers
 // le sont ; sinon elle reste vide.
 export function grossir(d, f) {
   const { u, lon0, lat0, lignes } = d, rangees = lignes.map((suite) => {
@@ -175,6 +176,9 @@ export class Enjeux {
     this.pNuit = svg("path", { class: "nuit" });
     this.gAires = svg("g", { class: "aires" });
     this.gCalques = svg("g", { class: "calques-enjeux", "clip-path": `url(#${id}-vue)`, "aria-hidden": "true" }, this.pNuit, this.gAires);
+    // les cartes de la seule mer (« surMer » dans enjeux.json) : sous les terres du globe, qui les recouvrent le long
+    // des côtes (posées par DessinsTerre.poserDevant, juste avant les terres ; demande de l'auteur, 05/12/2026)
+    this.gMer = svg("g", { class: "calques-mer", "clip-path": `url(#${id}-vue)`, "aria-hidden": "true" });
     this.gReperes = svg("g", { class: "reperes", "aria-hidden": "true" });
     this.d.devant.unshift(this.gCalques);              // sous les dessins et sous les autres calques
     this.d.devant.push(this.gReperes);                 // les lieux nommés, par-dessus
@@ -319,7 +323,7 @@ export class Enjeux {
     this.cle = cle;
     this.disque.setAttribute("cx", g.cx); this.disque.setAttribute("cy", g.cy); this.disque.setAttribute("r", g.r);
     this.pNuit.setAttribute("d", this.actifs.includes("nuit") ? traceNuit(g, this.d.soleil) : "");
-    this.gAires.replaceChildren();
+    this.gAires.replaceChildren(); this.gMer.replaceChildren();
     // dessous les grilles, puis les aires, les lignes et les points par-dessus ; un chemin par classe de couleur
     const ORDRE = ["grille", "aires", "lignes", "points"];
     const actifs = this.actifs.filter((c) => this.cfg.calques[c] && this.donnees[c])
@@ -329,7 +333,7 @@ export class Enjeux {
     for (const c of actifs) {
       const def = this.cfg.calques[c], op = def.opacite ?? 1;
       let d = this.donnees[c];
-      if (def.sorte === "grille" && bouge) d = d.gros ??= grossir(d, 4);
+      if (def.sorte === "grille" && bouge) d = d.gros ??= grossir(d, 2);
       // un voile sombre sur tout le globe, pour un calque qui se lit sur fond de nuit (les lumières)
       if (def.voile) this.gAires.append(svg("circle", { class: "voile", cx: g.cx, cy: g.cy, r: g.r, opacity: def.voile }));
       if (def.sorte === "aires") {
@@ -337,7 +341,8 @@ export class Enjeux {
         if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
       } else if (def.sorte === "grille") {
         // une carte des seules terres : ses chemins dans un groupe découpé une seule fois aux terres
-        const dans = def.surTerre ? this.gAires.appendChild(svg("g", { "clip-path": `url(#${this.d.id}-terres)` })) : this.gAires;
+        const dans = def.surMer ? this.gMer
+          : def.surTerre ? this.gAires.appendChild(svg("g", { "clip-path": `url(#${this.d.id}-terres)` })) : this.gAires;
         traceGrille(d, rp, g, def.classes.length).forEach((s, i) => {
           if (s) dans.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
         });

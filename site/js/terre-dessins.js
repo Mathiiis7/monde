@@ -625,7 +625,7 @@ export class DessinsTerre {
     if (cfg.climat) {
       const k = cfg.climat;
       this.pZones = ZONES.map(([couleur]) => svg("path", { fill: couleur, stroke: couleur, "stroke-width": ".5" }));
-      this.climat = svg("g", { class: "climat", "clip-path": `url(#${id}-terres)`, "aria-hidden": "true" }, ...this.pZones);
+      this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pZones);   // découpé aux terres par majClimat
       this.devant.unshift(this.climat);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
         svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
@@ -1058,10 +1058,21 @@ export class DessinsTerre {
   // ce qui se pose par-dessus le globe, après sa lumière et son bord
   poserDevant(carte) {
     carte.append(...this.devant);
-    if (this.globe.pTerre) {
-      this.globe.pTerre.id = this.id + "-terre"; this.globe.pGlace.id = this.id + "-glace";
-      this.clipTerres.append(svg("use", { href: "#" + this.id + "-terre" }), svg("use", { href: "#" + this.id + "-glace" }));
-    }
+    // la découpe porte sa propre copie du contour des terres (majDecoupe) : un renvoi (<use>) vers le dessin des terres
+    // obligeait le navigateur à refaire un masque à chaque image du globe qui tourne (à-coups mesurés le 05/12/2026)
+    if (this.globe.pTerre) this.pDecoupe = this.clipTerres.appendChild(svg("path"));
+    if (this.enjeux && this.globe.pTerre) carte.insertBefore(this.enjeux.gMer, this.globe.pTerre.parentNode);
+  }
+
+  // la découpe aux terres n'est recopiée que si une carte s'en sert : les climats montrés, ou une carte des enjeux sur
+  // les seules terres (« surTerre »)
+  majDecoupe(cle) {
+    if (!this.pDecoupe || cle === this.cleDecoupe) return;
+    const e = this.enjeux, utile = this.climatVu()
+      || (e && e.actifs.some((c) => e.cfg.calques[c] && e.cfg.calques[c].surTerre));
+    if (!utile) return;
+    this.cleDecoupe = cle;
+    this.pDecoupe.setAttribute("d", (this.globe.pTerre.getAttribute("d") || "") + (this.globe.pGlace.getAttribute("d") || ""));
   }
 
   ouvrirVolcan() {
@@ -1196,6 +1207,14 @@ export class DessinsTerre {
   }
 
   majClimat() {
+    // découpée aux terres seulement quand elle se voit : invisible mais découpée, la carte était recalculée par le
+    // navigateur à chaque image du globe qui tourne (à-coups sur tous les écrans, mesurés le 05/12/2026 avec
+    // outils/site/mesurer-fluidite.mjs) ; la découpe part après le fondu (styles.css, .climat : 0,25 s)
+    if (this.climat) {
+      clearTimeout(this.minuteurDecoupe);
+      if (this.climatVu()) this.climat.setAttribute("clip-path", `url(#${this.id}-terres)`);
+      else this.minuteurDecoupe = setTimeout(() => { if (!this.climatVu()) this.climat.removeAttribute("clip-path"); }, 300);
+    }
     this.cleBandes = null;
     this.globe.rendre();
   }
@@ -1242,6 +1261,7 @@ export class DessinsTerre {
 
   // À chaque dessin du globe : la vue (cx, cy, r) et l'orientation (rp).
   maj(rp, g, cle) {
+    this.majDecoupe(cle);
     if (this.ciel) {
       this.gVu = g;
       if (!this.soleil || (this.soleil0.y == null && this.soleil.y !== g.cy)) this.placerSoleil(g);
@@ -1490,9 +1510,9 @@ export class DessinsTerre {
   // les bandes de climat : les terres de la carte (0,5 degré), en carreaux de face seulement, par groupe (climats.json :
   // une suite « groupe, longueur » par ligne de la carte) ; les terres du globe coupent ce qui déborde sur la mer
   majBandes(rp, g) {
-    // le globe qui bouge : la carte en grandes cases (2 degrés), la fine revient à l'arrêt (terre-enjeux.js, grossir)
+    // le globe qui bouge : la carte en grandes cases (1 degré), la fine revient à l'arrêt (terre-enjeux.js, grossir)
     const bouge = enMouvement(this.climats, () => { this.cleBandes = null; this.globe.rendre(); });
-    const carte = bouge ? (this.climats.gros ??= grossir(this.climats, 4)) : this.climats;
+    const carte = bouge ? (this.climats.gros ??= grossir(this.climats, 2)) : this.climats;
     const { u, lon0, lat0, lignes } = carte, R = (v) => Math.round(v * 10) / 10, d = ZONES.map(() => "");
     const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R(g.cx + g.r * q.x), y: R(g.cy - g.r * q.y), z: q.z }; };
     lignes.forEach((suite, i) => {
