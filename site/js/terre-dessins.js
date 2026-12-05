@@ -44,7 +44,7 @@
 // La Terre s'arrête de tourner quand la souris est dessus (pour viser le volcan) ; le volcan n'est de face qu'environ
 // 40 % du temps : il se signale (son contour jaune passe une fois) peu après l'arrivée et chaque fois qu'il revient de face.
 import { el, svg, borne, calme } from "./outils.js";
-import { Enjeux } from "./terre-enjeux.js";
+import { Enjeux, grossir, enMouvement } from "./terre-enjeux.js";
 
 const D = Math.PI / 180;
 // les dessins posés sur le globe (même nom que leur état de survol, « survol-… ») : voir la fin de maj()
@@ -539,6 +539,10 @@ export class DessinsTerre {
       `<radialGradient id="${id}-eclat"><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".35"></stop><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"></stop></radialGradient>` +
       `<radialGradient id="${id}-lune" cx="32%" cy="30%" r="85%"><stop offset="0" stop-color="#e4e2dc"></stop><stop offset=".55" stop-color="#b9b7b0"></stop><stop offset="1" stop-color="#55575a"></stop></radialGradient>`);
     this.devant = [];                                 // ce qui se pose par-dessus le globe (ajouté par poserDevant)
+    // la forme des terres du globe (Natural Earth), remplie par poserDevant : elle découpe les cartes en carreaux d'un
+    // demi-degré (climats, calques des enjeux sur les terres), qui suivent alors les côtes au lieu de déborder en
+    // escalier sur la mer (demande de l'auteur, 05/12/2026)
+    this.clipTerres = defs.appendChild(svg("clipPath", { id: id + "-terres" }));
 
     if (cfg.ciel) {
       const c = cfg.ciel, page = this.appli.page(c.sujet) || "#";
@@ -620,10 +624,8 @@ export class DessinsTerre {
     // le reste, visibles seulement quand le thermomètre est survolé ou que sa fiche est ouverte
     if (cfg.climat) {
       const k = cfg.climat;
-      this.disqueClimat = svg("circle");
-      defs.append(svg("clipPath", { id: id + "-surface" }, this.disqueClimat));
       this.pZones = ZONES.map(([couleur]) => svg("path", { fill: couleur, stroke: couleur, "stroke-width": ".5" }));
-      this.climat = svg("g", { class: "climat", "clip-path": `url(#${id}-surface)`, "aria-hidden": "true" }, ...this.pZones);
+      this.climat = svg("g", { class: "climat", "clip-path": `url(#${id}-terres)`, "aria-hidden": "true" }, ...this.pZones);
       this.devant.unshift(this.climat);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
         svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
@@ -1056,6 +1058,10 @@ export class DessinsTerre {
   // ce qui se pose par-dessus le globe, après sa lumière et son bord
   poserDevant(carte) {
     carte.append(...this.devant);
+    if (this.globe.pTerre) {
+      this.globe.pTerre.id = this.id + "-terre"; this.globe.pGlace.id = this.id + "-glace";
+      this.clipTerres.append(svg("use", { href: "#" + this.id + "-terre" }), svg("use", { href: "#" + this.id + "-glace" }));
+    }
   }
 
   ouvrirVolcan() {
@@ -1482,10 +1488,12 @@ export class DessinsTerre {
   }
 
   // les bandes de climat : les terres de la carte (0,5 degré), en carreaux de face seulement, par groupe (climats.json :
-  // une suite « groupe, longueur » par ligne de la carte) ; le disque du globe coupe ce qui déborde au bord
+  // une suite « groupe, longueur » par ligne de la carte) ; les terres du globe coupent ce qui déborde sur la mer
   majBandes(rp, g) {
-    this.disqueClimat.setAttribute("cx", g.cx); this.disqueClimat.setAttribute("cy", g.cy); this.disqueClimat.setAttribute("r", g.r);
-    const { u, lon0, lat0, lignes } = this.climats, R = (v) => Math.round(v * 10) / 10, d = ZONES.map(() => "");
+    // le globe qui bouge : la carte en grandes cases (2 degrés), la fine revient à l'arrêt (terre-enjeux.js, grossir)
+    const bouge = enMouvement(this.climats, () => { this.cleBandes = null; this.globe.rendre(); });
+    const carte = bouge ? (this.climats.gros ??= grossir(this.climats, 4)) : this.climats;
+    const { u, lon0, lat0, lignes } = carte, R = (v) => Math.round(v * 10) / 10, d = ZONES.map(() => "");
     const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R(g.cx + g.r * q.x), y: R(g.cy - g.r * q.y), z: q.z }; };
     lignes.forEach((suite, i) => {
       const haut = lat0 - i * u, bas = haut - u;

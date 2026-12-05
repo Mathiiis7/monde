@@ -76,7 +76,44 @@ function tracePoint(x, y, r, forme) {
   return `M${R1(x - r)} ${R1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 }
 // une grille (lignes de la carte en suites « classe, longueur », classe 0 = vide) : un carreau par suite, recoupé tous
-// les 6 degrés pour suivre la courbure ; seulement les carreaux de face
+// les 6 degrés pour suivre la courbure ; seulement les carreaux de face. Une carte des seules terres (« surTerre » dans
+// enjeux.json) est découpée à la forme des terres du globe (terre-dessins.js, clipTerres)
+// Une grille plus grossière (f cases de côté en une : 2 degrés pour f = 4), pour le globe qui bouge : seize fois moins
+// de carreaux à tracer et à peindre, la grille fine revient dès qu'il s'arrête (à-coups signalés par l'auteur,
+// 05/12/2026). Chaque grande case prend la classe la plus fréquente de ses petites cases remplies, si au moins un tiers
+// le sont ; sinon elle reste vide.
+export function grossir(d, f) {
+  const { u, lon0, lat0, lignes } = d, rangees = lignes.map((suite) => {
+    const r = [];
+    for (let j = 0; j < suite.length; j += 2) for (let k = 0; k < suite[j + 1]; k++) r.push(suite[j]);
+    return r;
+  });
+  const larg = rangees[0].length, out = [];
+  for (let i = 0; i < rangees.length; i += f) {
+    const suite = [];
+    for (let x = 0; x < larg; x += f) {
+      const n = {}; let pleines = 0, tout = 0, c = 0;
+      for (let a = i; a < Math.min(i + f, rangees.length); a++) for (let b = x; b < Math.min(x + f, larg); b++) {
+        const v = rangees[a][b]; tout++;
+        if (v > 0) { pleines++; n[v] = (n[v] || 0) + 1; if (!c || n[v] > n[c]) c = v; }
+      }
+      if (3 * pleines < tout) c = 0;
+      if (suite.length && suite[suite.length - 2] === c) suite[suite.length - 1]++; else suite.push(c, 1);
+    }
+    out.push(suite);
+  }
+  return { u: u * f, lon0, lat0, lignes: out };
+}
+// Le globe bouge-t-il ? Oui si la vue a changé il y a moins de 200 ms ; dans ce cas, une fois qu'il s'arrête, refaire
+// (rappel) le dessin en grille fine.
+const ARRET = 200;
+export function enMouvement(objet, rappel) {
+  const t = performance.now(), bouge = t - (objet.vuChange || 0) < ARRET;
+  objet.vuChange = t;
+  clearTimeout(objet.minuteurFin);
+  if (bouge) objet.minuteurFin = setTimeout(() => { objet.vuChange = 0; rappel(); }, ARRET);
+  return bouge;
+}
 function traceGrille(d, rp, g, nc) {
   const { u, lon0, lat0, lignes } = d, out = Array.from({ length: nc }, () => "");
   const pt = (lon, lat) => { const q = projeter(lon, lat, rp); return { x: R1(g.cx + g.r * q.x), y: R1(g.cy - g.r * q.y), z: q.z }; };
@@ -287,16 +324,22 @@ export class Enjeux {
     const ORDRE = ["grille", "aires", "lignes", "points"];
     const actifs = this.actifs.filter((c) => this.cfg.calques[c] && this.donnees[c])
       .sort((a, b) => ORDRE.indexOf(this.cfg.calques[a].sorte) - ORDRE.indexOf(this.cfg.calques[b].sorte));
+    const grilles = actifs.some((c) => this.cfg.calques[c].sorte === "grille");
+    const bouge = grilles && enMouvement(this, () => { this.cle = null; this.globe.rendre(); });
     for (const c of actifs) {
-      const def = this.cfg.calques[c], d = this.donnees[c], op = def.opacite ?? 1;
+      const def = this.cfg.calques[c], op = def.opacite ?? 1;
+      let d = this.donnees[c];
+      if (def.sorte === "grille" && bouge) d = d.gros ??= grossir(d, 4);
       // un voile sombre sur tout le globe, pour un calque qui se lit sur fond de nuit (les lumières)
       if (def.voile) this.gAires.append(svg("circle", { class: "voile", cx: g.cx, cy: g.cy, r: g.r, opacity: def.voile }));
       if (def.sorte === "aires") {
         this.gAires.append(svg("path", { fill: def.couleur, opacity: op, d: d.anneaux.map((pts) => traceAire(pts, rp, g)).join("") }));
         if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
       } else if (def.sorte === "grille") {
+        // une carte des seules terres : ses chemins dans un groupe découpé une seule fois aux terres
+        const dans = def.surTerre ? this.gAires.appendChild(svg("g", { "clip-path": `url(#${this.d.id}-terres)` })) : this.gAires;
         traceGrille(d, rp, g, def.classes.length).forEach((s, i) => {
-          if (s) this.gAires.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
+          if (s) dans.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
         });
       } else if (def.sorte === "lignes") {
         this.gAires.append(svg("path", { class: "ligne", stroke: def.couleur, opacity: op, "stroke-width": def.epaisseur ?? 1, d: d.map((pts) => traceLigne(pts, rp, g)).join("") }));
