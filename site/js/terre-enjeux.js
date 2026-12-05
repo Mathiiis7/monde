@@ -263,11 +263,26 @@ export class Enjeux {
       const a = axeDuJour();
       this.globe.roulisVise = a.roulis;
       this.globe.tenu = false;
-      this.globe.allerVers(e.vue && !e.entrees ? e.vue[0] : this.globe.etat.lon, a.lat);
-    } else if (e.vue && !e.entrees) this.globe.tenir(e.vue[0], e.vue[1]);
-    else this.globe.lacher();
+      this.globe.allerVers(this.globe.etat.lon, a.lat);
+    } else if (e.vue && !e.entrees && this.actifs.includes("reperes") && !this.reperesVus(e)) {
+      // seule exception : des lieux nommés sur le globe, cachés de l'autre côté ; il se tourne alors vers eux
+      this.globe.tenir(e.vue[0], e.vue[1]);
+    } else if (e.vue && !e.entrees) {
+      // le globe s'arrête là où il est, sans se tourner vers un endroit (demande du 05/12/2026 : le recentrage ne
+      // servait à rien, et pendant qu'il tournait les cartes se dessinaient en grandes cases) ; la carte fine tout de suite
+      this.globe.tenirIci();
+      this.vuChange = 0;
+      if (this.d.climats) this.d.climats.vuChange = 0;
+    } else this.globe.lacher();
     this.cle = null;
     this.globe.rendre();
+  }
+
+  // les lieux nommés de l'entrée sont-ils tous sur la face visible ? (le centre de la vue est etat.lon, etat.lat ; un
+  // repère est dessiné quand il est assez devant, q.z >= 0.2, comme dans maj)
+  reperesVus(e) {
+    const r = Math.PI / 180, { lon, lat } = this.globe.etat;
+    return (e.reperes || []).every((m) => Math.sin(lat * r) * Math.sin(m.lat * r) + Math.cos(lat * r) * Math.cos(m.lat * r) * Math.cos((m.lon - lon) * r) >= 0.2);
   }
 
   vider() {
@@ -329,6 +344,12 @@ export class Enjeux {
       if (!p || String(getSelection())) return;
       this.basculerNote(p, ev.clientX, ev.clientY);
       if (ev.detail > 0) p.blur();
+    });
+    // un clic ailleurs que sur une phrase notée ou dans son détail ouvert le referme (demande du 05/12/2026)
+    document.addEventListener("click", (ev) => {
+      if (String(getSelection()) || (ev.target instanceof Element && ev.target.closest(".notee, .detail-note"))) return;
+      col.querySelectorAll(".detail-note").forEach((d) => d.remove());
+      col.querySelectorAll(".notee[aria-expanded='true']").forEach((s) => s.setAttribute("aria-expanded", "false"));
     });
     col.addEventListener("keydown", (ev) => {
       const p = phraseDe(ev);

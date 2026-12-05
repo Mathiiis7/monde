@@ -27,12 +27,29 @@ function basculer(phrase, x, y) {
     const detail = document.createElement("div");
     detail.className = "f-detail";
     detail.dataset.ligne = n;
-    detail.innerHTML = document.getElementById("n-" + n).innerHTML;
+    remplirDetail(detail, document.getElementById("n-" + n), phrase.dataset.couleur);
     p.after(detail);
     phrase.setAttribute("aria-expanded", "true");
     phrase.classList.add("actif");
   }
   if (memeNote) montrerBulle(phrase, x, y);  // le détail se ferme : la bulle revient tout de suite (demande du 25/11/2026)
+}
+// Le détail mis en ordre (demande du 05/12/2026, « trop brouillon, on ne voit pas l'essentiel ») : la note en grand,
+// ce qui la fait baisser en lignes séparées, ce qu'on en sait, puis les sources repliées (un clic les ouvre). Le bloc
+// du bas de page, lui, reste entier.
+function remplirDetail(detail, src, couleur) {
+  const titre = src.querySelector(":scope > h3"), pertes = src.querySelector(":scope > .f-pertes");
+  const m = titre && titre.textContent.match(/(\d+)\s*sur\s*10/);
+  if (m) {
+    const note = el("span", { class: "f-d-note" }, m[1], el("small", {}, "/10"));
+    if (couleur) note.style.color = couleur;
+    detail.append(el("div", { class: "f-d-tete" }, note, el("span", { class: "f-d-titre" }, "Fiabilité")));
+  } else if (titre) detail.append(titre.cloneNode(true));
+  if (pertes) detail.append(el("p", { class: "f-d-sous" }, "Ce qui fait baisser la note"), pertes.cloneNode(true));
+  const textes = [...src.querySelectorAll(":scope > p")];
+  if (textes.length) detail.append(el("p", { class: "f-d-sous" }, "Ce qu'on en sait"), ...textes.map((t) => { const c = t.cloneNode(true); c.classList.add("f-d-resume"); return c; }));
+  const listes = [...src.querySelectorAll(":scope > ul:not(.f-pertes)")];
+  if (listes.length) detail.append(el("details", { class: "f-d-sources" }, el("summary", {}, "Voir les sources"), ...listes.map((u) => u.cloneNode(true))));
 }
 function fermerDetails() {
   document.querySelectorAll(".f-detail").forEach((d) => d.remove());
@@ -53,7 +70,9 @@ document.addEventListener("click", (ev) => {
     return;
   }
   const phrase = phraseDe(ev);
-  if (!phrase || String(getSelection())) return;  // on sélectionnait du texte : rien ne s'ouvre
+  if (String(getSelection())) return;  // on sélectionnait du texte : rien ne s'ouvre ni ne se ferme
+  // un clic ailleurs que sur une phrase ou dans le détail ouvert le referme (demande du 05/12/2026)
+  if (!phrase) { if (!(ev.target instanceof Element && ev.target.closest(".f-detail"))) fermerDetails(); return; }
   basculer(phrase, ev.clientX, ev.clientY);
   // un clic de souris ne laisse pas le focus sur la phrase : sinon la barre d'espace, qui fait défiler la page,
   // ouvrirait ou fermerait son détail

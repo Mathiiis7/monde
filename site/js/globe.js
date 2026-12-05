@@ -603,6 +603,14 @@ export class Globe {
     this.allerVers(lon, lat);
   }
 
+  // la même chose, sans bouger : le globe s'arrête là où il est (05/12/2026)
+  tenirIci() {
+    this.tenu = true;
+    clearTimeout(this.reprise);
+    cancelAnimationFrame(this.anim);
+    this.arreter();
+  }
+
   lacher() {
     if (!this.tenu) return;
     this.tenu = false;
