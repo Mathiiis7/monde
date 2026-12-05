@@ -292,8 +292,10 @@ export class Enjeux {
     // (et un grand nombre ne se coupe pas en fin de ligne, « 4 525 », 05/12/2026)
     const coller = (h) => h.replace(/(\d) (\d{3})/g, "$1 $2").replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
     // ce que montre la carte, puis sa source sur une ligne à part (enjeux.json, « legende » et « source », 05/12/2026)
+    // et, repliées dessous, les limites de la carte : comment c'est mesuré, ce qu'elle ne dit pas (« limites », 05/12/2026)
     this.legendes.replaceChildren(...legendes.map((c) => el("p", {},
-      el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null)));
+      el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null,
+      c.limites ? el("details", { class: "limites" }, el("summary", { texte: "Comment c'est mesuré" }), el("span", { texte: c.limites })) : null)));
     this.legendes.hidden = !legendes.length;
   }
 
