@@ -703,6 +703,19 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne .detail.groupe .phrase { color: var(--encre); }
 .colonne .entree.n1 + .detail.groupe { padding-left: 28px; }
 .colonne .phrase { color: var(--encre); }
+/* la note de la phrase, comme dans les fiches (fiche.css, .f-phrase, .f-bulle, .f-detail) : au survol, surlignée avec sa
+   bulle ; au clic, ce qui fait baisser la note */
+.colonne .notee { border-radius: 3px; cursor: pointer; transition: background .2s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.colonne .notee:hover, .colonne .notee:focus-visible, .colonne .notee[aria-expanded="true"] { background: rgb(242 215 126 / .14); }
+.colonne .notee:focus { outline: none; }
+.colonne .notee:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
+.bulle-note { position: fixed; z-index: 30; max-width: 300px; padding: 9px 12px; border-radius: 8px; background: var(--releve); border: 1px solid #4a535e; box-shadow: var(--ombre); font-size: 13px; line-height: 1.45; color: var(--encre-2); pointer-events: none; }
+.bulle-note b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.colonne .detail-note { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--filet); border-radius: 8px; background: var(--surface); font-size: 12.5px; line-height: 1.45; color: var(--encre-2); }
+.colonne .detail-note ul { list-style: none; margin: 4px 0 6px; padding: 0; color: var(--encre); }
+.colonne .detail-note li { display: flex; gap: 8px; margin: 3px 0; }
+.colonne .detail-note li b { flex: none; min-width: 1.6em; color: var(--encre-2); font-variant-numeric: tabular-nums; }
+.colonne .detail-note p { margin: 4px 0 0; }
 .colonne .fiches { color: var(--encre-2); }
 .colonne .chiffre { color: var(--encre-2); font-size: 12.5px; }
 .colonne .chiffre a { color: inherit; }

@@ -7,6 +7,8 @@
 import { el, svg } from "./outils.js";
 
 const D = Math.PI / 180;
+// la couleur d'une note, du vert au rouge : le barème des fiches (outils/fiches/faire-page-fiche.py, COULEUR)
+const couleurNote = (n) => (n >= 9 ? "#67bd83" : n >= 7 ? "#b5c94a" : n >= 5 ? "#e39a3b" : "#ff8a80");
 // les dessins qu'une entrée montre encore : seulement ceux d'autour de la Terre (le Soleil et la Lune, l'air) ; les dessins
 // posés sur la Terre (volcan, usine, pylône…) n'y apparaissent plus, les données des calques les remplacent et les fiches
 // s'ouvrent depuis la colonne (choix de l'auteur, 04/12/2026). Classe sur la couche (terre-dessins.js), d'après la clé du
@@ -162,6 +164,17 @@ function traceNuit(g, so) {
   return pts.map(([x, y], k) => (k ? "L" : "M") + R1(g.cx + g.r * x) + " " + R1(g.cy - g.r * y)).join("") + "Z";
 }
 
+// une seule bulle de note pour toute la page, même quand l'écran est reconstruit ; cachée si on change de palier
+let bulleNote = null;
+function laBulle() {
+  if (!bulleNote) {
+    bulleNote = el("div", { class: "bulle-note", role: "tooltip", hidden: true });
+    document.body.append(bulleNote);
+    addEventListener("hashchange", () => { bulleNote.hidden = true; });
+  }
+  return bulleNote;
+}
+
 export class Enjeux {
   // dessins : les DessinsTerre du palier ; cfg : enjeux.json
   constructor(dessins, cfg) {
@@ -201,6 +214,7 @@ export class Enjeux {
     for (const p of this.cfg.parties) ajouter(p.seule ? { ...p.entrees[0], titre: p.titre, autreTitre: p.entrees[0].titre } : p, 0, null);
     this.colonne = col;
     this.entrees = entrees;
+    this.notes(col);
     // arrivée depuis le lien « Voir sur la carte » d'une fiche : ?enjeu=<titre de l'entrée> la choisit comme un clic
     // (demande de l'auteur, 05/12/2026) ; un titre inconnu ne fait rien
     const voulu = new URLSearchParams(location.search).get("enjeu");
@@ -257,6 +271,7 @@ export class Enjeux {
   }
 
   vider() {
+    this.cacherBulle();
     const e = this.choix;
     if (e) {
       e.bouton.classList.remove("choisi");
@@ -280,7 +295,9 @@ export class Enjeux {
   // la phrase de l'enjeu, ses fiches, ce que montre le globe et ses sources
   remplir(e) {
     const det = e.detail;
-    det.append(el("p", { class: "phrase", texte: e.phrase }));
+    det.append(el("p", { class: "phrase" }, e.note
+      ? el("span", { class: "notee", tabindex: "0", role: "button", "aria-expanded": "false", texte: e.phrase })
+      : e.phrase));
     const fiches = (e.fiches || []).filter((f) => this.appli.page(f));
     if (fiches.length) det.append(el("p", { class: "fiches" }, el("span", { texte: fiches.length > 1 ? "Les fiches : " : "La fiche : " }),
       fiches.flatMap((f, i) => [i ? el("span", { texte: " · " }) : null, el("a", { href: this.appli.page(f), texte: f, onclick: (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(f); } })])));
@@ -294,6 +311,64 @@ export class Enjeux {
     this.legendes.replaceChildren(...legendes.map((c) => el("p", {},
       el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null)));
     this.legendes.hidden = !legendes.length;
+  }
+
+  // La note de la phrase, comme dans les fiches (site/js/fiche.js ; notes posées le 05/12/2026) : au survol, ou au
+  // clavier, la phrase se surligne et une bulle donne la note et pourquoi ; un clic, ou Entrée, ouvre dessous ce qui
+  // fait baisser la note. La bulle est posée dans la page, hors de la colonne qui la couperait.
+  notes(col) {
+    const phraseDe = (ev) => ev.target.closest(".notee");
+    this.bulle = laBulle();
+    col.addEventListener("mousemove", (ev) => { const p = phraseDe(ev); if (p) this.montrerBulle(p, ev.clientX, ev.clientY); });
+    col.addEventListener("mouseout", (ev) => { const p = phraseDe(ev); if (p && !p.contains(ev.relatedTarget)) this.cacherBulle(); });
+    col.addEventListener("focusin", (ev) => { const p = phraseDe(ev); if (p && p.matches(":focus-visible")) this.montrerBulle(p); });
+    col.addEventListener("focusout", (ev) => { const p = phraseDe(ev); if (p && !p.matches(":hover")) this.cacherBulle(); });
+    col.addEventListener("scroll", () => this.cacherBulle(), { passive: true });
+    col.addEventListener("click", (ev) => {
+      const p = phraseDe(ev);
+      if (!p || String(getSelection())) return;
+      this.basculerNote(p, ev.clientX, ev.clientY);
+      if (ev.detail > 0) p.blur();
+    });
+    col.addEventListener("keydown", (ev) => {
+      const p = phraseDe(ev);
+      if (p && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ev.stopPropagation(); this.basculerNote(p); }
+    });
+  }
+
+  // sous la ligne survolée de la phrase (au clavier, sous la dernière) ; sans place dessous, au-dessus
+  montrerBulle(phrase, x, y) {
+    if (phrase.getAttribute("aria-expanded") === "true") return this.cacherBulle();   // le détail ouvert dit la même chose
+    const lignes = [...phrase.getClientRects()], { note, pourquoi } = this.choix.note, b = this.bulle;
+    if (!lignes.length) return;
+    let k = y == null ? lignes.length - 1 : lignes.findIndex((r) => y >= r.top - 2 && y <= r.bottom + 2);
+    if (k < 0) k = 0;
+    b.replaceChildren(el("b", { texte: note + "/10" }), el("span", { texte: pourquoi }));
+    b.firstChild.style.color = couleurNote(note);
+    b.hidden = false;
+    const r = lignes[k], w = b.offsetWidth, h = b.offsetHeight, cx = x == null ? r.left + r.width / 2 : x;
+    const dessus = y == null ? lignes[0].top : r.top;
+    b.style.left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)) + "px";
+    b.style.top = Math.max(8, r.bottom + 8 + h < innerHeight ? r.bottom + 8 : dessus - h - 8) + "px";
+  }
+
+  cacherBulle() { if (this.bulle) this.bulle.hidden = true; }
+
+  basculerNote(phrase, x, y) {
+    this.cacherBulle();
+    const p = phrase.closest("p"), ouvert = p.nextElementSibling?.classList.contains("detail-note") ? p.nextElementSibling : null;
+    phrase.setAttribute("aria-expanded", ouvert ? "false" : "true");
+    if (ouvert) { ouvert.remove(); if (x != null) this.montrerBulle(phrase, x, y); return; }
+    const { note, pourquoi, pertes } = this.choix.note;
+    const titre = el("b", { texte: "Fiabilité : " + note + " sur 10" });
+    titre.style.color = couleurNote(note);
+    p.after(el("div", { class: "detail-note" }, titre,
+      pertes.length ? el("ul", { "aria-label": "Ce qui fait baisser la note" },
+        pertes.map(([n, quoi]) => el("li", {}, el("b", { texte: "−" + n }), el("span", { texte: quoi })))) : null,
+      el("p", { texte: pourquoi })));
+    // la colonne défile jusqu'au détail quand il dépasse en bas, comme à l'ouverture d'une entrée (choisir)
+    const col = this.colonne, d = p.nextElementSibling, bas = d.offsetTop + d.offsetHeight + 12 - col.clientHeight;
+    if (bas > col.scrollTop) col.scrollTop = Math.min(bas, p.offsetTop - 8);
   }
 
   // les données d'un calque, chargées au premier clic sur son entrée seulement, gardées ensuite ; selon sa sorte :
