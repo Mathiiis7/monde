@@ -191,13 +191,13 @@ html.en-panneau .f-nous { background: var(--fond); }
 .f-place-carte:hover { color: var(--encre); }
 html.en-panneau .f-place-carte { display: none; }
 
-/* L'encadré « Ce que ça change », en fin de partie : une ligne « Pour nous », une ligne « Pour la Terre » */
+/* L'encadré « Et concrètement », en fin de partie : une ou deux lignes (sur nous, sur la Terre), sans leur nom depuis
+   le 06/12/2026 */
 .f-change { background: var(--surface); border: 1px solid var(--filet); border-radius: 6px; padding: 10px 14px 12px; margin: 0 0 14px; font-size: 16px; }
 html.en-panneau .f-change { background: var(--fond); }
 .f-change .f-change-titre { font-size: 13px; font-weight: 600; color: var(--encre-2); margin: 0 0 6px; }
-.f-change .f-rangee { display: grid; grid-template-columns: 6.6em 1fr; gap: 12px; margin: 0 0 8px; }
+.f-change .f-rangee { margin: 0 0 8px; }
 .f-change .f-rangee:last-child { margin-bottom: 0; }
-.f-qui { font-size: 13px; font-weight: 600; color: var(--choix); padding-top: 3px; }
 
 /* Un exemple, « Par exemple ». Fenêtre étroite et panneau de l'accueil : sous son paragraphe, en retrait (dans la page,
    il est placé avant lui). */
