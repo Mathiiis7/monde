@@ -349,13 +349,18 @@ export class Enjeux {
     const p = phrase.closest("p"), ouvert = p.nextElementSibling?.classList.contains("detail-note") ? p.nextElementSibling : null;
     phrase.setAttribute("aria-expanded", ouvert ? "false" : "true");
     if (ouvert) { ouvert.remove(); if (x != null) this.montrerBulle(phrase, x, y); return; }
-    const { note, pourquoi, pertes } = this.choix.note;
-    const titre = el("b", { texte: "Fiabilité : " + note + " sur 10" });
-    titre.style.color = couleurNote(note);
-    p.after(el("div", { class: "detail-note" }, titre,
-      pertes.length ? el("ul", { "aria-label": "Ce qui fait baisser la note" },
-        pertes.map(([n, quoi]) => el("li", {}, el("b", { texte: "−" + n }), el("span", { texte: quoi })))) : null,
-      el("p", { texte: pourquoi })));
+    // mis en ordre comme dans les fiches (site/js/fiche.js, remplirDetail ; demande du 05/12/2026) : la note en grand, chaque
+    // point perdu sur sa ligne, ce qu'on en sait, puis les sources repliées (« sources » de la note, si enjeux.json les donne)
+    const { note, pourquoi, pertes, sources = [] } = this.choix.note;
+    const chiffre = el("span", { class: "d-note", texte: String(note) }, el("small", { texte: "/10" }));
+    chiffre.style.color = couleurNote(note);
+    p.after(el("div", { class: "detail-note" },
+      el("div", { class: "d-tete" }, chiffre, el("span", { class: "d-titre", texte: "Fiabilité" })),
+      pertes.length ? [el("p", { class: "d-sous", texte: "Ce qui fait baisser la note" }), el("ul", { class: "d-pertes", "aria-label": "Ce qui fait baisser la note" },
+        pertes.map(([n, quoi]) => el("li", {}, el("b", { texte: "−" + n }), el("span", { texte: quoi }))))] : [],
+      el("p", { class: "d-sous", texte: "Ce qu'on en sait" }), el("p", { class: "d-resume", texte: pourquoi }),
+      sources.length ? el("details", { class: "d-sources" }, el("summary", { texte: "Voir les sources" }),
+        el("ul", {}, sources.map((s) => el("li", { html: s })))) : null));
     // la colonne défile jusqu'au détail quand il dépasse en bas, comme à l'ouverture d'une entrée (choisir)
     const col = this.colonne, d = p.nextElementSibling, bas = d.offsetTop + d.offsetHeight + 12 - col.clientHeight;
     if (bas > col.scrollTop) col.scrollTop = Math.min(bas, p.offsetTop - 8);

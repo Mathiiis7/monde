@@ -713,10 +713,27 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .bulle-note { position: fixed; z-index: 30; max-width: 300px; padding: 9px 12px; border-radius: 8px; background: var(--releve); border: 1px solid #4a535e; box-shadow: var(--ombre); font-size: 13px; line-height: 1.45; color: var(--encre-2); pointer-events: none; }
 .bulle-note b { display: block; font-size: 13.5px; margin-bottom: 2px; }
 .colonne .detail-note { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--filet); border-radius: 8px; background: var(--surface); font-size: 12.5px; line-height: 1.45; color: var(--encre-2); }
-.colonne .detail-note ul { list-style: none; margin: 4px 0 6px; padding: 0; color: var(--encre); }
-.colonne .detail-note li { display: flex; gap: 8px; margin: 3px 0; }
-.colonne .detail-note li b { flex: none; min-width: 1.6em; color: var(--encre-2); font-variant-numeric: tabular-nums; }
-.colonne .detail-note p { margin: 4px 0 0; }
+/* mis en ordre comme dans les fiches (site/fiche.css, « f-d- » ; 05/12/2026) : la note en grand, chaque point perdu sur sa
+   ligne avec son chiffre dans une case, ce qu'on en sait, les sources repliées */
+.colonne .detail-note { padding: 10px 12px; }
+.colonne .detail-note .d-tete { display: flex; align-items: baseline; gap: 8px; }
+.colonne .detail-note .d-note { font-family: var(--titre); font-size: 24px; font-weight: 600; line-height: 1; }
+.colonne .detail-note .d-note small { font-size: 13px; color: var(--encre-2); margin-left: 1px; }
+.colonne .detail-note .d-titre { font-size: 13px; font-weight: 600; color: var(--encre); }
+.colonne .detail-note .d-sous { margin: 10px 0 3px; font-size: 11.5px; font-weight: 600; color: var(--encre-2); }
+.colonne .detail-note .d-pertes { list-style: none; margin: 0; padding: 0; color: var(--encre); }
+.colonne .detail-note .d-pertes li { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 5px 0; border-top: 1px solid var(--filet); }
+.colonne .detail-note .d-pertes li:last-child { border-bottom: 1px solid var(--filet); }
+.colonne .detail-note .d-pertes b { flex: none; min-width: 2.2em; padding: 1px 0; border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; background: rgb(255 138 128 / .15); color: #ffa79f; }
+.colonne .detail-note .d-resume { margin: 0; color: var(--encre); }
+.colonne .detail-note .d-sources { margin-top: 10px; }
+.colonne .detail-note .d-sources > summary { cursor: pointer; list-style: none; color: var(--encre-2); font-weight: 600; }
+.colonne .detail-note .d-sources > summary::-webkit-details-marker { display: none; }
+.colonne .detail-note .d-sources > summary::before { content: "▸"; display: inline-block; width: 1em; transition: transform .15s; }
+.colonne .detail-note .d-sources[open] > summary::before { transform: rotate(90deg); }
+.colonne .detail-note .d-sources > summary:hover { color: var(--encre); }
+.colonne .detail-note .d-sources ul { margin: 6px 0 0; padding-left: 16px; color: var(--encre-2); }
+.colonne .detail-note .d-sources li { margin-bottom: 3px; }
 .colonne .fiches { color: var(--encre-2); }
 .colonne .chiffre { color: var(--encre-2); font-size: 12.5px; }
 .colonne .chiffre a { color: inherit; }
