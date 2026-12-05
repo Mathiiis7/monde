@@ -95,7 +95,7 @@
     },
     "france": {
       "nom": "La France", "echelle": "de la France", "type": "pays", "donnees": "france.json",
-      "globe": { "cx": 640, "cy": 420, "r": 3440, "lon": 2.5, "lat": 46.6, "pas": [3, 2] },
+      "globe": { "cx": 640, "cy": 420, "r": 3440, "lon": 2.5, "lat": 46.6, "pas": [3, 2], "large": 660 },
       "aria": "La France sur le globe, avec l'outre-mer. Glisse pour la déplacer, clique sur un pays pour l'ouvrir.",
       "paris": {
         "lon": 2.35, "lat": 48.86, "decalage": [75, -200], "etiquette": "Capitale", "gauche": true,

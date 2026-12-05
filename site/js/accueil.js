@@ -346,7 +346,11 @@ class Accueil {
     const k = this.k(), sc = this.scene.getBoundingClientRect();
     const gauche = (this.ech.getBoundingClientRect().right - sc.left) * k - this.dx + 24;
     const droite = this.W * (1 - PART_LECTEUR) - this.dx - 24;
-    const r = Math.min(this.objet.g.r, ((droite - gauche) / 2 - 24) / (this.objet.etire || 1));   // à plat, la carte est plus large que haute
+    // une carte zoomée sur un pays (la France, 05/12/2026) garde son zoom, réduit juste assez pour que sa largeur à
+    // l'écran (« large », paliers.json) tienne à côté du panneau ; sinon le globe entier tiendrait, le pays minuscule
+    const g = this.objet.g;
+    const r = g.large ? g.r * Math.min(1, (droite - gauche) / g.large)
+      : Math.min(g.r, ((droite - gauche) / 2 - 24) / (this.objet.etire || 1));   // à plat, la carte est plus large que haute
     return [(gauche + droite) / 2, Math.max(120, r)];
   }
 

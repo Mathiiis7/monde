@@ -219,6 +219,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 
 /* Les boîtes du bas et des côtés */
 .bas { position: absolute; left: calc(214px - var(--dx, 0px)); bottom: calc(22px - var(--dy, 0px)); max-width: 330px; display: flex; flex-direction: column; gap: 12px; z-index: 2; }
+.scene.lit .bas.haut { visibility: hidden; }   /* « Les outre-mer » : le panneau d'une fiche la couperait */
 .bas.haut { bottom: auto; top: calc(84px - var(--dy, 0px)); max-width: 440px; background: rgb(43 49 57 / .94); padding: 14px 16px; border-radius: 12px; box-shadow: var(--ombre); }
 .calques { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; }
 .calques button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font-size: 14px; cursor: pointer; }
