@@ -692,11 +692,19 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne .detail p { margin: 0 0 8px; }
 .colonne .phrase { color: var(--encre); }
 .colonne .fiches { color: var(--encre-2); }
+.colonne .chiffre { color: var(--encre-2); font-size: 12.5px; }
+.colonne .chiffre a { color: inherit; }
 .colonne .fiches a { color: var(--encre); text-decoration: underline dotted; text-underline-offset: 3px; }
-.colonne .sur-globe p { color: var(--encre-2); font-size: 12.5px; }
-.colonne .sur-globe a { color: inherit; }
-.colonne .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: 0; }
-.colonne .pastille.triangle { width: 0; height: 0; border-radius: 0; border: 5px solid transparent; border-top: 0; border-bottom: 9px solid; }
+/* les légendes de l'entrée choisie, en bas à gauche (comme celles des climats et des courants avant le 04/12/2026) */
+.legendes-globe { position: absolute; z-index: 2; left: calc(24px - var(--dx, 0px)); bottom: calc(16px - var(--dy, 0px)); max-width: 360px;
+  font-size: 12.5px; line-height: 1.6; color: var(--encre-2); }
+.legendes-globe[hidden] { display: none; }
+.legendes-globe p { margin: 8px 0 0; }
+.legendes-globe a { color: inherit; }
+.legendes-globe .cle { white-space: nowrap; }
+.scene.lit .legendes-globe { max-width: calc(var(--w, 1280px) * .44 - 48px); }
+.legendes-globe .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: 0; }
+.legendes-globe .pastille.triangle { width: 0; height: 0; border-radius: 0; border: 5px solid transparent; border-top: 0; border-bottom: 9px solid; }
 /* le panneau d'une fiche passe par-dessus la colonne */
 .scene.lit .colonne { visibility: hidden; }
 
@@ -735,7 +743,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 /* les points (séismes, volcans, villes, mines), les lignes d'avion, les cases d'une grille, le voile de nuit sous les lumières */
 .calques-enjeux .point { stroke: #1f242b; stroke-width: .6; stroke-opacity: .55; }
 .calques-enjeux .ligne { fill: none; stroke-linecap: round; }
-.calques-enjeux .case { stroke-width: .4; stroke-linejoin: round; }
+.calques-enjeux .case { stroke-width: 1; stroke-linejoin: round; }   /* 1 : couvre les fins joints entre les rangées (05/12/2026) */
 .calques-enjeux .voile { fill: #06101a; }
 .reperes { pointer-events: none; }
 .reperes circle { fill: none; stroke: #ffb27a; stroke-width: 2.2; }

@@ -126,17 +126,26 @@ export class Enjeux {
     this.couche.classList.add("enjeux");
 
     const col = el("aside", { class: "colonne", "aria-label": this.cfg.titre }, el("h2", { texte: this.cfg.titre }));
+    const entrees = [];
     const ajouter = (e, niveau, parent) => {
       e.parent = parent;
+      entrees.push(e);
       e.bouton = el("button", { class: "entree n" + niveau, "aria-expanded": "false", texte: e.titre, onclick: () => this.choisir(e) });
       e.detail = el("div", { class: "detail", hidden: true });
       col.append(e.bouton, e.detail);
       for (const f of e.entrees || []) ajouter(f, niveau + 1, e);
     };
     // le bilan n'a qu'une fiche : une seule entrée, au titre de la partie
-    for (const p of this.cfg.parties) ajouter(p.seule ? { ...p.entrees[0], titre: p.titre } : p, 0, null);
+    for (const p of this.cfg.parties) ajouter(p.seule ? { ...p.entrees[0], titre: p.titre, autreTitre: p.entrees[0].titre } : p, 0, null);
     this.colonne = col;
-    this.couche.append(col);
+    // arrivée depuis le lien « Voir sur la carte » d'une fiche : ?enjeu=<titre de l'entrée> la choisit comme un clic
+    // (demande de l'auteur, 05/12/2026) ; un titre inconnu ne fait rien
+    const voulu = new URLSearchParams(location.search).get("enjeu");
+    const e = voulu && entrees.find((x) => x.titre === voulu || x.autreTitre === voulu);
+    if (e) requestAnimationFrame(() => requestAnimationFrame(() => this.choisir(e)));   // une fois l'écran posé
+    // les légendes de l'entrée choisie : en bas à gauche, comme celles des climats et des courants avant (choix de l'auteur, 05/12/2026)
+    this.legendes = el("div", { class: "legendes-globe", hidden: true });
+    this.couche.append(col, this.legendes);
   }
 
   dessinsDe(e) {
@@ -177,6 +186,8 @@ export class Enjeux {
       e.detail.hidden = true;
       e.detail.replaceChildren();
     }
+    this.legendes.replaceChildren();
+    this.legendes.hidden = true;
     for (const c of [...this.couche.classList]) if (c.startsWith("voir-") || c.startsWith("calque-")) this.couche.classList.remove(c);
     this.choix = null; this.actifs = [];
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
@@ -192,8 +203,13 @@ export class Enjeux {
     const fiches = (e.fiches || []).filter((f) => this.appli.page(f));
     if (fiches.length) det.append(el("p", { class: "fiches" }, el("span", { texte: fiches.length > 1 ? "Les fiches : " : "La fiche : " }),
       fiches.flatMap((f, i) => [i ? el("span", { texte: " · " }) : null, el("a", { href: this.appli.page(f), texte: f, onclick: (ev) => { ev.preventDefault(); this.appli.ouvrirSujet(f); } })])));
+    // un chiffre de l'enjeu, avec sa source (enjeux.json, « chiffre »)
+    if (e.chiffre) det.append(el("p", { class: "chiffre", html: e.chiffre }));
     const legendes = (e.entrees ? [] : e.calques || []).map((c) => this.cfg.calques[c]).filter((c) => c && c.legende);
-    if (legendes.length) det.append(el("div", { class: "sur-globe" }, legendes.map((c) => el("p", { html: c.legende }))));
+    // une pastille reste sur la même ligne que son nom, quand il est court
+    const coller = (h) => h.replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
+    this.legendes.replaceChildren(...legendes.map((c) => el("p", { html: coller(c.legende) })));
+    this.legendes.hidden = !legendes.length;
   }
 
   // les données d'un calque, chargées au premier clic sur son entrée seulement, gardées ensuite ; selon sa sorte :
@@ -237,7 +253,7 @@ export class Enjeux {
         if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
       } else if (def.sorte === "grille") {
         traceGrille(d, rp, g, def.classes.length).forEach((s, i) => {
-          if (s) this.gAires.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op, d: s }));
+          if (s) this.gAires.append(svg("path", { class: "case", fill: def.classes[i].couleur, stroke: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
         });
       } else if (def.sorte === "lignes") {
         this.gAires.append(svg("path", { class: "ligne", stroke: def.couleur, opacity: op, "stroke-width": def.epaisseur ?? 1, d: d.map((pts) => traceLigne(pts, rp, g)).join("") }));
