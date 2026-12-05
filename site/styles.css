@@ -719,6 +719,12 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .scene.lit .legendes-globe { max-width: calc(var(--w, 1280px) * .44 - 48px); }
 .legendes-globe .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: 0; }
 .legendes-globe .pastille.triangle { width: 0; height: 0; border-radius: 0; border: 5px solid transparent; border-top: 0; border-bottom: 9px solid; }
+/* chaque légende a son petit dessin, de la forme de ce qu'on voit sur le globe (demande de l'auteur, 05/12/2026) : un rond
+   pour des points, un carré pour des zones, un trait pour des lignes, une moitié sombre pour la nuit */
+.legendes-globe .pastille.aire { border-radius: 2px; }
+.legendes-globe .pastille.trait { width: 16px; height: 3px; border-radius: 2px; vertical-align: 3px; }
+.legendes-globe .pastille.nuit { width: 11px; height: 11px; margin-left: 0; vertical-align: -1px; border: 1px solid #8fa3b5;
+  background: linear-gradient(90deg, #a9b08a 50%, #0c1621 50%); }
 /* le panneau d'une fiche passe par-dessus la colonne */
 .scene.lit .colonne { visibility: hidden; }
 

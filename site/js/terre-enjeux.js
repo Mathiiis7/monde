@@ -247,7 +247,8 @@ export class Enjeux {
     if (e.chiffre) det.append(el("p", { class: "chiffre", html: e.chiffre }));
     const legendes = (e.entrees ? [] : e.calques || []).map((c) => this.cfg.calques[c]).filter((c) => c && c.legende);
     // une pastille reste sur la même ligne que son nom, quand il est court
-    const coller = (h) => h.replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
+    // (et un grand nombre ne se coupe pas en fin de ligne, « 4 525 », 05/12/2026)
+    const coller = (h) => h.replace(/(\d) (\d{3})/g, "$1 $2").replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
     // ce que montre la carte, puis sa source sur une ligne à part (enjeux.json, « legende » et « source », 05/12/2026)
     this.legendes.replaceChildren(...legendes.map((c) => el("p", {},
       el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null)));
