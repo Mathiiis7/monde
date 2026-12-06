@@ -629,8 +629,17 @@ export class DessinsTerre {
     // le reste, visibles seulement quand le thermomètre est survolé ou que sa fiche est ouverte
     if (cfg.climat) {
       const k = cfg.climat;
-      this.pZones = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur }));
-      this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pZones);   // découpé aux terres par majClimat
+      // les limites entre groupes arrondies (demande de l'auteur, 06/12/2026 : en carreaux d'un demi-degré, elles
+      // faisaient des escaliers, quand les côtes, découpées par les terres, restaient lisses) : chaque groupe est flouté
+      // puis recoupé à mi-hauteur, ce qui suit le milieu des marches ; une case seule, isolée, s'efface. Dessous, les
+      // mêmes carreaux sans lissage bouchent les fins liserés que le recoupage laisse aux côtes et là où trois groupes
+      // se touchent
+      defs.insertAdjacentHTML("beforeend",
+        `<filter id="${this.id}-lisse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur>` +
+        `<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 16 -7.5"></feColorMatrix></filter>`);
+      this.pFond = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur }));
+      this.pZones = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur, filter: `url(#${this.id}-lisse)` }));
+      this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pFond, ...this.pZones);   // découpé aux terres par majClimat
       this.devant.unshift(this.climat);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
         svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
@@ -1517,7 +1526,7 @@ export class DessinsTerre {
   majBandes(rp, g) {
     // toujours à 0,5 degré, même quand le globe tourne (terre-enjeux.js, traceCases)
     const d = traceCases(this.climats, rp, g, ZONES.length, PAS_BANDES);
-    this.pZones.forEach((e, i) => e.setAttribute("d", d[i]));
+    this.pZones.forEach((e, i) => { e.setAttribute("d", d[i]); this.pFond[i].setAttribute("d", d[i]); });
   }
 
   // l'air suit le globe : la lueur jusqu'au bout du halo (r + 24), le contour et l'anneau qui attrape la souris au milieu

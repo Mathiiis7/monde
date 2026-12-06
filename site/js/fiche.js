@@ -150,7 +150,9 @@ addEventListener("scroll", () => { if (performance.now() - defileMoi > 150) cach
 // sans JavaScript, il est en face du début de son paragraphe ; ici, il descend jusqu'à la ligne où commence la phrase
 // qu'il éclaire (« e> @3b » dans le modèle de la fiche). Refait quand la fenêtre change de taille ou que les polices
 // arrivent (la ligne où tombe la phrase change avec elles).
-function placerExemples() {
+// Deux passes : le texte passe à gauche de l'exemple, donc la ligne où tombe la phrase dépend de sa place (06/12/2026).
+function placerExemples() { placerUneFois(); placerUneFois(); }
+function placerUneFois() {
   for (const ex of document.querySelectorAll(".f-exemple[data-face]")) {
     const phrase = document.getElementById(ex.dataset.face), p = ex.parentElement.querySelector(":scope > p");
     const debut = phrase && p ? phrase.getClientRects()[0] : null;
