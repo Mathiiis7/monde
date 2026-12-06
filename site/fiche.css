@@ -107,9 +107,9 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-phrase { border-radius: 3px; scroll-margin-top: 120px; transition: background .2s; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .f-phrase:hover, .f-phrase:focus-visible, .f-phrase.actif { background: rgb(242 215 126 / .14); }
 /* la phrase visée par un lien d'une autre fiche : comme au surligneur, fond jaune plein et texte foncé, jusqu'au premier
-   clic (Mathis, 06/12/2026 : un jaune transparent ne se voyait pas sans chercher) */
-.f-phrase.cible { background: #f2d77e; color: #1a1f25; box-shadow: 0 0 0 3px #f2d77e; }
-.f-phrase.cible .f-renvoi { text-decoration-color: #1a1f25; }
+   clic (Mathis, 06/12/2026 : un jaune transparent ne se voyait pas sans chercher ; puis, le jaune plein « un peu fort » :
+   jaune transparent, nettement plus que le survol, texte clair gardé) */
+.f-phrase.cible { background: rgb(242 215 126 / .24); box-shadow: 0 0 0 3px rgb(242 215 126 / .24); }
 .f-phrase:focus { outline: none; }
 /* au clavier, un contour net (audit du 30/11/2026 : celui d'1 px à moitié transparent se voyait à peine) */
 .f-phrase:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
