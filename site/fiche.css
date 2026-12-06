@@ -215,9 +215,15 @@ html.en-panneau .f-change { background: var(--fond); }
 .f-change .f-rangee:last-child { margin-bottom: 0; }
 
 /* Les parties sur ce que font les humains et ce que ça entraîne (06/12/2026) : un fond plus clair qui les réunit, un
-   en-tête à silhouette ; dedans, les encadrés et le détail d'une note passent au plus sombre */
-.f-humains { margin: 36px -24px 28px; padding: 20px 24px 1px; border-radius: 14px; background: var(--surface); }
-html.en-panneau .f-humains { background: var(--releve); }
+   en-tête à silhouette ; dedans, les encadrés et le détail d'une note passent au plus sombre. Le fond va d'un bord à
+   l'autre de la fenêtre et jusqu'en bas de la page, sous un trait net (demande de Mathis, 06/12/2026) : l'ombre pleine
+   l'étend sur les côtés sans faire défiler la page, le découpage la coupe en haut et en bas */
+.f-humains { --h-fond: var(--surface); position: relative; margin: 36px 0 0; padding: 26px 0 80px;
+  background: var(--h-fond); box-shadow: 0 0 0 100vmax var(--h-fond); clip-path: inset(0 -100vmax); }
+.f-humains::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--filet);
+  box-shadow: 0 0 0 100vmax var(--filet); clip-path: inset(0 -100vmax); }
+html .f-texte:has(.f-humains), html.en-panneau .f-texte:has(.f-humains) { padding-bottom: 0; }
+html.en-panneau .f-humains { --h-fond: var(--releve); padding-bottom: 60px; }
 .f-humains-tete { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: var(--choix); font-size: 14px; font-weight: 600; }
 .f-humains-icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .f-humains .f-change, .f-humains .f-nous, .f-humains .f-detail, .f-humains .f-source,
