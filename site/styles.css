@@ -693,10 +693,9 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne .entree.n1 { padding-left: 18px; }
 .colonne .entree.n2 { padding-left: 32px; }
 .colonne .entree.choisi { color: var(--encre); background: var(--releve); }
-/* une entrée choisie : les autres s'estompent, celles de sa grande partie un peu moins (05/12/2026, à la place du point) */
+/* une entrée choisie : toutes les autres s'estompent pareil, titres des grandes parties compris (05/12/2026, à la place
+   du point ; même transparence pour toutes depuis le 06/12/2026, demande de Mathis) */
 .colonne.avec-choix .entree { opacity: .1; transition: opacity .2s; }
-.colonne.avec-choix .entree.n0 { opacity: .07; }
-.colonne.avec-choix .entree.famille { opacity: .65; }
 .colonne.avec-choix .entree.choisi, .colonne.avec-choix .entree:hover { opacity: 1; }
 .colonne .detail { margin: 4px 0 6px; padding: 8px 10px 4px; border-radius: 6px; background: var(--fond); font-size: 13.5px; line-height: 1.5; }
 .colonne .detail p { margin: 0 0 8px; }

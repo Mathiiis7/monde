@@ -281,10 +281,8 @@ export class Enjeux {
     if (meme) return;                                  // un second clic referme l'entrée
     this.choix = e;
     e.bouton.classList.add("choisi");
-    // plus de point devant l'entrée choisie : les autres s'estompent, celles de sa grande partie un peu moins (demande
-    // de l'auteur, 05/12/2026)
-    const partie = (x) => (x.parent ? partie(x.parent) : x);
-    for (const x of this.entrees) if (x !== e && partie(x) === partie(e)) x.bouton.classList.add("famille");
+    // plus de point devant l'entrée choisie : toutes les autres s'estompent pareil, même celles de sa grande partie, pour
+    // que seule la choisie ressorte (demande de l'auteur, 05/12/2026, puis 06/12/2026)
     this.colonne.classList.add("avec-choix");
     e.bouton.setAttribute("aria-expanded", "true");
     this.remplir(e);
@@ -320,7 +318,6 @@ export class Enjeux {
     const e = this.choix;
     if (e) {
       e.bouton.classList.remove("choisi");
-      for (const x of this.entrees) x.bouton.classList.remove("famille");
       this.colonne.classList.remove("avec-choix");
       e.bouton.setAttribute("aria-expanded", "false");
       e.detail.hidden = true;

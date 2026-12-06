@@ -547,7 +547,10 @@ export class DessinsTerre {
     if (cfg.ciel) {
       const c = cfg.ciel, page = this.appli.page(c.sujet) || "#";
       this.ciel = svg("a", { class: "ciel", href: page, "aria-label": c.sujet });
-      this.orbite = svg("ellipse", { class: "orbite" });
+      // la Lune et son orbite ne sont dessinées que si paliers.json les donne (« lune », « orbite ») : retirées le
+      // 06/12/2026 à la demande de l'auteur, le Soleil seul allège l'écran
+      const avecLune = c.lune != null && c.orbite && c.orbite.length;
+      this.orbite = avecLune ? svg("ellipse", { class: "orbite" }) : null;
       // le Soleil : son haut est calé sur le haut de la fenêtre (placerSoleil), comme dans la maquette en 1280 x 800
       const [sx, sy, sr] = c.soleil;
       this.soleil0 = { x: sx, y: sy, r: sr };
@@ -557,6 +560,7 @@ export class DessinsTerre {
         svg("circle", { r: sr + 6, class: "contour-survol" }),
         svg("circle", { r: sr + 26, class: "prise" }));
       // la Lune, éclairée du côté du Soleil : un croissant d'ombre en face (un disque décalé vers le Soleil, retiré)
+      if (avecLune) {
       this.luneClip = svg("circle");
       this.nuitTrou = svg("circle", { fill: "#000" });
       defs.append(svg("clipPath", { id: id + "-lune-clip" }, this.luneClip),
@@ -567,18 +571,19 @@ export class DessinsTerre {
         svg("circle", { class: "contour-survol" }),
         svg("circle", { class: "prise" })];
       this.gLune = svg("g", { class: "lune" }, this.lune);
-      this.ciel.append(this.orbite, this.gSoleil, this.gLune);
-      apresDefs.after(this.ciel);
       // la moitié de devant de l'orbite repasse par-dessus la Terre
       this.devantRect = svg("rect");
       defs.append(svg("clipPath", { id: id + "-devant" }, this.devantRect));
       this.orbiteDevant = svg("ellipse", { class: "orbite", "clip-path": `url(#${id}-devant)` });
       this.devant.push(this.orbiteDevant);
+      }
+      this.ciel.append(...[this.orbite, this.gSoleil, this.gLune].filter(Boolean));
+      apresDefs.after(this.ciel);
       this.nomCiel = el("span", { class: "nom-dessin nom-ciel", "aria-hidden": "true", texte: c.sujet });
       this.couche.append(this.nomCiel);
       const enter = (quoi) => () => { this.etat("ciel", true); this.poserNomCiel(quoi); };
       this.gSoleil.addEventListener("pointerenter", enter("soleil"));
-      this.gLune.addEventListener("pointerenter", enter("lune"));
+      if (this.gLune) this.gLune.addEventListener("pointerenter", enter("lune"));
       this.ciel.addEventListener("pointerleave", () => this.etat("ciel", false));
       this.ciel.addEventListener("focus", () => { this.etat("ciel", true); this.poserNomCiel("soleil"); });
       this.ciel.addEventListener("blur", () => this.etat("ciel", false));
@@ -1533,6 +1538,7 @@ export class DessinsTerre {
 
   // l'orbite (une ellipse vue un peu de biais autour de la Terre) et la Lune, à l'échelle du globe
   majCiel(g) {
+    if (!this.gLune) return;
     const [rx0, ry0, angle] = this.cfg.ciel.orbite, k = g.r / this.g0.r, rx = rx0 * k, ry = ry0 * k;
     for (const e of [this.orbite, this.orbiteDevant]) {
       e.setAttribute("cx", g.cx); e.setAttribute("cy", g.cy); e.setAttribute("rx", rx); e.setAttribute("ry", ry);
