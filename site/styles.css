@@ -816,7 +816,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 /* les points (séismes, volcans, villes, mines), les lignes d'avion, les cases d'une grille, le voile de nuit sous les lumières */
 .calques-enjeux .point { stroke: #1f242b; stroke-width: .6; stroke-opacity: .55; }
 .calques-enjeux .ligne { fill: none; stroke-linecap: round; }
-.case { stroke: none; shape-rendering: crispEdges; }   /* les cartes en cases : sans bord ni lissage, aucun joint entre les cases et un dessin plus rapide (05/12/2026) */
+.aplat { stroke: none; fill-rule: nonzero; }   /* les cartes en zones aux bords courbes (terre-enjeux.js, zonesDeCases, 06/12/2026) */
 .calques-enjeux .voile { fill: #06101a; }
 /* la zone qu'une phrase d'une fiche montre sur la carte (06/12/2026) */
 .zone-carte { pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .8s; }

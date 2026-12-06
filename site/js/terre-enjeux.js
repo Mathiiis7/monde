@@ -97,64 +97,163 @@ function tracePoint(x, y, r, forme) {
   if (forme === "triangle") return `M${R1(x)} ${R1(y - r)}L${R1(x + r * 0.95)} ${R1(y + r * 0.7)}L${R1(x - r * 0.95)} ${R1(y + r * 0.7)}Z`;
   return `M${R1(x - r)} ${R1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 }
-// une grille (lignes de la carte en suites « classe, longueur », classe 0 = vide) : un carreau par suite, recoupé tous
-// les 6 degrés pour suivre la courbure ; seulement les carreaux de face. Une carte des seules terres (« surTerre » dans
-// enjeux.json) est découpée à la forme des terres du globe (terre-dessins.js, clipTerres)
-// Une carte en cases (grille { u, lon0, lat0, lignes }) projetée sur le globe : un tracé par classe (nc classes), chaque
-// suite de cases d'une rangée en carreaux d'au plus « pas » degrés de longitude (pour suivre la courbure). Toujours à la
-// finesse de la carte, même quand le globe tourne (demande du 05/12/2026 : une seule qualité) ; pour que ça reste
-// fluide : les cosinus et sinus calculés une fois par carte et par rangée, la face cachée sautée, des coordonnées
-// entières (les cases se peignent sans bord ni lissage, styles.css : « crispEdges », d'où aucun joint entre elles).
-export function traceCases(d, rp, g, nc, pas) {
-  const { u, lon0, lat0, lignes } = d, out = Array.from({ length: nc }, () => "");
-  const { c, e, n } = rp, cx = g.cx, cy = g.cy, r = g.r, k = Math.max(1, Math.round(pas / u));
-  const larg = lignes[0].reduce((s, v, j) => (j % 2 ? s + v : s), 0);
-  const tl = d.trig ??= (() => {
-    const t = new Float64Array(2 * (larg + 1));
-    for (let x = 0; x <= larg; x++) { const q = (lon0 + x * u) * D; t[2 * x] = Math.cos(q); t[2 * x + 1] = Math.sin(q); }
-    return t;
-  })();
-  // Les points de chaque ligne entre deux rangées (h = haut de la rangée h, bas de la rangée h - 1) : les bouts des
-  // suites des deux rangées et une case sur k. Le bas d'une rangée et le haut de la suivante passent ainsi par les mêmes
-  // points, arrondis pareil : aucune fente entre deux rangées (avant le 05/12/2026, chaque rangée se découpait à sa
-  // façon et des lignes du fond transparaissaient entre elles).
-  const nl = lignes.length;
-  if (d.marques?.k !== k) d.marques = Object.assign((() => {
-    const m = new Uint8Array((nl + 1) * (larg + 1));
-    for (let h = 0; h <= nl; h++) for (let x = 0; x <= larg; x += k) m[h * (larg + 1) + x] = 1;
-    lignes.forEach((suite, i) => {
-      let x = 0;
-      for (let j = 1; j < suite.length; j += 2) { x += suite[j]; m[i * (larg + 1) + x] = m[(i + 1) * (larg + 1) + x] = 1; }
-    });
-    return m;
-  })(), { k });
-  const marques = d.marques, lat =new Float64Array(2 * (nl + 1));
-  for (let h = 0; h <= nl; h++) { const p = (lat0 - h * u) * D; lat[2 * h] = Math.cos(p); lat[2 * h + 1] = Math.sin(p); }
-  let z = 0;
-  const pt = (x, h) => {
-    const cp = lat[2 * h], sp = lat[2 * h + 1], P = cp * tl[2 * x], Q = cp * tl[2 * x + 1];
-    z += P * c[0] + Q * c[1] + sp * c[2];
-    return Math.round(cx + r * (P * e[0] + Q * e[1] + sp * e[2])) + " " + Math.round(cy - r * (P * n[0] + Q * n[1] + sp * n[2]));
-  };
-  lignes.forEach((suite, i) => {
-    const mh = i * (larg + 1), mb = mh + larg + 1;
-    let x0 = 0;
-    for (let j = 0; j < suite.length; j += 2) {
-      const cl = suite[j], fin = x0 + suite[j + 1];
-      if (cl > 0 && cl <= nc) for (let a = x0; a < fin;) {
-        const b = Math.min((Math.floor(a / k) + 1) * k, fin);
-        z = 0;
-        // le haut de a à b, puis le bas de b à a, par tous les points marqués de ces deux lignes
-        let s = "M" + pt(a, i);
-        for (let x = a + 1; x <= b; x++) if (x === b || marques[mh + x]) s += "L" + pt(x, i);
-        for (let x = b; x >= a; x--) if (x === b || x === a || marques[mb + x]) s += "L" + pt(x, i + 1);
-        if (z > 0) out[cl - 1] += s + "Z";
-        a = b;
-      }
-      x0 = fin;
-    }
+// Une carte en cases (grille { u, lon0, lat0, lignes : par rangée, des suites « classe, longueur », classe 0 = vide)
+// changée une fois pour toutes en zones aux bords courbes (demande de l'auteur, 06/12/2026 : les limites en escalier ;
+// puis un lissage fait à l'écran, qui dépendait de la taille des zones à l'écran et en faisait apparaître et
+// disparaître de petites quand le globe tournait). Pour chaque classe : le contour qui passe à mi-chemin entre ses
+// cases et les autres (« marching squares » : les bords de cases deviennent des pans coupés), arrondi deux fois en
+// coupant les coins (Chaikin). Les zones sont fixes sur la Terre : seule la projection change en tournant. Rien n'est
+// effacé : une case isolée devient une petite tache ronde. « surMer » (les climats seulement, dont aucune case de terre
+// n'est vide) : la carte est d'abord prolongée de 4 cases sur la mer (chaque case vide prend la classe d'une voisine),
+// pour que le bord arrondi tombe dans la mer, que les terres du globe coupent. Pas pour les autres cartes des terres :
+// leurs cases vides de l'intérieur (pas de lumière, pas de forêt perdue) se seraient remplies.
+// « empile » : la zone de la classe k couvre aussi les cases des classes au-dessus d'elle, et chaque classe se peint sur
+// les précédentes ; aucune fente ne peut s'ouvrir là où trois ou quatre classes se touchent (la population en avait
+// partout). Sans empilement (une carte dont les classes ont chacune leur transparence, les coraux), chaque contour passe
+// un peu plus près de la case voisine que du milieu (0,6 au lieu de 0,5), pour que deux zones voisines se chevauchent.
+// Renvoie, par classe (1 à nc), ses anneaux en points de la sphère (x, y, z à la suite) et leurs longueurs.
+export function zonesDeCases(d, nc, surMer, empile) {
+  const larg = d.lignes[0].reduce((s, v, j) => (j % 2 ? s + v : s), 0), nl = d.lignes.length;
+  let g = new Uint8Array(larg * nl);
+  d.lignes.forEach((suite, i) => {
+    let x = 0;
+    for (let j = 0; j < suite.length; j += 2) { g.fill(suite[j], i * larg + x, i * larg + x + suite[j + 1]); x += suite[j + 1]; }
   });
-  return out;
+  if (surMer) for (let t = 0; t < 4; t++) {
+    const h = g.slice();
+    for (let i = 0; i < nl; i++) for (let x = 0; x < larg; x++) {
+      if (g[i * larg + x]) continue;
+      const v = g[i * larg + (x + 1) % larg] || g[i * larg + (x + larg - 1) % larg] ||
+        (i > 0 && g[(i - 1) * larg + x]) || (i < nl - 1 && g[(i + 1) * larg + x]) || 0;
+      if (v) h[i * larg + x] = v;
+    }
+    g = h;
+  }
+  // Par morceaux de 30 degrés sur 30 (et 2 cases de plus tout autour, prises aux morceaux voisins, de l'autre côté du
+  // méridien 180 compris) : chaque anneau reste petit sur la sphère, donc bien coupé au bord du globe (traceZones) ;
+  // un anneau de la taille du globe, comme le fond d'une carte qui couvre toute la Terre, s'y coupait mal (06/12/2026).
+  // Les morceaux voisins se recouvrent de 2 cases : aucun joint ne se voit (remplissage « nonzero », styles.css).
+  const T = 60, R = 2, n = T + 2 * R, W = n + 2, u = d.u;
+  const TRAITS = [[], ["L", "B"], ["B", "R"], ["L", "R"], ["T", "R"], ["T", "R", "L", "B"], ["T", "B"], ["T", "L"],
+    ["T", "L"], ["T", "B"], ["T", "L", "B", "R"], ["T", "R"], ["L", "R"], ["R", "B"], ["L", "B"], []];
+  // le coin de référence de chaque trait (le coin qu'il coupe, ou un coin d'un des deux côtés) : le trait est orienté
+  // pour avoir la zone à sa gauche, et tous les anneaux tournent dans le même sens (trous dans l'autre)
+  const COIN = { TL: "tl", LT: "tl", TR: "tr", RT: "tr", RB: "br", BR: "br", LB: "bl", BL: "bl", LR: "tl", RL: "tl", TB: "tl", BT: "tl" };
+  const pres = empile ? 0.5 : 0.6;
+  const loc = new Uint8Array(W * W), nxt = new Int32Array(2 * W * W);
+  const sortie = Array.from({ length: nc }, () => ({ xyz: [], longueurs: [], caps: [] }));
+  for (let y0 = 0; y0 < nl; y0 += T) for (let x0 = 0; x0 < larg; x0 += T) for (let k = 1; k <= nc; k++) {
+    // le morceau, bordé d'une case vide : loc[py * W + px], la case (x0 - R + px - 1, y0 - R + py - 1)
+    let rien = true;
+    loc.fill(0);
+    for (let py = 1; py <= n; py++) {
+      const gy = y0 - R + py - 1;
+      if (gy < 0 || gy >= nl) continue;
+      for (let px = 1; px <= n; px++) {
+        const v = g[gy * larg + ((x0 - R + px - 1) % larg + larg) % larg];
+        if (empile ? v >= k : v === k) { loc[py * W + px] = 1; rien = false; }
+      }
+    }
+    if (rien) continue;
+    nxt.fill(-1);
+    const departs = [];
+    for (let y = 0; y < W - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const c = { tl: loc[y * W + x], tr: loc[y * W + x + 1], br: loc[(y + 1) * W + x + 1], bl: loc[(y + 1) * W + x] };
+      const t = TRAITS[c.tl * 8 + c.tr * 4 + c.br * 2 + c.bl];
+      if (!t.length) continue;
+      const id = { T: 2 * (y * W + x), B: 2 * ((y + 1) * W + x), L: 2 * (y * W + x) + 1, R: 2 * (y * W + x + 1) + 1 };
+      const pos = { T: [0.5, 0], R: [1, 0.5], B: [0.5, 1], L: [0, 0.5] }, coin = { tl: [0, 0], tr: [1, 0], br: [1, 1], bl: [0, 1] };
+      for (let m = 0; m < t.length; m += 2) {
+        let a = t[m], b = t[m + 1];
+        const nom = COIN[a + b], [cx, cy] = coin[nom], [ax, ay] = pos[a], [bx, by] = pos[b];
+        if (((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0) !== !!c[nom]) [a, b] = [b, a];
+        nxt[id[a]] = id[b]; departs.push(id[a]);
+      }
+    }
+    const vu = new Uint8Array(2 * W * W);
+    for (const a0 of departs) {
+      if (vu[a0]) continue;
+      let pts = [], a = a0;
+      while (a >= 0 && !vu[a]) {
+        vu[a] = 1;
+        const c = a >> 1, px = c % W, py = (c - px) / W;
+        // le point du côté, au milieu des deux centres de cases (0,6 vers la case vide sans empilement : chevauchement)
+        pts.push(a & 1 ? [px, py + (loc[py * W + px] ? pres : 1 - pres)] : [px + (loc[py * W + px] ? pres : 1 - pres), py]);
+        a = nxt[a];
+      }
+      // l'arrondi : deux passes de Chaikin (chaque côté remplacé par ses points au quart et aux trois quarts), puis les
+      // points alignés retirés (les côtés droits n'en gardent qu'un tous les 2 cases, pour suivre la courbure du globe :
+      // une longue ligne droite se dessinait droite à l'écran et laissait des fentes au bord du globe)
+      for (let t = 0; t < 2; t++) {
+        const q = [];
+        for (let m = 0; m < pts.length; m++) {
+          const [ax, ay] = pts[m], [bx, by] = pts[(m + 1) % pts.length];
+          q.push([0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by], [0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by]);
+        }
+        pts = q;
+      }
+      {
+        const gardes = [];
+        let dernier = pts[pts.length - 1];
+        for (let m = 0; m < pts.length; m++) {
+          const pt = pts[m], p0 = pts[(m + pts.length - 1) % pts.length], p1 = pts[(m + 1) % pts.length];
+          if (Math.abs((pt[0] - p0[0]) * (p1[1] - pt[1]) - (pt[1] - p0[1]) * (p1[0] - pt[0])) > 1e-9 ||
+            Math.hypot(p1[0] - dernier[0], p1[1] - dernier[1]) > 2) { gardes.push(pt); dernier = pt; }
+        }
+        pts = gardes;
+      }
+      if (pts.length < 3) continue;
+      // en points de la sphère, avec sa calotte (le centre de l'anneau et le cosinus de son plus grand écart à ce
+      // centre, pour sauter d'un coup un anneau tout entier derrière le globe) et sa longueur
+      const z = sortie[k - 1], xyz = z.xyz, debut = xyz.length;
+      let mx = 0, my = 0, mz = 0;
+      for (const [px, py] of pts) {
+        const p = (d.lat0 - (y0 - R + py - 0.5) * u) * D, q = (d.lon0 + (x0 - R + px - 0.5) * u) * D;
+        const X = Math.cos(p) * Math.cos(q), Y = Math.cos(p) * Math.sin(q), Z = Math.sin(p);
+        xyz.push(X, Y, Z); mx += X; my += Y; mz += Z;
+      }
+      const h = Math.hypot(mx, my, mz) || 1;
+      mx /= h; my /= h; mz /= h;
+      let cmin = 1, tour = 0;
+      for (let m = debut; m < xyz.length; m += 3) {
+        cmin = Math.min(cmin, xyz[m] * mx + xyz[m + 1] * my + xyz[m + 2] * mz);
+        const l = m + 3 < xyz.length ? m + 3 : debut;
+        tour += Math.hypot(xyz[l] - xyz[m], xyz[l + 1] - xyz[m + 1], xyz[l + 2] - xyz[m + 2]);
+      }
+      z.longueurs.push(pts.length);
+      z.caps.push(mx, my, mz, cmin, tour);
+    }
+  }
+  return sortie.map((z) => ({ xyz: Float64Array.from(z.xyz), longueurs: z.longueurs, caps: Float64Array.from(z.caps) }));
+}
+// une carte en cases s'empile, sauf si ses classes ont chacune leur transparence (zonesDeCases)
+const empiler = (def) => !def.classes.some((c) => c.opacite != null);
+// Les zones d'une carte projetées sur le globe : un tracé par classe ; un point caché derrière est ramené sur le bord
+// du globe, un anneau tout entier derrière est sauté. Pour rester fluide : pas plus d'un point tous les 2 pixels
+// environ le long d'un anneau (le tour de l'anneau, à la taille du globe), au demi-pixel près, sans point répété.
+export function traceZones(zones, rp, g) {
+  const { c, e, n } = rp, cx = g.cx, cy = g.cy, r = g.r;
+  return zones.map(({ xyz, longueurs, caps }) => {
+    let s = "", o = 0;
+    for (let a = 0; a < longueurs.length; a++) {
+      const m = longueurs[a], f = caps[5 * a] * c[0] + caps[5 * a + 1] * c[1] + caps[5 * a + 2] * c[2], cmin = caps[5 * a + 3];
+      const pas = Math.max(1, Math.floor(m / Math.max(6, r * caps[5 * a + 4] / 2)));
+      // tout derrière : l'angle entre le centre de l'anneau et la vue dépasse 90° plus son rayon
+      if (f < -Math.sqrt(Math.max(0, 1 - cmin * cmin)) && cmin > 0) { o += m; continue; }
+      let t = "", vus = 0, px = NaN, py = NaN;
+      for (let k = o; k < o + m; k += pas) {
+        const X = xyz[3 * k], Y = xyz[3 * k + 1], Z = xyz[3 * k + 2];
+        let x = X * e[0] + Y * e[1] + Z * e[2], y = X * n[0] + Y * n[1] + Z * n[2];
+        if (X * c[0] + Y * c[1] + Z * c[2] < 0) { const h = Math.hypot(x, y) || 1; x /= h; y /= h; } else vus++;
+        const sx = Math.round((cx + r * x) * 2) / 2, sy = Math.round((cy - r * y) * 2) / 2;
+        if (sx === px && sy === py) continue;
+        t += (t ? "L" : "M") + sx + " " + sy; px = sx; py = sy;
+      }
+      if (vus) s += t + "Z";
+      o += m;
+    }
+    return s;
+  });
 }
 // Le Soleil à cet instant (date : maintenant), d'après les formules simplifiées du Soleil de l'Astronomical Almanac
 // (US Naval Observatory, « Approximate Solar Coordinates », environ une minute d'arc près de l'an 2000 ; le temps sidéral : aa.usno.navy.mil/faq/GAST) : sa
@@ -508,7 +607,7 @@ export class Enjeux {
         const l = (i) => [d.lieux[2 * i] / d.u, d.lieux[2 * i + 1] / d.u], a = (d.traits || []).map((r) => decoder(r, d.u));
         for (let i = 0; i < (d.paires || []).length; i += 2) a.push(arc(l(d.paires[i]), l(d.paires[i + 1])));
         this.donnees[c] = a;
-      } else if (def.sorte === "grille") this.donnees[c] = d;
+      } else if (def.sorte === "grille") this.donnees[c] = zonesDeCases(d, def.classes.length, false, empiler(def));
       else this.donnees[c] = { anneaux: (d.anneaux || []).map((r) => decoder(r, d.u)), traits: (d.traits || []).map((r) => decoder(r, d.u)) };
       this.cle = null;
       this.globe.rendre();
@@ -538,13 +637,10 @@ export class Enjeux {
         // une carte des seules terres : ses chemins dans un groupe découpé une seule fois aux terres
         const hote = def.surMer ? this.gMer
           : def.surTerre ? this.gAires.appendChild(svg("g", { "clip-path": `url(#${this.d.id}-terres)` })) : this.gAires;
-        // les bords des cases adoucis par un léger flou, d'environ une demi-case (demande de l'auteur, 06/12/2026 : « les
-        // gros pixels ») ; dans le groupe découpé aux terres, la côte reste nette
-        const flou = `${this.d.id}-lisse-${c}`, ecart = Math.max(0.6, R1(g.r * d.u * D * 0.5));
-        hote.append(svg("filter", { id: flou, x: "-5%", y: "-5%", width: "110%", height: "110%" }, svg("feGaussianBlur", { stdDeviation: ecart })));
-        const dans = hote.appendChild(svg("g", { filter: `url(#${flou})` }));
-        traceCases(d, rp, g, def.classes.length, 6).forEach((s, i) => {
-          if (s) dans.append(svg("path", { class: "case", fill: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
+        // empilées (zonesDeCases) : les classes pleines, la transparence du calque sur leur groupe
+        const dans = empiler(def) ? hote.appendChild(svg("g", { opacity: op })) : hote;
+        traceZones(d, rp, g).forEach((s, i) => {
+          if (s) dans.append(svg("path", { class: "aplat", fill: def.classes[i].couleur, opacity: empiler(def) ? 1 : op * (def.classes[i].opacite ?? 1), d: s }));
         });
       } else if (def.sorte === "lignes") {
         this.gAires.append(svg("path", { class: "ligne", stroke: def.couleur, opacity: op, "stroke-width": def.epaisseur ?? 1, d: d.map((pts) => traceLigne(pts, rp, g)).join("") }));
