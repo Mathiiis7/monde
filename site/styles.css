@@ -821,8 +821,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 /* la zone qu'une phrase d'une fiche montre sur la carte (06/12/2026) */
 .zone-carte { pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .8s; }
 .zone-carte.efface { opacity: 0; }
-.zone-carte .dessous { stroke: #0b1015; stroke-width: 5.5; opacity: .65; }
-.zone-carte .dessus { stroke: #fff; stroke-width: 2.2; }
+.zone-carte .ombre { fill: #0b1015; opacity: .55; }
 .reperes { pointer-events: none; }
 .reperes circle { fill: none; stroke: #ffb27a; stroke-width: 2.2; }
 .reperes text { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: #ffd9bd; paint-order: stroke; stroke: #1f242b; stroke-width: 3.5px; stroke-linejoin: round; }

@@ -318,7 +318,7 @@ export class Enjeux {
         this.gZone.classList.remove("efface");
         this.globe.rendre();
       }, 800);
-    }, 4000);
+    }, 2500);
   }
 
   dessinsDe(e) {
@@ -536,8 +536,13 @@ export class Enjeux {
         if (d.traits.length) this.gAires.append(svg("path", { class: "trait", stroke: def.couleur, d: d.traits.map((pts) => traceLigne(pts, rp, g)).join("") }));
       } else if (def.sorte === "grille") {
         // une carte des seules terres : ses chemins dans un groupe découpé une seule fois aux terres
-        const dans = def.surMer ? this.gMer
+        const hote = def.surMer ? this.gMer
           : def.surTerre ? this.gAires.appendChild(svg("g", { "clip-path": `url(#${this.d.id}-terres)` })) : this.gAires;
+        // les bords des cases adoucis par un léger flou, d'environ une demi-case (demande de l'auteur, 06/12/2026 : « les
+        // gros pixels ») ; dans le groupe découpé aux terres, la côte reste nette
+        const flou = `${this.d.id}-lisse-${c}`, ecart = Math.max(0.6, R1(g.r * d.u * D * 0.5));
+        hote.append(svg("filter", { id: flou, x: "-5%", y: "-5%", width: "110%", height: "110%" }, svg("feGaussianBlur", { stdDeviation: ecart })));
+        const dans = hote.appendChild(svg("g", { filter: `url(#${flou})` }));
         traceCases(d, rp, g, def.classes.length, 6).forEach((s, i) => {
           if (s) dans.append(svg("path", { class: "case", fill: def.classes[i].couleur, opacity: op * (def.classes[i].opacite ?? 1), d: s }));
         });
@@ -555,11 +560,22 @@ export class Enjeux {
         });
       }
     }
-    // un trait clair sur un trait sombre : lisible sur toutes les cartes
+    // un projecteur plutôt qu'un cercle (demande de l'auteur, 06/12/2026) : le globe s'assombrit, sauf les zones, aux
+    // bords adoucis ; dessiné seulement quand chaque zone est entière sur la face visible (pas pendant le début du vol)
     this.gZone.replaceChildren();
     if (this.zones) {
-      const d = this.zones.map((z) => traceLigne(cercle(z), rp, g)).join("");
-      this.gZone.append(svg("path", { class: "dessous", d }), svg("path", { class: "dessus", d }));
+      const pts = this.zones.map((z) => cercle(z));
+      const vues = pts.every((p) => p.every(([lon, lat]) => projeter(lon, lat, rp).z >= 0.02));
+      if (vues) {
+        const trous = pts.map((p) => traceLigne(p, rp, g) + "Z").join("");
+        this.gZone.append(
+          svg("defs", {},
+            svg("filter", { id: "zone-flou", x: "-20%", y: "-20%", width: "140%", height: "140%" }, svg("feGaussianBlur", { stdDeviation: R1(g.r * 0.03) })),
+            svg("mask", { id: "zone-masque", maskUnits: "userSpaceOnUse" },
+              svg("circle", { cx: g.cx, cy: g.cy, r: g.r, fill: "#fff" }),
+              svg("path", { d: trous, fill: "#000", filter: "url(#zone-flou)" }))),
+          svg("circle", { class: "ombre", cx: g.cx, cy: g.cy, r: g.r, mask: "url(#zone-masque)" }));
+      }
     }
     this.gReperes.replaceChildren();
     if (this.actifs.includes("reperes") && this.choix) for (const m of this.choix.reperes || []) {

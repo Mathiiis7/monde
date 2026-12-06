@@ -212,25 +212,20 @@ html.en-panneau .f-change { background: var(--fond); }
 .f-change .f-rangee { margin: 0 0 8px; }
 .f-change .f-rangee:last-child { margin-bottom: 0; }
 
-/* Un exemple, « Par exemple ». Fenêtre ou panneau étroits : sous son paragraphe, en retrait (dans la page, il est placé
-   avant lui), avec le même trait fin au-dessus que dans la marge, sans fond, pour ne pas ressembler à l'encadré
-   « Et concrètement » (vu par l'auteur, 06/12/2026). */
-.f-bloc { display: flex; flex-direction: column; }
-.f-bloc > .f-exemple { order: 1; }
-.f-exemple { display: block; margin: 0 0 16px 22px; padding: 7px 0 0; border-top: 1px solid var(--filet); font-size: 14px; line-height: 1.55; color: var(--encre-2); }
+/* Un exemple, « Par exemple » : toujours dans la marge de droite, en face de son paragraphe (ou de sa phrase : fiche.js
+   règle --decale), même dans le panneau de l'accueil (choix de l'auteur, 06/12/2026) ; la page s'élargit à droite pour
+   lui faire place. Dans la page, il est placé avant son paragraphe. */
+.avec-marge .f-page { padding-right: 302px; }
+.f-exemple { float: right; clear: right; width: 230px; margin: calc(var(--decale, 0px) + 5px) -270px 14px 0; padding: 7px 0 0; border-top: 1px solid var(--filet); font-size: 14px; line-height: 1.55; color: var(--encre-2); }
 .f-exemple .f-phrase { color: #c3cad1; }
 .f-exemple-titre { display: block; font-size: 12.5px; font-weight: 600; color: var(--encre-2); margin-bottom: 2px; }
-/* Fenêtre large, ou panneau de l'accueil assez large (une grande fenêtre) : dans la marge de droite, en face de son
-   paragraphe (ou de sa phrase : fiche.js règle --decale) ; la page s'élargit à droite pour lui faire place */
-@media (min-width: 1100px) {
-  html:not(.en-panneau) .avec-marge .f-page { padding-right: 302px; }
-  html:not(.en-panneau) .f-bloc { display: block; }
-  html:not(.en-panneau) .f-exemple { float: right; clear: right; width: 230px; margin: calc(var(--decale, 0px) + 5px) -270px 14px 0; }
-}
+/* le panneau : une marge un peu plus étroite tant qu'il est étroit (fenêtre de 1 280 à 1 700 pixels), pour garder au
+   texte une largeur lisible */
+html.en-panneau .avec-marge .f-page { padding-right: 262px; }
+html.en-panneau .f-exemple { width: 190px; margin-right: -222px; }
 @media (min-width: 960px) {
   html.en-panneau .avec-marge .f-page { padding-right: 322px; }
-  html.en-panneau .f-bloc { display: block; }
-  html.en-panneau .f-exemple { float: right; clear: right; width: 230px; margin: calc(var(--decale, 0px) + 5px) -270px 14px 0; }
+  html.en-panneau .f-exemple { width: 230px; margin-right: -270px; }
 }
 
 /* Écouter la fiche (06/12/2026) : sous le chapeau, un bouton discret ; le petit triangle devient deux barres pendant la
