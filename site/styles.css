@@ -108,6 +108,14 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .partie.ecrite:hover { border-color: var(--choix); }
 .partie .image { flex: 1; margin: 8px 0; display: flex; align-items: center; justify-content: center; min-height: 0; }   /* l'image de la partie, au centre de sa case */
 .partie.ecrite .compte { color: var(--encre); }
+/* L'écran « Les grandes questions » (questions.js, 06/12/2026) : un titre, une phrase, un bouton par fiche ; le bloc glisse à gauche quand une fiche s'ouvre */
+.questions-ecran { position: absolute; left: 340px; top: 150px; width: 600px; transition: transform .45s cubic-bezier(.45,0,.25,1); }
+.questions-ecran h1 { font-family: var(--titre); font-weight: 500; font-size: 56px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+.questions-ecran .phrase { margin: 16px 0 0; font-size: 20px; line-height: 1.4; color: var(--encre-2); }
+.questions-ecran ul { list-style: none; margin: 44px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.question { box-sizing: border-box; width: 100%; text-align: left; font-size: 22px; line-height: 1.25; color: var(--encre); background: var(--surface); border: 1px solid #5a5340; border-radius: 10px; padding: 18px 22px; cursor: pointer; transition: border-color .15s; }
+.question:hover { border-color: var(--choix); }
+@media (prefers-reduced-motion: reduce) { .questions-ecran { transition: none; } }
 /* le vieux livre en petit : une image du dessin de 300 x 400, réduite en lissant (sommaire.js) */
 .petit-livre { flex: none; display: block; width: 81px; height: 108px; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .35)); transition: transform .2s; }
 /* les autres parties : leur palier en petit (site/dessins/sommaire/, outils/site/faire-vignettes.mjs), un peu éteint tant qu'elles n'ont pas de fiche */

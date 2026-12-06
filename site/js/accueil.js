@@ -7,6 +7,7 @@ import { Globe } from "./globe.js";
 import { Plan } from "./plan.js";
 import { Livre } from "./livre.js";
 import { Sommaire } from "./sommaire.js";
+import { Questions } from "./questions.js";
 import { el, boutonFermer, calme, VERSION } from "./outils.js";
 
 const BASE = new URL("../", import.meta.url);
@@ -28,6 +29,8 @@ class Accueil {
   async demarrer() {
     this.reglages = await charger("donnees/paliers.json");
     this.ordre = this.reglages.ordre;
+    // les échelles de la réglette et du zoom : « Les grandes questions » n'en est pas une, elle s'ouvre depuis le sommaire (06/12/2026)
+    this.echelles = this.ordre.filter((id) => this.reglages.paliers[id].type !== "questions");
     // Les sujets montrés : ceux d'index.html qui ne sont pas marqués hidden (une fiche à la fois, demande du 24/11/2026) ;
     // index.html?tout les montre tous (pour les essais).
     this.tout = new URLSearchParams(location.search).has("tout");
@@ -133,14 +136,14 @@ class Accueil {
     // Plus de « ? » (26/11/2026 : le lexique était vide, « Comment Monde est fait » n'est plus tenu à jour) ; les
     // mentions légales sont en bas du sommaire.
     if (this.tout) S.append(el("nav", { class: "cap", "aria-label": "À toutes les échelles", style: "right:24px" },
-      ["Les grandes questions", "Les modèles et leurs noms"].map((p) => el("button", { texte: p, onclick: (ev) => this.ouvrirPage(p, ev.currentTarget) }))));
+      ["Les modèles et leurs noms"].map((p) => el("button", { texte: p, onclick: (ev) => this.ouvrirPage(p, ev.currentTarget) }))));
     // « Sommaire » en haut à gauche de chaque écran, sauf du sommaire lui-même (demande du 26/11/2026)
     this.bSommaire = el("a", { class: "capbtn", href: "#" + this.ordre[0], texte: "Sommaire", style: "left:24px;right:auto" });
     this.bListe = el("button", { class: "capbtn", style: "left:150px;right:auto", "aria-expanded": "false", onclick: () => (this.pan ? this.fermerPanneaux() : this.ouvrirListe()) });
     S.append(this.bSommaire, this.bListe);
     // repliée, la réglette ne montre que le nom du palier : un clic dessus la déplie (pas le survol, qui déplaçait + et −
     // sous la souris, 26/11/2026) ; dépliée, un clic sur un palier y mène et la replie
-    this.rail = this.ordre.map((id) => el("a", { class: "st", href: "#" + id, onclick: (ev) => {
+    this.rail = this.echelles.map((id) => el("a", { class: "st", href: "#" + id, onclick: (ev) => {
       if (this.ech.classList.contains("deplie")) { this.deplier(false); return; }
       ev.preventDefault();
       this.deplier(true);
@@ -162,8 +165,8 @@ class Accueil {
 
 
   pas(sens) {
-    const i = this.ordre.indexOf(this.actuel) + sens;
-    if (i >= 0 && i < this.ordre.length) this.aller(this.ordre[i]);
+    const i = this.echelles.indexOf(this.actuel) + sens;
+    if (i >= 0 && i < this.echelles.length) this.aller(this.echelles[i]);
   }
 
   // Le palier vient de l'adresse (#histoire, #planete…) : le bouton « retour » du navigateur remonte d'un palier ; sans
@@ -193,7 +196,7 @@ class Accueil {
     let attente = setTimeout(() => { attente = el("p", { class: "chargement", texte: "Chargement…" }); this.scene.append(attente); }, 200);
     let donnees;
     try {
-      donnees = cfg.type === "livre" || cfg.type === "sommaire" ? {}   // le livre et le sommaire n'ont rien à charger
+      donnees = cfg.type === "livre" || cfg.type === "sommaire" || cfg.type === "questions" ? {}   // le livre, le sommaire et les grandes questions n'ont rien à charger
         : cfg.type === "plan"
         ? { dessin: await charger("dessins/" + cfg.dessin, true), lieux: await charger("donnees/" + cfg.lieux) }
         : await charger("donnees/" + cfg.donnees);
@@ -227,7 +230,7 @@ class Accueil {
     };
     const ancien = this.objet, ancienne = this.couche;
     // d'un globe à un globe : le nouveau part de l'image exacte de l'ancien et vole jusqu'à la sienne (un vrai zoom)
-    const Classe = { plan: Plan, livre: Livre, sommaire: Sommaire }[cfg.type] || Globe;
+    const Classe = { plan: Plan, livre: Livre, sommaire: Sommaire, questions: Questions }[cfg.type] || Globe;
     // (le livre ouvert sur sa dernière page, la Terre d'aujourd'hui, donne aussi un point de départ : le globe part du
     // dessin ; sinon il n'en donne pas, 26/11/2026)
     // (vers ou depuis la carte à plat des États, 26/11/2026 : pas de vol, on plonge)
@@ -306,7 +309,7 @@ class Accueil {
   }
 
   majCadre() {
-    const i = this.ordre.indexOf(this.actuel);
+    const i = this.echelles.indexOf(this.actuel);
     this.ech.classList.remove("deplie");                              // un nouveau palier replie la réglette
     this.rail.forEach((a, k) => {
       a.className = "st" + (k === i ? " on" : "");
@@ -316,7 +319,8 @@ class Accueil {
     this.bMoins.disabled = i === 0;
     // sur le sommaire, ses cases mènent partout : pas de réglette (26/11/2026)
     this.ech.hidden = this.bSommaire.hidden = this.reglages.paliers[this.actuel].type === "sommaire";
-    this.bPlus.disabled = i === this.ordre.length - 1;
+    this.ech.hidden = this.ech.hidden || i < 0;   // l'écran des grandes questions : pas de réglette
+    this.bPlus.disabled = i === this.echelles.length - 1;
     const n = (this.listes[this.actuel] || []).length;   // le sommaire n'a pas de liste
     this.bListe.hidden = !this.tout || n === 0;                       // seulement pour les essais (?tout)
     this.bListe.textContent = n === 1 ? "1 sujet en liste" : `Les ${n} sujets en liste`;
