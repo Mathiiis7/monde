@@ -63,7 +63,7 @@ const VOLCAN =
   '<path class="d-bord" d="M-22 0 L-7 -24 Q0 -27 7 -24 L22 0"></path>';
 
 // Les cinq grands groupes de climats de la carte de Beck et al. (2018), dans l'ordre de climats.json (1 à 5) : [couleur, nom]
-const ZONES = [["#2e9d62", "tropical"], ["#e3b341", "sec"], ["#8fbf4f", "tempéré"], ["#6f87d6", "froid"], ["#eef4fa", "polaire"]];
+const ZONES = [["#05884e", "tropical"], ["#de9222", "sec"], ["#aedc72", "tempéré"], ["#6f87d6", "froid"], ["#eef4fa", "polaire"]];
 const PAS_BANDES = 8;                               // degrés de longitude au plus d'un carreau (pour suivre la courbure du globe)
 const SOURCE_CLIMATS = 'Groupes de climats : carte de <a href="https://doi.org/10.1038/sdata.2018.214">Beck et al. (2018)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">licence CC BY 4.0</a>';
 

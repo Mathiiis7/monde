@@ -13,6 +13,8 @@ const dansPanneau = racine.classList.contains("en-panneau") && window.parent !==
 const phraseDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-phrase") : null;
 // un renvoi vers une autre fiche, dans une phrase (03/12/2026) : un vrai lien, qui n'ouvre pas le détail de la note
 const renvoiDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-renvoi") : null;
+// « Voir sur la carte » après une phrase (06/12/2026) : un vrai lien, qui n'ouvre pas le détail de la note
+const carteDe = (ev) => ev.target instanceof Element ? ev.target.closest(".f-carte") : null;
 let defileMoi = 0;  // quand fiche.js fait défiler lui-même, la bulle reste
 function basculer(phrase, x, y) {
   cacherBulle();
@@ -71,6 +73,16 @@ document.addEventListener("click", (ev) => {
     }
     return;
   }
+  const carte = carteDe(ev);
+  if (carte) {
+    cacherBulle();
+    // dans le panneau de l'accueil, la fiche reste ouverte et c'est la Terre à côté qui montre la carte (accueil.js)
+    if (dansPanneau && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
+      ev.preventDefault();
+      window.parent.postMessage({ type: "monde:carte", enjeu: carte.dataset.enjeu, zone: carte.dataset.zone }, location.origin);
+    }
+    return;
+  }
   const phrase = phraseDe(ev);
   if (String(getSelection())) return;  // on sélectionnait du texte : rien ne s'ouvre ni ne se ferme
   // un clic ailleurs que sur une phrase ou dans le détail ouvert le referme (demande du 05/12/2026)
@@ -81,7 +93,7 @@ document.addEventListener("click", (ev) => {
   if (ev.detail > 0) phrase.blur();
 });
 document.addEventListener("keydown", (ev) => {
-  if (renvoiDe(ev)) return;  // Entrée sur un renvoi suit le lien
+  if (renvoiDe(ev) || carteDe(ev)) return;  // Entrée sur un renvoi ou un lien de carte suit le lien
   const phrase = phraseDe(ev);
   if (phrase && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); basculer(phrase); }
 });
@@ -127,10 +139,10 @@ function montrerBulle(phrase, x, y) {
 }
 function cacherBulle() { if (bulle) bulle.hidden = true; }
 // mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement
-document.addEventListener("mousemove", (ev) => { const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi) montrerBulle(quoi, ev.clientX, ev.clientY); });
+document.addEventListener("mousemove", (ev) => { if (carteDe(ev)) return cacherBulle(); const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi) montrerBulle(quoi, ev.clientX, ev.clientY); });
 document.addEventListener("mouseout", (ev) => { const phrase = phraseDe(ev); if (phrase && !phrase.contains(ev.relatedTarget)) cacherBulle(); });
 // au clavier seulement (un clic donne aussi le focus à la phrase : la bulle est déjà là, sous la souris)
-document.addEventListener("focusin", (ev) => { const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi && quoi.matches(":focus-visible")) montrerBulle(quoi); });
+document.addEventListener("focusin", (ev) => { if (carteDe(ev)) return cacherBulle(); const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi && quoi.matches(":focus-visible")) montrerBulle(quoi); });
 document.addEventListener("focusout", (ev) => { if (bullePour === ev.target && !ev.target.matches(":hover")) cacherBulle(); });
 addEventListener("scroll", () => { if (performance.now() - defileMoi > 150) cacherBulle(); }, { passive: true });
 

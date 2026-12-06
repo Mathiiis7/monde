@@ -125,7 +125,11 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-renvoi { color: inherit; text-decoration: underline dotted var(--encre-2); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .f-renvoi:hover, .f-renvoi:focus-visible { text-decoration-style: solid; text-decoration-color: var(--encre); }
 .f-renvoi:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; border-radius: 2px; }
-.f-phrase:not(.actif, .cible):has(.f-renvoi:hover) { background: none; }
+.f-phrase:not(.actif, .cible):has(.f-renvoi:hover, .f-carte:hover) { background: none; }
+/* « Voir sur la carte » après une phrase (06/12/2026) : petit, souligné d'un trait plein (le renvoi est en pointillé) */
+.f-carte { font-size: .8em; white-space: nowrap; color: var(--encre-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.f-carte:hover, .f-carte:focus-visible { color: var(--encre); }
+.f-carte:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; border-radius: 2px; }
 .f-bulle.renvoi b { display: inline; color: var(--encre); margin: 0; }
 .f-bulle.renvoi span { display: block; }
 /* une affirmation qui n'est pas celle de la science, à part dans un encadré (demande du 25/11/2026) */

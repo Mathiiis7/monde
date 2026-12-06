@@ -72,6 +72,26 @@ function arc(a, b) {
   }
   return pts;
 }
+// « Voir sur la carte » d'une fiche (06/12/2026) : « lon,lat,rayon » en degrés, plusieurs zones séparées par « ; »
+function lireZones(texte) {
+  return String(texte || "").split(";").map((z) => z.split(",").map(Number))
+    .filter((z) => z.length === 3 && z.every(Number.isFinite) && Math.abs(z[1]) <= 90 && z[2] > 0 && z[2] < 90).slice(0, 4);
+}
+// le bord d'une zone : les points à r degrés de son centre
+function cercle([lon, lat, r]) {
+  const p = lat * D, d = r * D, pts = [];
+  for (let b = 0; b <= 360; b += 4) {
+    const q = Math.asin(Math.sin(p) * Math.cos(d) + Math.cos(p) * Math.sin(d) * Math.cos(b * D));
+    pts.push([lon + Math.atan2(Math.sin(b * D) * Math.sin(d) * Math.cos(p), Math.cos(d) - Math.sin(p) * Math.sin(q)) / D, q / D]);
+  }
+  return pts;
+}
+// le point vers lequel tourner le globe : le milieu des centres des zones
+function milieu(zones) {
+  let x = 0, y = 0, z = 0;
+  for (const [lon, lat] of zones) { x += Math.cos(lat * D) * Math.cos(lon * D); y += Math.cos(lat * D) * Math.sin(lon * D); z += Math.sin(lat * D); }
+  return [Math.atan2(y, x) / D, Math.atan2(z, Math.hypot(x, y)) / D];
+}
 // un point du globe : un rond, ou un triangle pointe en haut (un volcan), de rayon r en pixels
 function tracePoint(x, y, r, forme) {
   if (forme === "triangle") return `M${R1(x)} ${R1(y - r)}L${R1(x + r * 0.95)} ${R1(y + r * 0.7)}L${R1(x - r * 0.95)} ${R1(y + r * 0.7)}Z`;
@@ -233,8 +253,10 @@ export class Enjeux {
     // des côtes (posées par DessinsTerre.poserDevant, juste avant les terres ; demande de l'auteur, 05/12/2026)
     this.gMer = svg("g", { class: "calques-mer", "clip-path": `url(#${id}-vue)`, "aria-hidden": "true" });
     this.gReperes = svg("g", { class: "reperes", "aria-hidden": "true" });
+    this.gZone = svg("g", { class: "zone-carte", "aria-hidden": "true" });
     this.d.devant.unshift(this.gCalques);              // sous les dessins et sous les autres calques
     this.d.devant.push(this.gReperes);                 // les lieux nommés, par-dessus
+    this.d.devant.push(this.gZone);                    // la zone qu'une fiche entoure (montrerCarte)
     this.couche.classList.add("enjeux");
     // la nuit avance avec l'heure (15 degrés par heure) : redessinée chaque minute tant qu'elle est montrée
     clearInterval(this.minuteur);
@@ -263,12 +285,29 @@ export class Enjeux {
     this.notes(col);
     // arrivée depuis le lien « Voir sur la carte » d'une fiche : ?enjeu=<titre de l'entrée> la choisit comme un clic
     // (demande de l'auteur, 05/12/2026) ; un titre inconnu ne fait rien
-    const voulu = new URLSearchParams(location.search).get("enjeu");
-    const e = voulu && entrees.find((x) => x.titre === voulu || x.autreTitre === voulu);
-    if (e) requestAnimationFrame(() => requestAnimationFrame(() => this.choisir(e)));   // une fois l'écran posé
+    // « &zone= » : le lien d'une phrase, qui tourne aussi le globe et entoure l'endroit (06/12/2026)
+    const adresse = new URLSearchParams(location.search), voulu = adresse.get("enjeu");
+    const zone = adresse.get("zone");
+    if (voulu) requestAnimationFrame(() => requestAnimationFrame(() => this.montrerCarte(voulu, zone)));   // une fois l'écran posé
+    // la zone ne sert qu'à l'arrivée : retirée de l'adresse, le trait ne revient pas quand on repasse sur « La Terre »
+    if (zone) { adresse.delete("zone"); history.replaceState(history.state, "", `?${adresse}${location.hash}`); }
     // les légendes de l'entrée choisie : en bas à gauche, comme celles des climats et des courants avant (choix de l'auteur, 05/12/2026)
     this.legendes = el("div", { class: "legendes-globe", hidden: true });
     this.couche.append(col, this.legendes);
+  }
+
+  // L'entrée de la colonne de ce titre, choisie ; avec des zones, le globe tourné vers elles et un trait autour de
+  // chacune, sans étiquette, jusqu'à ce qu'on choisisse autre chose. Un titre inconnu ne fait rien.
+  montrerCarte(titre, zone) {
+    const e = this.entrees.find((x) => x.titre === titre || x.autreTitre === titre);
+    if (!e) return;
+    if (this.choix !== e) this.choisir(e);             // (choisir une entrée déjà choisie la refermerait)
+    const zones = lireZones(zone);
+    if (!zones.length) return;
+    this.zones = zones;
+    this.cle = null;
+    this.globe.allerVers(...milieu(zones));
+    this.globe.rendre();
   }
 
   dessinsDe(e) {
@@ -326,7 +365,7 @@ export class Enjeux {
     this.legendes.replaceChildren();
     this.legendes.hidden = true;
     for (const c of [...this.couche.classList]) if (c.startsWith("voir-") || c.startsWith("calque-")) this.couche.classList.remove(c);
-    this.choix = null; this.actifs = [];
+    this.choix = null; this.actifs = []; this.zones = null;
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
     this.globe.roulisVise = 0;
     this.globe.lacher();
@@ -354,9 +393,16 @@ export class Enjeux {
     const coller = (h) => h.replace(/(\d) (\d{3})/g, "$1 $2").replace(/(<span class="pastille[^"]*"[^>]*><\/span>)([^<;]{1,45}?)(?=\s*<span class="pastille|\s*;|$)/g, '<span class="cle">$1$2</span>');
     // ce que montre la carte, puis sa source sur une ligne à part (enjeux.json, « legende » et « source », 05/12/2026)
     // et, repliées dessous, les limites de la carte : comment c'est mesuré, ce qu'elle ne dit pas (« limites », 05/12/2026)
+    // un titre court, puis l'explication, puis les valeurs en colonne, une par ligne (mise en page A choisie par l'auteur, 06/12/2026)
+    const valeurs = (h) => el("ul", { class: "valeurs" }, ...h.replace(/(\d) (\d{3})/g, "$1 $2").split(/(?=<span class="pastille)/)
+      .map((v) => v.trim()).filter(Boolean).map((v) => el("li", { html: v })));
     this.legendes.replaceChildren(...legendes.map((c) => el("p", {},
-      el("span", { class: "dit", html: coller(c.legende) }), c.source ? el("span", { class: "source", html: c.source }) : null,
-      c.limites ? el("details", { class: "limites" }, el("summary", { texte: "Comment c'est mesuré" }), el("span", { texte: c.limites })) : null)));
+      c.titre ? el("span", { class: "titre", texte: c.titre }) : null,
+      c.explication ? el("span", { class: "expl", texte: c.explication }) : null,
+      c.titre ? valeurs(c.legende) : el("span", { class: "dit", html: coller(c.legende) }),
+      // la source et « Comment c'est mesuré » sur la même ligne, pour que les légendes empilées ne montent pas jusqu'au zoom
+      el("span", { class: "pied" }, c.source ? el("span", { class: "source", html: c.source }) : null,
+        c.limites ? el("details", { class: "limites" }, el("summary", { texte: "Comment c'est mesuré" }), el("span", { texte: c.limites })) : null))));
     this.legendes.hidden = !legendes.length;
   }
 
@@ -489,6 +535,12 @@ export class Enjeux {
           if (x) this.gAires.append(svg("path", { class: "point", fill: def.classes[k].couleur, opacity: op, d: x }));
         });
       }
+    }
+    // un trait clair sur un trait sombre : lisible sur toutes les cartes
+    this.gZone.replaceChildren();
+    if (this.zones) {
+      const d = this.zones.map((z) => traceLigne(cercle(z), rp, g)).join("");
+      this.gZone.append(svg("path", { class: "dessous", d }), svg("path", { class: "dessus", d }));
     }
     this.gReperes.replaceChildren();
     if (this.actifs.includes("reperes") && this.choix) for (const m of this.choix.reperes || []) {

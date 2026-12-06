@@ -60,6 +60,19 @@ class Accueil {
       if (ev.data === "monde:fermer-fiche") this.fermerLecteur();
       // la fiche a changé d'étape : le livre ouvert tourne la page (livre.js)
       else if (ev.data && ev.data.type === "monde:etape" && this.lecteur && this.objet && this.objet.etape) this.objet.etape(ev.data.k, ev.data.anime);
+      // « Voir sur la carte » après une phrase, cliqué dans le panneau (06/12/2026) : la Terre à côté montre la carte ;
+      // sur un autre écran que « La Terre », on y va
+      else if (ev.data && ev.data.type === "monde:carte" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
+        const { enjeu, zone } = ev.data, enjeux = this.actuel === "planete" && this.objet.dessins && this.objet.dessins.enjeux;
+        if (enjeux) enjeux.montrerCarte(String(enjeu), String(zone));
+        else {
+          const u = new URL(location.href);
+          u.searchParams.set("enjeu", enjeu);
+          u.searchParams.set("zone", zone);
+          u.hash = "planete";
+          location.href = u.href;
+        }
+      }
       // un renvoi vers une autre fiche, cliqué dans le panneau (03/12/2026) : l'autre fiche s'ouvre à sa place, à la
       // phrase visée ; seulement une fiche publiée de l'accueil, et seulement depuis le panneau
       else if (ev.data && ev.data.type === "monde:ouvrir-fiche" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
