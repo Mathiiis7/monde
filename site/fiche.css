@@ -19,6 +19,7 @@ html.en-panneau .f-barre { display: none; }
 html.en-panneau, html.en-panneau body { background: var(--surface); }
 /* une barre de défilement fine et discrète, à côté de laquelle la croix du panneau se place sans la toucher */
 html.en-panneau { scrollbar-width: thin; scrollbar-color: #4a535e transparent; }
+html.en-panneau.piste-humains { scrollbar-color: #4a535e var(--releve); }
 html.en-panneau .f-detail, html.en-panneau .f-source { background: var(--releve); }
 html.en-panneau .f-page { padding: 24px 52px 0 32px; }
 html.en-panneau .f-texte { padding-bottom: 60px; }

@@ -348,3 +348,14 @@ if (ecouter) {
     if (son.paused) son.play(); else son.pause();
   });
 }
+
+// ---- Dans le panneau de l'accueil, la barre de défilement est fine et sans fond : on y voit le fond de la page. La
+// partie « Ce que les humains y changent » a un fond plus clair qui ne passe pas sous la barre (06/12/2026, remarque de
+// Mathis) : quand elle occupe le bas de l'écran, la barre prend sa couleur (classe piste-humains, fiche.css).
+const zoneHumains = document.querySelector(".f-humains");
+if (dansPanneau && zoneHumains) {
+  const piste = () => racine.classList.toggle("piste-humains", zoneHumains.getBoundingClientRect().top < innerHeight / 2);
+  addEventListener("scroll", piste, { passive: true });
+  addEventListener("resize", piste);
+  piste();
+}
