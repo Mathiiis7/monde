@@ -199,6 +199,9 @@ class Accueil {
         : await charger("donnees/" + cfg.donnees);
       // l'écran « La Terre » par enjeux (04/12/2026) : la colonne et ses textes (terre-enjeux.js)
       if (cfg.enjeux) donnees = { terres: donnees, enjeux: await charger("donnees/" + cfg.enjeux) };
+      // les dessins de « La Terre » (terre-dessins.js et terre-enjeux.js, 38 Ko compressés) : chargés pour ce seul
+      // écran, plus dans le socle de la première page (06/12/2026, le socle dépassait son budget de 85 Ko)
+      if (cfg.dessins) this.DessinsTerre = (await import("./terre-dessins.js")).DessinsTerre;
       if (cfg.decoupage) {
         const [regions, departements] = await Promise.all([charger("donnees/" + cfg.decoupage.regions), charger("donnees/" + cfg.decoupage.departements)]);
         donnees = { ...donnees, decoupage: { regions, departements } };
@@ -216,7 +219,7 @@ class Accueil {
     const couche = el("div", { class: "couche", "data-palier": id });
     this.scene.prepend(couche);
     const appli = {
-      depart, territoires: this.reglages.territoires, visible: (nom) => this.visibles.has(nom),
+      DessinsTerre: this.DessinsTerre, depart, territoires: this.reglages.territoires, visible: (nom) => this.visibles.has(nom),
       ouvrirSujet: (nom) => this.ouvrirSujet(nom), ouvrirListe: () => this.ouvrirListe(), charger: (c) => charger(c),
       aller: (vers, dep) => this.aller(vers, dep), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages,
       // l'adresse de la page d'une fiche publiée (le lien d'un dessin), les marges entre le cadre et la fenêtre
@@ -236,6 +239,9 @@ class Accueil {
     const objet = new Classe(couche, cfgVu, donneesVues, appli);
     this.objet = objet; this.couche = couche;
     this.transition(ancienne, ancien, couche, this.ordre.indexOf(id) > this.ordre.indexOf(avant), vol);
+    // une fois le premier écran posé, les dessins de « La Terre » se téléchargent en avance : l'écran s'ouvre aussi vite
+    // qu'avant (06/12/2026)
+    if (!this.dessinsEnAvance) { this.dessinsEnAvance = true; setTimeout(() => import("./terre-dessins.js").catch(() => {}), 1500); }
   }
 
   // Les réglages d'un palier, sans ce qui mène à un sujet caché : sujets en orbite, repères, liens de « Ceux qui

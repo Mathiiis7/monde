@@ -4,7 +4,8 @@
 // Sauf « Les États », à plat depuis le 26/11/2026 (demande de l'auteur, « une carte à plat comme France et Europe ») :
 // la projection Equal Earth, qui garde les vraies surfaces (les formes s'étirent vers les bords) ; voir aPlat().
 import { el, svg, boutonFermer, borne, calme, repere } from "./outils.js";
-import { DessinsTerre } from "./terre-dessins.js";   // le Soleil, la Lune et le volcan de « La Terre » (30/11/2026)
+// les dessins de « La Terre » (terre-dessins.js) : chargés par l'accueil pour ce seul écran et passés dans
+// appli.DessinsTerre (06/12/2026), pour ne plus peser sur la première page
 
 const D = Math.PI / 180;
 
@@ -287,7 +288,7 @@ export class Globe {
     this.carte.append(defs);
     // « La Terre » : le Soleil et la Lune derrière le globe, le volcan et les plaques devant (terre-dessins.js)
     if (this.planete && this.cfg.dessins && (this.cfg.dessins.ciel || this.cfg.dessins.volcan || this.cfg.dessins.air || this.cfg.dessins.climat || this.cfg.dessins.ocean || this.cfg.dessins.cycles || this.cfg.dessins.sols || this.cfg.dessins.risques || this.cfg.dessins.vivant || this.cfg.dessins.evolution || this.cfg.dessins.ecosystemes || this.cfg.dessins.forets || this.cfg.dessins.microbes)) {
-      this.dessins = new DessinsTerre(this, this.cfg.dessins, this.appli);
+      this.dessins = new this.appli.DessinsTerre(this, this.cfg.dessins, this.appli);
       this.dessins.construire(this.carte, defs, defs);
     }
     if (this.plat) {
