@@ -65,7 +65,9 @@ document.addEventListener("click", (ev) => {
     if (dansPanneau && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
       ev.preventDefault();
       const u = new URL(renvoi.href);
-      window.parent.postMessage({ type: "monde:ouvrir-fiche", page: u.pathname, cible: u.hash.slice(1) }, location.origin);
+      // depuis : la phrase qui porte le lien, pour y revenir (Mathis, 06/12/2026)
+      const depuis = renvoi.closest(".f-phrase[id]");
+      window.parent.postMessage({ type: "monde:ouvrir-fiche", page: u.pathname, cible: u.hash.slice(1), depuis: depuis ? depuis.id : "" }, location.origin);
     }
     return;
   }
@@ -288,10 +290,19 @@ function cibler() {
   const lacher = () => { if (document.activeElement === s) s.blur(); };
   lacher();
   if (document.readyState !== "complete") addEventListener("load", () => setTimeout(lacher, 0), { once: true });
-  clearTimeout(s.minuteur);
+  // la phrase visée reste mise en avant jusqu'au premier clic ou à la première touche du lecteur (Mathis, 06/12/2026 :
+  // surlignée 3 secondes en jaune pâle, on ne voyait pas de quel passage parlait le lien) ; et la page se recentre sur
+  // elle une fois les polices chargées, qui la décalaient
   s.classList.remove("fin-cible");
   s.classList.add("cible");
-  s.minuteur = setTimeout(() => { s.classList.add("fin-cible"); s.classList.remove("cible"); }, 3000);
+  const recentrer = () => { if (s.classList.contains("cible") && !(avecHorloge && etape)) s.scrollIntoView({ block: "center" }); };
+  if (document.fonts) document.fonts.ready.then(recentrer);
+  if (document.readyState !== "complete") addEventListener("load", recentrer, { once: true });
+  const finir = () => {
+    s.classList.add("fin-cible"); s.classList.remove("cible");
+    removeEventListener("pointerdown", finir, true); removeEventListener("keydown", finir, true);
+  };
+  addEventListener("pointerdown", finir, true); addEventListener("keydown", finir, true);
 }
 
 if (avecHorloge) {

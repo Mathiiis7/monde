@@ -64,7 +64,22 @@ class Accueil {
       // phrase visée ; seulement une fiche publiée de l'accueil, et seulement depuis le panneau
       else if (ev.data && ev.data.type === "monde:ouvrir-fiche" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
         const page = Object.values(this.pages).find((p) => new URL(p, location.href).pathname === ev.data.page);
-        if (page) this.ouvrirLecteur(page, /^p-\w+$/.test(ev.data.cible) ? ev.data.cible : "");
+        if (page) {
+          // la fiche d'où l'on part, et où on en était, pour pouvoir y revenir (Mathis, 06/12/2026)
+          const cadre = this.lecteur.querySelector("iframe");
+          let nom = "", defil = 0, ici = "";
+          try {
+            nom = cadre.contentDocument.title.replace(/ · Monde$/, "");
+            defil = cadre.contentWindow.scrollY;
+            ici = cadre.contentWindow.location.pathname;
+          } catch (err) { /* page d'ailleurs */ }
+          const avant = Object.values(this.pages).find((p) => new URL(p, location.href).pathname === ici);
+          const depuis = /^p-\w+$/.test(ev.data.depuis) ? ev.data.depuis : "";
+          const retours = avant ? [...this.retours, { page: avant, nom, defil, depuis }] : this.retours;
+          this.ouvrirLecteur(page, /^p-\w+$/.test(ev.data.cible) ? ev.data.cible : "");
+          this.retours = retours;
+          this.majRetour();
+        }
       }
     });
     this.jeton = 0;
@@ -318,6 +333,7 @@ class Accueil {
   // « panneau » (sans sa barre du haut). La croix, Échap ou un changement de palier le ferment.
   ouvrirLecteur(page, cible = "") {
     this.fermerPanneaux();
+    this.retours = [];
     const src = page + "?panneau" + (cible ? "#" + cible : "");  // cible : une phrase visée par un renvoi (#p-5b)
     if (this.lecteur) {
       this.lecteur.querySelector("iframe").src = src;
@@ -326,6 +342,10 @@ class Accueil {
         boutonFermer("Fermer la fiche", () => this.fermerLecteur()),
         el("iframe", { title: "Fiche", src }));
       document.body.append(this.lecteur);
+      // revenir à la fiche d'avant, après un renvoi (Mathis, 06/12/2026) : en haut à gauche du panneau, montré seulement
+      // quand on est arrivé par un renvoi
+      this.boutonRetour = el("button", { class: "retour-fiche", hidden: true, onclick: () => this.revenir() });
+      this.lecteur.append(this.boutonRetour);
       // la croix à 12 px de la barre de défilement de la fiche, comme du haut (sa largeur change selon le navigateur)
       const cadre = this.lecteur.querySelector("iframe"), croix = this.lecteur.querySelector(".fermer");
       cadre.addEventListener("load", () => {
@@ -333,6 +353,7 @@ class Accueil {
       });
       setTimeout(() => this.lecteur && this.lecteur.classList.add("ouvert"), 20);
     }
+    this.majRetour();
     this.objet.glisserVers(...this.placeLecteur());
     // la source des plaques passe à gauche, hors du panneau (styles.css) ; le palier sait quelle fiche est ouverte
     this.scene.classList.add("lit");
@@ -354,8 +375,31 @@ class Accueil {
     return [(gauche + droite) / 2, Math.max(120, r)];
   }
 
+  majRetour() {
+    if (!this.boutonRetour) return;
+    const r = (this.retours || []).at(-1);
+    this.boutonRetour.hidden = !r;
+    this.boutonRetour.textContent = r ? (r.nom ? `Revenir à « ${r.nom} »` : "Revenir à la fiche d'avant") : "";
+  }
+
+  // la fiche d'avant, rouverte sur la phrase qui portait le lien, mise en avant comme une phrase visée (sinon là où on
+  // en était)
+  revenir() {
+    const r = this.retours.pop();
+    if (!r || !this.lecteur) return;
+    const cadre = this.lecteur.querySelector("iframe");
+    if (!r.depuis) cadre.addEventListener("load", () => {
+      setTimeout(() => { try { cadre.contentWindow.scrollTo(0, r.defil); } catch (err) { /* page d'ailleurs */ } }, 300);
+    }, { once: true });
+    cadre.src = r.page + "?panneau" + (r.depuis ? "#" + r.depuis : "");
+    if (this.objet.suivreLecteur) this.objet.suivreLecteur(r.page);
+    this.majRetour();
+    cadre.focus();
+  }
+
   fermerLecteur() {
     if (!this.lecteur) return false;
+    this.retours = [];
     this.lecteur.remove();
     this.lecteur = null;
     this.scene.classList.remove("lit");

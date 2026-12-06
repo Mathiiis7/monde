@@ -89,6 +89,9 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .lecteur iframe { display: block; width: 100%; height: 100%; border: 0; }
 .lecteur .fermer { top: 12px; right: 23px; width: 28px; height: 28px; z-index: 1; background: var(--releve); border-radius: 8px; box-shadow: var(--ombre); color: var(--encre); }
 .lecteur .fermer svg { width: 13px; height: 13px; }
+/* revenir à la fiche d'avant, après un renvoi (Mathis, 06/12/2026) : en haut à gauche du panneau, comme la croix à droite */
+.lecteur .retour-fiche { position: absolute; top: 12px; left: 16px; z-index: 1; min-height: 28px; padding: 0 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--releve); box-shadow: var(--ombre); color: var(--encre); font: inherit; font-size: 14px; cursor: pointer; }
+.lecteur .retour-fiche:hover { border-color: var(--choix); }
 @media (prefers-reduced-motion: reduce) { .lecteur { transition: none; } }
 
 /* Le sommaire, premier écran depuis le 26/11/2026 (sommaire.js ; maquette outils/maquette/accueil/sommaire.html) */

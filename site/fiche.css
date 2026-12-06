@@ -105,12 +105,14 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
    donne la note et pourquoi (fiche.js) ; au clic, le détail s'ouvre sous son paragraphe et elle reste surlignée.
    « clone » : sur une phrase de plusieurs lignes, chaque ligne a ses coins arrondis. */
 .f-phrase { border-radius: 3px; scroll-margin-top: 120px; transition: background .2s; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.f-phrase:hover, .f-phrase:focus-visible, .f-phrase.cible, .f-phrase.actif { background: rgb(242 215 126 / .14); }
+.f-phrase:hover, .f-phrase:focus-visible, .f-phrase.actif { background: rgb(242 215 126 / .14); }
+/* la phrase visée par un lien d'une autre fiche : nettement plus marquée, jusqu'au premier clic (Mathis, 06/12/2026) */
+.f-phrase.cible { background: rgb(242 215 126 / .32); box-shadow: 0 0 0 3px rgb(242 215 126 / .32); }
 .f-phrase:focus { outline: none; }
 /* au clavier, un contour net (audit du 30/11/2026 : celui d'1 px à moitié transparent se voyait à peine) */
 .f-phrase:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
-/* la phrase atteinte depuis la frise : surlignée 3 secondes, puis le surlignage s'efface doucement */
-.f-phrase.fin-cible { transition: background 1s; }
+/* la phrase visée, au premier clic : le surlignage s'efface doucement */
+.f-phrase.fin-cible { transition: background 1s, box-shadow 1s; }
 /* le passage qui compte le plus pour vivre sur Terre, en gras (01/12/2026) */
 .f-fort { font-weight: 650; }
 .f-bulle { position: fixed; z-index: 30; max-width: 300px; padding: 9px 12px; border-radius: 8px; background: var(--releve); border: 1px solid #4a535e; box-shadow: var(--ombre); font-size: 13px; line-height: 1.45; color: var(--encre-2); pointer-events: none; }
