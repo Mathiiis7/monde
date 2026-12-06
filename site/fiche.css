@@ -214,6 +214,15 @@ html.en-panneau .f-change { background: var(--fond); }
 .f-change .f-rangee { margin: 0 0 8px; }
 .f-change .f-rangee:last-child { margin-bottom: 0; }
 
+/* Les parties sur ce que font les humains et ce que ça entraîne (06/12/2026) : un fond plus clair qui les réunit, un
+   en-tête à silhouette ; dedans, les encadrés et le détail d'une note passent au plus sombre */
+.f-humains { margin: 36px -24px 28px; padding: 20px 24px 1px; border-radius: 14px; background: var(--surface); }
+html.en-panneau .f-humains { background: var(--releve); }
+.f-humains-tete { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: var(--choix); font-size: 14px; font-weight: 600; }
+.f-humains-icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.f-humains .f-change, .f-humains .f-nous, .f-humains .f-detail, .f-humains .f-source,
+html.en-panneau .f-humains .f-detail, html.en-panneau .f-humains .f-source { background: var(--fond); }
+
 /* Un exemple, « Par exemple » : sous son paragraphe, sur la largeur du texte, plus petit et en gris (choix de l'auteur,
    06/12/2026 : dans la marge de droite, il décalait la page ou sa partie). Dans la page, il est placé avant son
    paragraphe (faire-page-fiche.py) : « order » le fait passer dessous, et le détail d'une phrase du paragraphe, ouvert
