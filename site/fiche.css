@@ -99,7 +99,9 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-sources h2 { font-family: var(--titre); font-weight: 600; font-size: 28px; line-height: 1.2; }
 .f-texte p, .f-texte ul { margin: 0 0 14px; }
 .f-texte ul { padding-left: 22px; }
-.f-chapeau { color: var(--encre-2); font-size: 18px; }
+/* la phrase d'ouverture sous le titre n'est plus montrée (demande de l'auteur, 06/12/2026 : elle ne disait pas grand-chose) ;
+   elle reste dans la page pour les moteurs, comme la description */
+.f-chapeau { display: none; }
 .f-renvoi { color: var(--encre-2); }
 /* chaque phrase porte sa note (plus de rond après elle depuis le 26/11/2026) : au survol, elle se surligne et une bulle
    donne la note et pourquoi (fiche.js) ; au clic, le détail s'ouvre sous son paragraphe et elle reste surlignée.
