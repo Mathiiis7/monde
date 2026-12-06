@@ -146,25 +146,6 @@ document.addEventListener("focusin", (ev) => { if (carteDe(ev)) return cacherBul
 document.addEventListener("focusout", (ev) => { if (bullePour === ev.target && !ev.target.matches(":hover")) cacherBulle(); });
 addEventListener("scroll", () => { if (performance.now() - defileMoi > 150) cacherBulle(); }, { passive: true });
 
-// ---- Un exemple de la marge en face de sa phrase (structure par enjeux, 04/12/2026, méthode section 16, point 18) :
-// sans JavaScript, il est en face du début de son paragraphe ; ici, il descend jusqu'à la ligne où commence la phrase
-// qu'il éclaire (« e> @3b » dans le modèle de la fiche). Refait quand la fenêtre change de taille ou que les polices
-// arrivent (la ligne où tombe la phrase change avec elles).
-// Deux passes : le texte passe à gauche de l'exemple, donc la ligne où tombe la phrase dépend de sa place (06/12/2026).
-function placerExemples() { placerUneFois(); placerUneFois(); }
-function placerUneFois() {
-  for (const ex of document.querySelectorAll(".f-exemple[data-face]")) {
-    const phrase = document.getElementById(ex.dataset.face), p = ex.parentElement.querySelector(":scope > p");
-    const debut = phrase && p ? phrase.getClientRects()[0] : null;
-    ex.style.setProperty("--decale", debut ? Math.max(0, Math.round(debut.top - p.getBoundingClientRect().top)) + "px" : "0px");
-  }
-}
-if (document.querySelector(".f-exemple[data-face]")) {
-  placerExemples();
-  addEventListener("resize", placerExemples);
-  if (document.fonts) document.fonts.ready.then(placerExemples);
-}
-
 // ---- Le cadran : l'histoire de la Terre ramenée à 24 heures (une comparaison, que le titre « Si l'histoire de la Terre
 // tenait en une journée » annonce comme telle ; la ligne « Calcul de Monde » est retirée le 26/11/2026). Dessin du 26/11/2026
 // (maquette outils/maquette/horloge/directions.html, « Au trait, avec l'aiguille ») : un cercle fin, l'aiguille remplit
