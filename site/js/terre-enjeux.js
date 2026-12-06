@@ -308,6 +308,17 @@ export class Enjeux {
     this.cle = null;
     this.globe.allerVers(...milieu(zones));
     this.globe.rendre();
+    // le cercle s'efface seul au bout de quelques secondes (demande de l'auteur, 06/12/2026)
+    clearTimeout(this.minuteZone);
+    this.gZone.classList.remove("efface");
+    this.minuteZone = setTimeout(() => {
+      this.gZone.classList.add("efface");
+      this.minuteZone = setTimeout(() => {
+        this.zones = null; this.cle = null;
+        this.gZone.classList.remove("efface");
+        this.globe.rendre();
+      }, 800);
+    }, 4000);
   }
 
   dessinsDe(e) {
@@ -368,7 +379,7 @@ export class Enjeux {
     this.legendes.replaceChildren();
     this.legendes.hidden = true;
     for (const c of [...this.couche.classList]) if (c.startsWith("voir-") || c.startsWith("calque-")) this.couche.classList.remove(c);
-    this.choix = null; this.actifs = []; this.zones = null;
+    this.choix = null; this.actifs = []; this.zones = null; clearTimeout(this.minuteZone);
     this.d.majPlaques(); this.d.majClimat(); this.d.majCourants();
     this.globe.roulisVise = 0;
     this.globe.lacher();
@@ -406,9 +417,11 @@ export class Enjeux {
       c.titre ? el("span", { class: "titre", texte: c.titre }) : null,
       c.explication ? el("span", { class: "expl", texte: c.explication }) : null,
       c.titre ? valeurs(c.legende) : el("span", { class: "dit", html: coller(c.legende) }),
-      // la source et « Comment c'est mesuré » sur la même ligne, pour que les légendes empilées ne montent pas jusqu'au zoom
-      el("span", { class: "pied" }, c.source ? el("span", { class: "source", html: c.source }) : null,
-        c.limites ? el("details", { class: "limites" }, el("summary", { texte: "Comment c'est mesuré" }), el("span", { texte: c.limites })) : null))));
+      // la source et « Comment c'est mesuré » repliées ensemble, comme les sources des textes (demande de l'auteur,
+      // 06/12/2026 : « ça allègera ») ; avant, la source restait visible à côté du dépliant
+      c.source || c.limites ? el("details", { class: "limites" }, el("summary", { texte: c.limites ? "Source et mesure" : "Source" }),
+        c.source ? el("span", { class: "source", html: c.source }) : null,
+        c.limites ? el("span", { texte: c.limites }) : null) : null)));
     this.legendes.hidden = !legendes.length;
   }
 

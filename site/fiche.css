@@ -127,7 +127,12 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-renvoi:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; border-radius: 2px; }
 .f-phrase:not(.actif, .cible):has(.f-renvoi:hover, .f-carte:hover) { background: none; }
 /* « Voir sur la carte » après une phrase (06/12/2026) : petit, souligné d'un trait plein (le renvoi est en pointillé) */
-.f-carte { font-size: .8em; white-space: nowrap; color: var(--encre-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* « Voir sur la carte » : une petite carte pliée, les mots en bulle au survol (06/12/2026) */
+.f-carte { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px; vertical-align: -3px; border-radius: 4px; color: var(--encre-2); }
+.f-carte-icone { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.f-carte::after { content: "Voir sur la carte"; position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--releve); border: 1px solid #4a535e; color: var(--encre); font-size: 12.5px; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+.f-carte:hover::after, .f-carte:focus-visible::after { opacity: 1; }
+.f-carte:hover { background: var(--releve); }
 .f-carte:hover, .f-carte:focus-visible { color: var(--encre); }
 .f-carte:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; border-radius: 2px; }
 .f-bulle.renvoi b { display: inline; color: var(--encre); margin: 0; }
@@ -227,3 +232,13 @@ html.en-panneau .f-change { background: var(--fond); }
   html.en-panneau .f-bloc { display: block; }
   html.en-panneau .f-exemple { float: right; clear: right; width: 230px; margin: calc(var(--decale, 0px) + 5px) -270px 14px 0; }
 }
+
+/* Écouter la fiche (06/12/2026) : sous le chapeau, un bouton discret ; le petit triangle devient deux barres pendant la
+   lecture */
+.f-ecoute { margin: 14px 0 0; }
+.f-ecouter { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 12px; border: 1px solid var(--filet); border-radius: 999px; background: var(--releve); color: var(--encre); font: inherit; font-size: 14px; cursor: pointer; }
+.f-ecouter:hover { border-color: var(--encre-2); }
+.f-ecouter:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
+.f-ecouter::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+.f-ecouter.joue::before { width: 3px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: content-box; }
+.f-ecouter-duree { color: var(--encre-2); font-size: 13px; }

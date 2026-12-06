@@ -336,3 +336,32 @@ if (dansPanneau) {
     if (ev.origin === location.origin && ev.source === window.parent && ev.data && ev.data.type === "monde:fleche" && avecHorloge) allerA(ici + (ev.data.sens > 0 ? 1 : -1));
   });
 }
+
+// ---- Écouter la fiche (06/12/2026) : le texte lu par une voix de synthèse (outils/voix/faire-son-fiche.py). Le son ne
+// se télécharge qu'au premier clic ; le bouton passe de « Écouter » à « Pause » puis « Reprendre », et la durée
+// devient le temps restant.
+const ecouter = document.querySelector(".f-ecouter");
+if (ecouter) {
+  const mot = ecouter.querySelector(".f-ecouter-mot"), duree = ecouter.querySelector(".f-ecouter-duree");
+  let son = null;
+  const reste = () => {
+    if (!son || !isFinite(son.duration)) return;
+    const s = Math.max(0, Math.round(son.duration - son.currentTime));
+    duree.textContent = s >= 60 ? Math.round(s / 60) + " min" : s + " s";
+  };
+  const maj = () => {
+    const joue = son && !son.paused;
+    ecouter.classList.toggle("joue", !!joue);
+    mot.textContent = joue ? "Pause" : son && son.currentTime > 0 && !son.ended ? "Reprendre" : "Écouter la fiche";
+    reste();
+  };
+  ecouter.addEventListener("click", () => {
+    if (!son) {
+      son = new Audio(ecouter.dataset.son);
+      for (const t of ["play", "pause", "ended", "loadedmetadata"]) son.addEventListener(t, maj);
+      son.addEventListener("timeupdate", reste);
+      son.addEventListener("ended", () => { son.currentTime = 0; maj(); });
+    }
+    if (son.paused) son.play(); else son.pause();
+  });
+}
