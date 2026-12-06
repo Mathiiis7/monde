@@ -65,6 +65,34 @@ const VOLCAN =
 // Les cinq grands groupes de climats de la carte de Beck et al. (2018), dans l'ordre de climats.json (1 à 5) : [couleur, nom]
 const ZONES = [["#05884e", "tropical"], ["#de9222", "sec"], ["#aedc72", "tempéré"], ["#6f87d6", "froid"], ["#eef4fa", "polaire"]];
 const PAS_BANDES = 8;                               // degrés de longitude au plus d'un carreau (pour suivre la courbure du globe)
+// La carte des climats prolongée sur la mer de n cases (chaque case de mer prend le groupe d'une case voisine), pour
+// que le lissage des limites (filtre « lisse ») ne laisse pas de liseré le long des côtes : ce qui déborde sur la mer
+// est coupé par les terres du globe. Une copie : la carte chargée n'est pas modifiée.
+function etendreSurMer(c, n) {
+  const larg = c.lignes[0].reduce((s, v, j) => (j % 2 ? s + v : s), 0), nl = c.lignes.length;
+  let g = new Uint8Array(larg * nl);
+  c.lignes.forEach((suite, i) => {
+    let x = 0;
+    for (let j = 0; j < suite.length; j += 2) { g.fill(suite[j], i * larg + x, i * larg + x + suite[j + 1]); x += suite[j + 1]; }
+  });
+  for (let t = 0; t < n; t++) {
+    const h = g.slice();
+    for (let i = 0; i < nl; i++) for (let x = 0; x < larg; x++) {
+      if (g[i * larg + x]) continue;
+      const v = g[i * larg + (x + 1) % larg] || g[i * larg + (x + larg - 1) % larg] ||
+        (i > 0 && g[(i - 1) * larg + x]) || (i < nl - 1 && g[(i + 1) * larg + x]) || 0;
+      if (v) h[i * larg + x] = v;
+    }
+    g = h;
+  }
+  const lignes = [];
+  for (let i = 0; i < nl; i++) {
+    const suite = [];
+    for (let x = 0; x < larg;) { const v = g[i * larg + x]; let y = x; while (y < larg && g[i * larg + y] === v) y++; suite.push(v, y - x); x = y; }
+    lignes.push(suite);
+  }
+  return { u: c.u, lon0: c.lon0, lat0: c.lat0, lignes };
+}
 const SOURCE_CLIMATS = 'Groupes de climats : carte de <a href="https://doi.org/10.1038/sdata.2018.214">Beck et al. (2018)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">licence CC BY 4.0</a>';
 
 // Le thermomètre, planté dans le sol sur son point (0, 0 = le pied), dessiné pour Monde : même taille que le volcan.
@@ -631,15 +659,16 @@ export class DessinsTerre {
       const k = cfg.climat;
       // les limites entre groupes arrondies (demande de l'auteur, 06/12/2026 : en carreaux d'un demi-degré, elles
       // faisaient des escaliers, quand les côtes, découpées par les terres, restaient lisses) : chaque groupe est flouté
-      // puis recoupé à mi-hauteur, ce qui suit le milieu des marches ; une case seule, isolée, s'efface. Dessous, les
-      // mêmes carreaux sans lissage bouchent les fins liserés que le recoupage laisse aux côtes et là où trois groupes
-      // se touchent
+      // puis recoupé un peu sous la mi-hauteur, ce qui suit le milieu des marches (une case seule, isolée, s'efface) ;
+      // recoupé à 0,3 et non 0,5, deux groupes voisins se chevauchent un peu au lieu de laisser un liseré entre eux, même
+      // là où trois se touchent. Aux côtes, la carte est prolongée sur la mer (etendreSurMer) pour que le bord lissé
+      // tombe dans la mer, que les terres du globe coupent. Avant (06/12/2026), des carreaux sans lissage bouchaient
+      // ces liserés par-dessous, mais ils clignotaient quand le globe tournait (signalé par l'auteur)
       defs.insertAdjacentHTML("beforeend",
         `<filter id="${this.id}-lisse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur>` +
-        `<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 16 -7.5"></feColorMatrix></filter>`);
-      this.pFond = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur }));
+        `<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 16 -4.3"></feColorMatrix></filter>`);
       this.pZones = ZONES.map(([couleur]) => svg("path", { class: "case", fill: couleur, filter: `url(#${this.id}-lisse)` }));
-      this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pFond, ...this.pZones);   // découpé aux terres par majClimat
+      this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pZones);   // découpé aux terres par majClimat
       this.devant.unshift(this.climat);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
         svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
@@ -656,7 +685,7 @@ export class DessinsTerre {
       this.thermo.addEventListener("click", (ev) => { ev.preventDefault(); if (ev.detail === 0) this.ouvrirClimat(); });
       // les terres de la carte des climats : chargées tout de suite après le premier dessin (39 Ko, une dizaine compressés)
       this.appli.charger("donnees/" + k.donnees).then((c) => {
-        this.climats = c;
+        this.climats = etendreSurMer(c, 4);
         this.cleBandes = null;
         this.globe.rendre();
       }).catch((err) => console.error(err));
@@ -1526,7 +1555,7 @@ export class DessinsTerre {
   majBandes(rp, g) {
     // toujours à 0,5 degré, même quand le globe tourne (terre-enjeux.js, traceCases)
     const d = traceCases(this.climats, rp, g, ZONES.length, PAS_BANDES);
-    this.pZones.forEach((e, i) => { e.setAttribute("d", d[i]); this.pFond[i].setAttribute("d", d[i]); });
+    this.pZones.forEach((e, i) => e.setAttribute("d", d[i]));
   }
 
   // l'air suit le globe : la lueur jusqu'au bout du halo (r + 24), le contour et l'anneau qui attrape la souris au milieu
