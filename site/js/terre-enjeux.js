@@ -329,11 +329,14 @@ export class Enjeux {
     // la colonne défile jusqu'au texte choisi quand il dépasse en bas (les entrées du bas)
     const col = this.colonne, bas = e.detail.offsetTop + e.detail.offsetHeight + 12 - col.clientHeight;
     if (bas > col.scrollTop) col.scrollTop = Math.min(bas, e.bouton.offsetTop - 8);
-    for (const k of this.dessinsDe(e)) if (CLASSES[k]) this.couche.classList.add("voir-" + CLASSES[k]);
+    // une grande partie montre les dessins de ses entrées, sauf le Soleil : il n'apparaît qu'avec l'entrée qui le montre
+    // (demande de l'auteur, 06/12/2026, pour « Comment marche la planète »)
+    const dessins = e.entrees ? this.dessinsDe(e).filter((k) => k !== "ciel") : this.dessinsDe(e);
+    for (const k of dessins) if (CLASSES[k]) this.couche.classList.add("voir-" + CLASSES[k]);
     this.actifs = e.entrees ? [] : e.calques || [];
-    // dès que le Soleil est dessiné (une entrée qui le montre, ou la grande partie qui la contient), la nuit l'est aussi,
-    // en face de lui, et l'axe de la Terre penche comme en vrai (demande de l'auteur, 05/12/2026)
-    const soleil = this.dessinsDe(e).includes("ciel");
+    // dès que le Soleil est dessiné, la nuit l'est aussi, en face de lui, et l'axe de la Terre penche comme en vrai
+    // (demande de l'auteur, 05/12/2026)
+    const soleil = dessins.includes("ciel");
     if (soleil && !this.actifs.includes("nuit")) this.actifs = [...this.actifs, "nuit"];
     for (const c of this.actifs) {
       if (EXISTANTS[c]) this.couche.classList.add(EXISTANTS[c]);
@@ -376,9 +379,12 @@ export class Enjeux {
   // la phrase de l'enjeu, ses fiches, ce que montre le globe et ses sources
   remplir(e) {
     const det = e.detail;
+    // l'espace avant « : ! ? » et à l'intérieur des guillemets ne coupe pas la ligne : sinon les deux-points passent
+    // seuls en début de ligne (vu par l'auteur, 06/12/2026)
+    const phrase = e.phrase.replace(/ ([:!?»])/g, " $1").replace(/« /g, "« ");
     det.append(el("p", { class: "phrase" }, e.note
-      ? el("span", { class: "notee", tabindex: "0", role: "button", "aria-expanded": "false", texte: e.phrase })
-      : e.phrase));
+      ? el("span", { class: "notee", tabindex: "0", role: "button", "aria-expanded": "false", texte: phrase })
+      : phrase));
     const fiches = (e.fiches || []).filter((f) => this.appli.page(f));
     // un bouton par fiche, bien visible sous la phrase (avant le 06/12/2026, un petit lien « La fiche : … » qui se
     // voyait mal, demande de l'auteur) ; une seule fiche : « Lire la fiche », plusieurs : leur nom
