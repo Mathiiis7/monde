@@ -58,3 +58,7 @@ export function repere(lon, lat, roulis = 0) {
   const r = roulis * D, cr = Math.cos(r), sr = Math.sin(r);
   return { c, e: e.map((v, i) => cr * v + sr * n[i]), n: n.map((v, i) => cr * v - sr * e[i]) };
 }
+
+// le numéro de version du site (outils/site/estampiller.py), ajouté à l'adresse d'une fiche ouverte dans le panneau
+// pour que le navigateur ne serve pas une ancienne version gardée en mémoire (06/12/2026)
+export const VERSION = document.querySelector('meta[name="monde-version"]')?.content || "";

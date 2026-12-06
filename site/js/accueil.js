@@ -7,7 +7,7 @@ import { Globe } from "./globe.js";
 import { Plan } from "./plan.js";
 import { Livre } from "./livre.js";
 import { Sommaire } from "./sommaire.js";
-import { el, boutonFermer, calme } from "./outils.js";
+import { el, boutonFermer, calme, VERSION } from "./outils.js";
 
 const BASE = new URL("../", import.meta.url);
 const PART_LECTEUR = 0.56;                            // la part de l'écran que prend le panneau d'une fiche (styles.css : 56vw)
@@ -353,7 +353,7 @@ class Accueil {
   ouvrirLecteur(page, cible = "") {
     this.fermerPanneaux();
     this.retours = [];
-    const src = page + "?panneau" + (cible ? "#" + cible : "");  // cible : une phrase visée par un renvoi (#p-5b)
+    const src = page + "?panneau" + (VERSION ? "&v=" + VERSION : "") + (cible ? "#" + cible : "");  // cible : une phrase visée par un renvoi (#p-5b)
     if (this.lecteur) {
       this.lecteur.querySelector("iframe").src = src;
     } else {
@@ -410,7 +410,7 @@ class Accueil {
     if (!r.depuis) cadre.addEventListener("load", () => {
       setTimeout(() => { try { cadre.contentWindow.scrollTo(0, r.defil); } catch (err) { /* page d'ailleurs */ } }, 300);
     }, { once: true });
-    cadre.src = r.page + "?panneau" + (r.depuis ? "#" + r.depuis : "");
+    cadre.src = r.page + "?panneau" + (VERSION ? "&v=" + VERSION : "") + (r.depuis ? "#" + r.depuis : "");
     if (this.objet.suivreLecteur) this.objet.suivreLecteur(r.page);
     this.majRetour();
     cadre.focus();

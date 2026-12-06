@@ -2,15 +2,20 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- version -->
+<meta name="monde-version" content="54e9cf03ea">
+<script type="importmap">{"imports": {"./../site/js/accueil.js": "./../site/js/accueil.js?v=54e9cf03ea", "./../site/js/dessin-livre.js": "./../site/js/dessin-livre.js?v=54e9cf03ea", "./../site/js/fiche.js": "./../site/js/fiche.js?v=54e9cf03ea", "./../site/js/globe.js": "./../site/js/globe.js?v=54e9cf03ea", "./../site/js/livre.js": "./../site/js/livre.js?v=54e9cf03ea", "./../site/js/outils.js": "./../site/js/outils.js?v=54e9cf03ea", "./../site/js/plan.js": "./../site/js/plan.js?v=54e9cf03ea", "./../site/js/sommaire.js": "./../site/js/sommaire.js?v=54e9cf03ea", "./../site/js/terre-dessins.js": "./../site/js/terre-dessins.js?v=54e9cf03ea", "./../site/js/terre-enjeux.js": "./../site/js/terre-enjeux.js?v=54e9cf03ea"}}</script>
+<script>fetch("../site/version.txt", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => { t = t.trim(); if (t && t !== "54e9cf03ea" && sessionStorage.getItem("monde-recharge") !== t) { sessionStorage.setItem("monde-recharge", t); location.reload(); } }).catch(() => {});</script>
+<!-- /version -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Une planète faite pour la vie · Monde</title>
 <meta name="description" content="Une planète faite pour la vie : le jour et la nuit, les saisons, l&#x27;air, l&#x27;eau liquide, une température douce et la protection contre les rayons du Soleil, chaque phrase avec sa note de fiabilité et ses sources.">
 <link rel="icon" href="../site/icone-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../site/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../site/icone-180.png">
-<link rel="stylesheet" href="../site/styles.css">
-<link rel="stylesheet" href="../site/fiche.css">
-<script type="module" src="../site/js/fiche.js"></script>
+<link rel="stylesheet" href="../site/styles.css?v=54e9cf03ea">
+<link rel="stylesheet" href="../site/fiche.css?v=54e9cf03ea">
+<script type="module" src="../site/js/fiche.js?v=54e9cf03ea"></script>
 <script>if (/[?&]panneau/.test(location.search)) document.documentElement.classList.add("en-panneau");</script>
 </head>
 <body class="f-corps">
@@ -22,7 +27,7 @@
 <p class="f-place"><span class="f-place-ou">Comment marche la planète</span></p>
 <h1>Une planète faite pour la vie</h1>
 <p class="f-chapeau">Le jour et la nuit, les saisons, l&#x27;air, l&#x27;eau liquide, une température douce et la protection contre les rayons du Soleil.</p>
-<p class="f-ecoute"><button type="button" class="f-ecouter" data-son="../site/sons/terre-habitable.mp3"><span class="f-ecouter-mot">Écouter la fiche</span> <span class="f-ecouter-duree">3 min</span></button></p>
+<p class="f-ecoute"><button type="button" class="f-ecouter" data-son="../site/sons/terre-habitable.mp3?v=54e9cf03ea"><span class="f-ecouter-mot">Écouter la fiche</span> <span class="f-ecouter-duree">3 min</span></button></p>
 </header>
 <section class="f-etape" id="e-0"><div class="f-in">
 <h2 class="f-quoi">Une planète qui tourne sur elle-même</h2>
