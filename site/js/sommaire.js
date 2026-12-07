@@ -23,13 +23,15 @@ export class Sommaire {
       const compte = fiches.length
         ? (fiches.length === 1 ? "1 fiche" : fiches.length + " fiches")
         : (sujets === 1 ? "1 sujet" : sujets + " sujets") + ", aucune fiche";
-      return el("a", { class: "partie" + (fiches.length ? " ecrite" : " vide"), href: "#" + id, "data-vers": id, "aria-label": p.nom + " : " + compte },
+      // une partie close (« clos » dans paliers.json : tout y est validé) ajoute « · fini » à son compte (07/12/2026)
+      const lignes = p.clos ? [compte + " · ", el("span", { class: "fini", texte: "fini" })] : [compte];
+      return el("a", { class: "partie" + (fiches.length ? " ecrite" : " vide") + (p.clos ? " clos" : ""), href: "#" + id, "data-vers": id, "aria-label": p.nom + " : " + compte + (p.clos ? ", fini" : "") },
         el("h2", { texte: p.nom }),
         // chaque case a l'image de sa partie (26/11/2026) : le petit livre, ou le palier en petit
         // (site/dessins/sommaire/, fabriqués par outils/site/faire-vignettes.mjs)
         el("div", { class: "image" }, p.type === "livre" ? petitLivre(p, appli)
           : el("img", { src: `site/dessins/sommaire/${id}.svg`, alt: "", "aria-hidden": "true" })),
-        el("p", { class: "compte", texte: compte }));
+        el("p", { class: "compte" }, lignes));
     });
     couche.append(el("div", { class: "sommaire-ecran" },
       el("h1", { texte: "Monde" }),

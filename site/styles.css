@@ -108,6 +108,7 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .partie.ecrite:hover { border-color: var(--choix); }
 .partie .image { flex: 1; margin: 8px 0; display: flex; align-items: center; justify-content: center; min-height: 0; }   /* l'image de la partie, au centre de sa case */
 .partie.ecrite .compte { color: var(--encre); }
+.partie.clos .compte .fini { color: var(--choix); }   /* une partie close : « · fini » en jaune (07/12/2026) */
 /* L'écran « Les grandes questions » (questions.js, 06/12/2026) : un titre, une phrase, un bouton par fiche ; le bloc glisse à gauche quand une fiche s'ouvre */
 .questions-ecran { position: absolute; left: 340px; top: 150px; width: 600px; transition: transform .45s cubic-bezier(.45,0,.25,1); }
 .questions-ecran h1 { font-family: var(--titre); font-weight: 500; font-size: 56px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
