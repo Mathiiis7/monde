@@ -833,7 +833,3 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .reperes { pointer-events: none; }
 .reperes circle { fill: none; stroke: #ffb27a; stroke-width: 2.2; }
 .reperes text { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: #ffd9bd; paint-order: stroke; stroke: #1f242b; stroke-width: 3.5px; stroke-linejoin: round; }
-
-/* Les boîtes posées sur la carte, plates depuis le 14/12/2026 (Mathis : l'ombre floue qui les fait flotter « fait IA ») :
-   sans ombre, un trait fin pour rester lisibles sur la carte. Les bulles du survol gardent leur ombre. */
-.cap, .capbtn, .ech, .colonne, .fiche, .bas.haut, .vue.boite, .boite-plan, .pan, .panneau { box-shadow: none; border: 1px solid var(--filet); }
