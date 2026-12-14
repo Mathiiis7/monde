@@ -85,7 +85,7 @@ class Accueil {
           const cadre = this.lecteur.querySelector("iframe");
           let nom = "", defil = 0, ici = "";
           try {
-            nom = cadre.contentDocument.title.replace(/ · Monde$/, "");
+            nom = cadre.contentDocument.title.replace(/ - Monde$/, "");
             defil = cadre.contentWindow.scrollY;
             ici = cadre.contentWindow.location.pathname;
           } catch (err) { /* page d'ailleurs */ }
@@ -192,7 +192,7 @@ class Accueil {
     this.fermerPanneaux();
     if (this.lecteur) { this.lecteur.remove(); this.lecteur = null; this.scene.classList.remove("lit"); }
     this.majCadre();
-    document.title = id === this.ordre[0] ? "Monde" : "Monde · " + cfg.nom;
+    document.title = id === this.ordre[0] ? "Monde" : "Monde - " + cfg.nom;
     let attente = setTimeout(() => { attente = el("p", { class: "chargement", texte: "Chargement…" }); this.scene.append(attente); }, 200);
     let donnees;
     try {
