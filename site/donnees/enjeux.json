@@ -1,6 +1,6 @@
 {
   "_lire": "La colonne de l'écran « La Terre » (validée par l'auteur le 04/12/2026, docs/fiches/enjeux-colonne.md). Phrases notées comme des lignes de fiche le 05/12/2026 (docs/fiches/phrases-enjeux/, posées par outils/fiches/poser-phrases-enjeux.py : phrase et note ne se modifient pas à la main). Chaque entrée : titre, phrase, note (note sur 10, pourquoi, pertes), fiches (sujets d'index.html, leurs pages), dessins (clés de paliers.json, planete.dessins), calques (voir calques), vue [lon, lat] où le globe se tourne. Une grande partie montre les dessins de ses entrées, sans calque, et le globe tourne. cx : le centre du globe, entre la réglette et la colonne.",
-  "titre": "Les grands enjeux",
+  "titre": "La Terre",
   "cx": 520,
   "calques": {
     "plaques": { "limites": "Les bords des plaques d'après un modèle scientifique publié en 2003 (Peter Bird), simplifiés pour le globe.", "sorte": "existant", "legende": "<span class=\"pastille trait\" style=\"background:rgba(242,215,126,.45)\"></span>les bords des plaques", "source": "Modèle PB2002 de Peter Bird (2003), d'après <a href=\"https://github.com/fraxen/tectonicplates\">Hugo Ahlenius</a>, <a href=\"https://opendatacommons.org/licenses/by/1-0/\">licence ODC-By</a>" },

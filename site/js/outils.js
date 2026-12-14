@@ -61,4 +61,4 @@ export function repere(lon, lat, roulis = 0) {
 
 // le numéro de version du site (outils/site/estampiller.py), ajouté à l'adresse d'une fiche ouverte dans le panneau
 // pour que le navigateur ne serve pas une ancienne version gardée en mémoire (06/12/2026)
-export const VERSION = document.querySelector('meta[name="monde-version"]')?.content || "";
+export const VERSION = (typeof document === "undefined" ? null : document)?.querySelector('meta[name="monde-version"]')?.content || "";   // sans document : lu par un outil de node (faire-vignettes.mjs)

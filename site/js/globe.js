@@ -211,18 +211,14 @@ export class Globe {
     this.secours = setTimeout(finir, duree + 400);
   }
 
-  // Le disque du globe (halo, mer, lumière, bord) suit le point de vue.
+  // Le disque du globe (mer, lumière, bord) suit le point de vue.
   majDisque() {
     if (this.plat) { const d = bordPlat(this.vue); for (const p of this.disque) p.setAttribute("d", d); return; }
-    const { cx, cy, r } = this.vue, halo = r + 24;
+    const { cx, cy, r } = this.vue;
     for (const c of this.disque) {
       c.setAttribute("cx", cx); c.setAttribute("cy", cy);
       c.setAttribute("r", c.dataset.marge ? r + Number(c.dataset.marge) : r);
     }
-    const h = this.carte.querySelector(`#${this.id}-halo`);
-    h.setAttribute("cx", cx); h.setAttribute("cy", cy); h.setAttribute("r", halo);
-    h.children[0].setAttribute("offset", (r / halo).toFixed(3));
-    h.children[1].setAttribute("offset", ((r + 8) / halo).toFixed(3));
   }
 
   preparer(donnees) {
@@ -278,11 +274,9 @@ export class Globe {
   // ---- La scène : le dessin, les étiquettes, les commandes ----
   construire() {
     const { cx, cy, r } = this.g, id = this.id, C = this.couche;
-    const halo = r + 24;
     this.carte = svg("svg", { class: "carte" + (this.plat ? "" : " glisse"), viewBox: "0 0 1280 800", role: "img", "aria-label": this.cfg.aria });
     const defs = svg("defs");
     defs.innerHTML =
-      `<radialGradient id="${id}-halo" cx="${cx}" cy="${cy}" r="${halo}" gradientUnits="userSpaceOnUse"><stop offset="${(r / halo).toFixed(3)}" stop-color="#7fb6d9" stop-opacity=".55"></stop><stop offset="${((r + 8) / halo).toFixed(3)}" stop-color="#7fb6d9" stop-opacity=".16"></stop><stop offset="1" stop-color="#7fb6d9" stop-opacity="0"></stop></radialGradient>` +
       `<radialGradient id="${id}-mer" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#356582"></stop><stop offset="60%" stop-color="#26495f"></stop><stop offset="100%" stop-color="#162f40"></stop></radialGradient>` +
       `<radialGradient id="${id}-lumiere" cx="35%" cy="29%" r="80%"><stop offset="0%" stop-color="#fff" stop-opacity=".19"></stop><stop offset="30%" stop-color="#fff" stop-opacity=".045"></stop><stop offset="60%" stop-color="#000" stop-opacity="0"></stop><stop offset="86%" stop-color="#000" stop-opacity=".2"></stop><stop offset="100%" stop-color="#000" stop-opacity=".5"></stop></radialGradient>`;
     this.carte.append(defs);
@@ -297,15 +291,14 @@ export class Globe {
       this.disque = [svg("path", { d: bord, fill: `url(#${id}-mer)` }),
         svg("path", { d: bord, fill: "none", stroke: "#a9d3ee", "stroke-opacity": .45, "stroke-width": 1.2, "pointer-events": "none" })];
     }
-    // le disque : halo, mer, lumière, bord (majDisque les déplace pendant le vol d'un palier à l'autre)
+    // le disque : mer, lumière, bord, sans halo autour depuis le 14/12/2026 (Mathis : « ça fait IA ») (majDisque les déplace pendant le vol d'un palier à l'autre)
     else this.disque = [
-      svg("circle", { cx, cy, r: halo, fill: `url(#${id}-halo)`, "data-marge": 24 }),
       svg("circle", { cx, cy, r, fill: `url(#${id}-mer)` }),
       svg("circle", { cx, cy, r, fill: `url(#${id}-lumiere)`, "pointer-events": "none" }),
       svg("circle", { cx, cy, r: r + .4, fill: "none", stroke: "#a9d3ee", "stroke-opacity": .45, "stroke-width": 1.2, "pointer-events": "none", "data-marge": .4 })
     ];
-    // dessous : le halo et la mer (à plat, la mer seule) ; dessus, après les terres : la lumière et le bord
-    const dessous = this.plat ? this.disque.slice(0, 1) : this.disque.slice(0, 2), dessus = this.plat ? this.disque.slice(1) : this.disque.slice(2);
+    // dessous : la mer ; dessus, après les terres : la lumière et le bord
+    const dessous = this.disque.slice(0, 1), dessus = this.disque.slice(1);
     this.carte.append(...dessous);
 
     if (this.planete) {
@@ -392,7 +385,6 @@ export class Globe {
     if (cfg.outremer) {
       this.bOm = calques.appendChild(el("button", { "aria-expanded": "false", texte: "Les outre-mer", onclick: () => this.basculer("outremer") }));
     }
-    calques.append(el("span", { class: "ensuite", texte: cfg.ensuite }));
     const echantillon = (fill, stroke, tiret) => {
       const s = svg("svg", { "aria-hidden": "true", width: 28, height: 14 });
       s.append(svg("rect", { x: 1, y: 1, width: 26, height: 12, fill, stroke, "stroke-dasharray": tiret }));
@@ -408,9 +400,9 @@ export class Globe {
         el("span", {}, trait(), "la limite d'une région"),
         cfg.decoupage.region.masque ? null : el("span", {}, echantillon("#b9c8cf", "#3d4230"), "une région prise en exemple"),
         cfg.decoupage.departement.masque ? null : el("span", {}, echantillon("#e2d39f", "#596046"), "un département pris en exemple")]
-      : [el("span", {}, echantillon("#a9b08c", "#6c7355"), cfg.zone + " : survole pour son nom, clique pour l'ouvrir")];
+      : [];   // sans découpage, plus de mode d'emploi sous la carte (14/12/2026, Mathis : seul lecteur)
     // la légende va avec les boutons en haut, ou (France) dans la boîte du bas à droite, pour laisser la carte visible
-    const legende = el("div", { class: "legende" }, lignes);
+    const legende = lignes.length ? el("div", { class: "legende" }, lignes) : null;
     C.append(el("div", { class: "bas" + (cfg.cadre === "haut" ? " haut" : "") }, calques, cfg.legendeEnBas ? null : legende));
     // L'encadré « Ce que cette vue respecte » est retiré (choix du 24/11/2026) : l'explication est sur « Comment Monde
     // est fait ». Reste, sur la France, la source des contours, que leur licence (ODbL) demande près de la carte.

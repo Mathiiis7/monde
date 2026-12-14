@@ -23,8 +23,8 @@ export class Sommaire {
       const compte = fiches.length
         ? (fiches.length === 1 ? "1 fiche" : fiches.length + " fiches")
         : (sujets === 1 ? "1 sujet" : sujets + " sujets") + ", aucune fiche";
-      // une partie close (« clos » dans paliers.json : tout y est validé) ajoute « · fini » à son compte (07/12/2026)
-      const lignes = p.clos ? [compte + " · ", el("span", { class: "fini", texte: "fini" })] : [compte];
+      // une partie close (« clos » dans paliers.json : tout y est validé) ajoute « , fini » à son compte (une virgule depuis le 14/12/2026, plus de point) (07/12/2026)
+      const lignes = p.clos ? [compte + ", ", el("span", { class: "fini", texte: "fini" })] : [compte];
       return el("a", { class: "partie" + (fiches.length ? " ecrite" : " vide") + (p.clos ? " clos" : ""), href: "#" + id, "data-vers": id, "aria-label": p.nom + " : " + compte + (p.clos ? ", fini" : "") },
         el("h2", { texte: p.nom }),
         // chaque case a l'image de sa partie (26/11/2026) : le petit livre, ou le palier en petit

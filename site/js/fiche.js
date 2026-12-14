@@ -138,9 +138,23 @@ function montrerBulle(phrase, x, y) {
   bulle.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : dessus - h - 8) + "px";
 }
 function cacherBulle() { if (bulle) bulle.hidden = true; }
-// mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement
-document.addEventListener("mousemove", (ev) => { if (carteDe(ev)) return cacherBulle(); const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi) montrerBulle(quoi, ev.clientX, ev.clientY); });
-document.addEventListener("mouseout", (ev) => { const phrase = phraseDe(ev); if (phrase && !phrase.contains(ev.relatedTarget)) cacherBulle(); });
+// mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement.
+// Elle n'apparaît qu'après une demi-seconde sur la même phrase (Mathis, 14/12/2026 : la souris qui passe sur le texte
+// ne doit pas tout allumer) ; le surlignage attend autant (fiche.css). Une fois là, elle suit la souris sans attendre.
+const ATTENTE_BULLE = 500;
+let attente = 0, attendu = null, souris = [0, 0];
+function oublierAttente() { clearTimeout(attente); attendu = null; }
+document.addEventListener("mousemove", (ev) => {
+  if (carteDe(ev)) { oublierAttente(); return cacherBulle(); }
+  const quoi = renvoiDe(ev) || phraseDe(ev);
+  if (!quoi) return oublierAttente();
+  souris = [ev.clientX, ev.clientY];
+  if (bulle && !bulle.hidden && bullePour === quoi) return montrerBulle(quoi, ev.clientX, ev.clientY);
+  if (attendu === quoi) return;
+  oublierAttente(); attendu = quoi;
+  attente = setTimeout(() => { attendu = null; if (quoi.matches(":hover")) montrerBulle(quoi, souris[0], souris[1]); }, ATTENTE_BULLE);
+});
+document.addEventListener("mouseout", (ev) => { const phrase = phraseDe(ev); if (phrase && !phrase.contains(ev.relatedTarget)) { oublierAttente(); cacherBulle(); } });
 // au clavier seulement (un clic donne aussi le focus à la phrase : la bulle est déjà là, sous la souris)
 document.addEventListener("focusin", (ev) => { if (carteDe(ev)) return cacherBulle(); const quoi = renvoiDe(ev) || phraseDe(ev); if (quoi && quoi.matches(":focus-visible")) montrerBulle(quoi); });
 document.addEventListener("focusout", (ev) => { if (bullePour === ev.target && !ev.target.matches(":hover")) cacherBulle(); });

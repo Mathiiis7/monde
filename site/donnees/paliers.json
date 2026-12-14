@@ -11,7 +11,7 @@
     "sommaire": {
       "_sommaire": "Le premier écran depuis le 26/11/2026 (choix de l'auteur ; maquettes outils/maquette/accueil/) : une case par partie (sommaire.js) ; « phrase », sous le titre « Monde ».",
       "nom": "Le sommaire", "echelle": "du sommaire", "type": "sommaire",
-      "phrase": "Comment habitons-nous la Terre, et comment l'habiter demain ?"
+      "_phrase": "retirée le 14/12/2026 (Mathis : l'accroche « fait IA ») : Comment habitons-nous la Terre, et comment l'habiter demain ?"
     },
     "histoire": {
       "_livre": "Le premier écran (choix du 25/11/2026 ; maquette outils/maquette/livre/index.html) : un livre fermé, couverture marron, les deux os, le titre de la fiche et « MONDE » ; un clic l'ouvre et la fiche s'affiche dans le panneau de droite (livre.js). Depuis le 26/11/2026, un vieux livre légèrement usé, le titre sur la couverture (ni os ni « MONDE » ; une frise dorée dessous, retirée le même jour, demande de l'auteur ; titre « L'histoire de la Terre », avant « De la Terre jusqu'à nous »), de fausses lignes quand il est ouvert (dessin-livre.js) : « usure » et « tirage » choisis dans la maquette outils/maquette/livre/vieux.html.",
@@ -80,8 +80,7 @@
         { "nom": "À qui est l'Antarctique", "sujet": "Mers, pôles et espace", "lon": 25, "lat": -72 }
       ],
       "coteAuto": 0.2,
-      "calques": [{ "repere": "o", "nom": "Montrer l'OTAN · 32 pays" }],
-      "ensuite": "ensuite : l'ONU, le G20, l'Union africaine…",
+      "calques": [{ "repere": "o", "nom": "Montrer l'OTAN (32 pays)" }],
       "cadre": "bas",
       "zone": "un pays ou un territoire",
       "carte": {}
@@ -95,8 +94,7 @@
         { "nom": "Le Conseil de l'Europe et la CEDH", "sujet": "Le Conseil de l'Europe et la Cour européenne des droits de l'homme", "lon": 7.77, "lat": 48.59, "gauche": true },
         { "nom": "La BCE", "sujet": "La BCE (et la Banque de France)", "lon": 8.70, "lat": 50.11 }
       ],
-      "calques": [{ "repere": "u", "nom": "L'Union européenne · 27 pays" }, { "repere": "e", "nom": "La zone euro · 21 pays" }],
-      "ensuite": "ensuite : l'espace Schengen, le Conseil de l'Europe…",
+      "calques": [{ "repere": "u", "nom": "L'Union européenne (27 pays)" }, { "repere": "e", "nom": "La zone euro (21 pays)" }],
       "cadre": "haut",
       "zone": "un pays ou un territoire",
       "carte": { "ue": true, "euro": true, "france": { "texte": "Voir la France de plus près", "aller": "france" } }
@@ -130,7 +128,6 @@
             { "texte": "Voir une ville type", "aller": "ville" }
           ] }
       },
-      "ensuite": "ensuite : le territoire, l'argent de l'État, la vie collective…",
       "cadre": "haut",
       "legendeEnBas": true,
       "zone": "un pays ou un territoire",

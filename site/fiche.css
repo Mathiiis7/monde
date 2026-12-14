@@ -109,6 +109,8 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
    « clone » : sur une phrase de plusieurs lignes, chaque ligne a ses coins arrondis. */
 .f-phrase { border-radius: 3px; scroll-margin-top: 120px; transition: background .2s; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .f-phrase:hover, .f-phrase:focus-visible, .f-phrase.actif { background: rgb(242 215 126 / .14); }
+/* à la souris, le surlignage attend une demi-seconde, comme la bulle (fiche.js, Mathis 14/12/2026) ; il s'éteint sans attendre */
+.f-phrase:hover:not(.actif, .cible, :focus-visible) { transition-delay: .5s; }
 /* la phrase visée par un lien d'une autre fiche : comme au surligneur, fond jaune plein et texte foncé, jusqu'au premier
    clic (Mathis, 06/12/2026 : un jaune transparent ne se voyait pas sans chercher ; puis, le jaune plein « un peu fort » :
    jaune transparent, nettement plus que le survol, texte clair gardé) */
@@ -131,7 +133,7 @@ html:not(.horloge) .f-tete { margin-bottom: 40px; }
 .f-phrase:not(.actif, .cible):has(.f-renvoi:hover, .f-carte:hover) { background: none; }
 /* « Voir sur la carte » après une phrase (06/12/2026) : petit, souligné d'un trait plein (le renvoi est en pointillé) */
 /* « Voir sur la carte » : une petite carte pliée, les mots en bulle au survol (06/12/2026) */
-.f-carte { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px; vertical-align: -3px; border-radius: 4px; color: var(--encre-2); }
+.f-carte { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px; vertical-align: -1.5px; border-radius: 4px; color: var(--encre-2); }   /* -1.5px : centrée sur les majuscules (14/12/2026, à -3px elle tombait un peu bas) */
 .f-carte-icone { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
 .f-carte::after { content: "Voir sur la carte"; position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--releve); border: 1px solid #4a535e; color: var(--encre); font-size: 12.5px; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
 .f-carte:hover::after, .f-carte:focus-visible::after { opacity: 1; }
