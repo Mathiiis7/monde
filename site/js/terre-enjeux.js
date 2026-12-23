@@ -372,7 +372,9 @@ export class Enjeux {
       // une entrée qui en regroupe d'autres, sans fiche à elle (« groupe ») : son texte s'ouvre sans encadré, pour la
       // distinguer d'une entrée qui a sa fiche (demande de l'auteur, 05/12/2026)
       const groupe = e.entrees ? " groupe" : "";
-      e.bouton = el("button", { class: "entree n" + niveau + groupe, "aria-expanded": "false", texte: e.titre, onclick: () => this.choisir(e) });
+      // la conclusion de la colonne (la partie « seule ») : soulignée, pour la mettre en avant (choix de l'auteur, 23/12/2026)
+      const fin = e.autreTitre ? " conclusion" : "";
+      e.bouton = el("button", { class: "entree n" + niveau + groupe + fin, "aria-expanded": "false", texte: e.titre, onclick: () => this.choisir(e) });
       e.detail = el("div", { class: "detail" + groupe, hidden: true });
       col.append(e.bouton, e.detail);
       for (const f of e.entrees || []) ajouter(f, niveau + 1, e);

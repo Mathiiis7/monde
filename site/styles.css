@@ -710,6 +710,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 /* une grande partie : un trait fin au-dessus ; une entrée qui en regroupe d'autres (sans fiche) : son texte sans encadré,
    en retrait sous son titre (demande de l'auteur, 05/12/2026) */
 .colonne .entree.n0 { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--filet); border-radius: 0 0 6px 6px; }
+/* la conclusion, « Ce que pèsent les humains » : un peu plus grande et soulignée (choix de l'auteur, 23/12/2026) */
+.colonne .entree.conclusion { padding-bottom: 12px; font-size: 16px; text-decoration: underline 2px var(--choix); text-underline-offset: 6px; }
 .colonne .detail.groupe { margin: 2px 0 8px; padding: 0 8px 0 18px; background: none; color: var(--encre-2); }
 .colonne .detail.groupe .phrase { color: var(--encre); }
 .colonne .entree.n1 + .detail.groupe { padding-left: 28px; }
