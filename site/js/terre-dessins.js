@@ -62,6 +62,8 @@ const VOLCAN =
   '<path class="d-lave" d="M-6 -24.6 Q-3 -26.4 3 -25.8 L4 -22 Q2 -17 4 -11 Q1 -14 0 -19 Q-3 -15 -6 -9 Q-6 -17 -4 -21 Z"></path>' +
   '<path class="d-bord" d="M-22 0 L-7 -24 Q0 -27 7 -24 L22 0"></path>';
 
+// L'équateur et les tropiques, sur la carte des climats (demande de l'auteur, 23/12/2026) : [latitude, nom]
+const REPERES = [[23.44, "tropique du Cancer"], [0, "équateur"], [-23.44, "tropique du Capricorne"]];
 // Les cinq grands groupes de climats de la carte de Beck et al. (2018), dans l'ordre de climats.json (1 à 5) : [couleur, nom]
 const ZONES = [["#05884e", "tropical"], ["#de9222", "sec"], ["#aedc72", "tempéré"], ["#6f87d6", "froid"], ["#eef4fa", "polaire"]];
 const SOURCE_CLIMATS = 'Groupes de climats : carte de <a href="https://doi.org/10.1038/sdata.2018.214">Beck et al. (2018)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">licence CC BY 4.0</a>';
@@ -630,7 +632,14 @@ export class DessinsTerre {
       const k = cfg.climat;
       this.pZones = ZONES.map(([couleur]) => svg("path", { class: "aplat", fill: couleur }));
       this.climat = svg("g", { class: "climat", "aria-hidden": "true" }, ...this.pZones);   // découpé aux terres par majClimat
-      this.devant.unshift(this.climat);
+      this.pReperes = REPERES.map(() => [svg("path"), svg("text", { class: "a-gauche", "text-anchor": "end" }), svg("text", { class: "a-droite" })]);
+      this.pReperes.forEach(([, a, b], i) => {
+        const nom = REPERES[i][1];
+        a.textContent = nom;
+        b.append(...nom.split(/(?<=du) /).map((mots) => { const t = svg("tspan"); t.textContent = mots; return t; }));   // « tropique du » / « Cancer »
+      });
+      this.latitudes = svg("g", { class: "latitudes", "aria-hidden": "true" }, ...this.pReperes.flat());
+      this.devant.unshift(this.climat, this.latitudes);
       this.thermo = svg("a", { class: "thermo", href: this.appli.page(k.sujet) || "#", "aria-label": k.sujet + " (" + k.lieu + ")" },
         svg("g", { class: "dessin", html: THERMO }), svg("circle", { cx: 0, cy: -22, r: 30, class: "prise" }));
       this.devant.push(this.thermo);
@@ -1298,7 +1307,7 @@ export class DessinsTerre {
       this.poserNom(this.nomThermo, x + 30, y - 22);
       if (this.zThermo != null && this.zThermo < 0.75 && p.z >= 0.75 && this.globe.etat.auto) this.signaler("thermo");
       this.zThermo = p.z;
-      if (this.climats && this.climatVu() && cle !== this.cleBandes) { this.cleBandes = cle; this.majBandes(rp, g); }
+      if (this.climats && this.climatVu() && cle !== this.cleBandes) { this.cleBandes = cle; this.majBandes(rp, g); this.majReperes(rp, g); }
     }
     if (this.cycles) {
       const y0 = this.cfg.cycles, p = projeter(y0.lon, y0.lat, rp);
@@ -1509,6 +1518,36 @@ export class DessinsTerre {
     const d = ["", ""];
     for (const l of this.lignesCourants) d[l.chaud] += traceLigne(l.pts, rp, g) + pointe(l.pts, rp, g);
     this.pCourants.forEach((e, i) => e.setAttribute("d", d[i]));
+  }
+
+  // l'équateur et les tropiques : la moitié de face de chaque ligne, d'un bord du globe à l'autre, et son nom hors du
+  // globe, à gauche, ou à droite sur deux lignes quand une fiche est ouverte, la réglette étant à gauche (styles.css) ;
+  // pas de nom si la ligne ne touche pas le bord (vue d'un pôle)
+  majReperes(rp, g) {
+    const [a, b, c] = rp.c, lon0 = Math.atan2(b, a);
+    // à droite, le nom s'arrête avant le panneau de la fiche, qui commence à 44 % de la fenêtre (cadre de 1280, marges dx)
+    const dx = ((this.appli.marges && this.appli.marges()) || {}).dx || 0, panneau = 0.44 * (1280 + 2 * dx) - dx;
+    REPERES.forEach(([lat], i) => {
+      const [trait, aGauche, aDroite] = this.pReperes[i], p = lat * D;
+      const k = -Math.sin(p) * c / (Math.cos(p) * Math.hypot(a, b) || 1e-9), demi = Math.acos(borne(k, -1, 1));
+      let d = "";
+      if (k < 1) for (let j = 0; j <= 60; j++) {
+        const q = projeter((lon0 - demi + demi * j / 30) / D, lat, rp);
+        d += (j ? "L" : "M") + (g.cx + g.r * q.x).toFixed(1) + " " + (g.cy - g.r * q.y).toFixed(1);
+      }
+      trait.setAttribute("d", d);
+      const poser = (nom, cote) => {
+        const q = projeter((lon0 + cote * demi) / D, lat, rp);
+        nom.setAttribute("visibility", Math.abs(k) < 1 ? "inherit" : "hidden");
+        const large = lat ? 64 : 52;   // la place du nom à droite, en 11 px, avec un peu d'air
+        const x = (cote < 0 ? g.cx + g.r * q.x - 9 : Math.min(g.cx + g.r * q.x + 9, panneau - large)).toFixed(1), y = g.cy - g.r * q.y + 4, n = nom.children.length;
+        nom.setAttribute("x", x);
+        nom.setAttribute("y", y.toFixed(1));
+        [...nom.children].forEach((t, j) => { t.setAttribute("x", x); t.setAttribute("y", (y + 13 * (j - (n - 1) / 2)).toFixed(1)); });
+      };
+      poser(aGauche, -1);
+      poser(aDroite, 1);
+    });
   }
 
   // les bandes de climat : les zones de la carte (climats.json, changée en zones aux bords courbes par zonesDeCases),

@@ -813,6 +813,15 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 /* les calques déjà dans le site, montrés par l'entrée choisie ; leurs légendes flottantes laissent la place à la colonne */
 .calque-plaques .plaques .trait { stroke-opacity: .45; stroke-width: 1.4; }   /* plus transparents pour laisser voir les volcans et les séismes (demande de l'auteur, 06/12/2026) */
 .calque-climat .climat { opacity: .6; }
+/* l'équateur et les tropiques, avec la carte des climats : traits fins sur le globe, noms à côté (23/12/2026) */
+.latitudes { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.latitudes path { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 3 4; }
+.couche .latitudes text { fill: var(--encre-2); font-size: 12px; font-weight: 400; }
+.couche .latitudes .a-droite { display: none; font-size: 11px; paint-order: stroke; stroke: #1f242b; stroke-width: 3px; stroke-linejoin: round; }
+.scene.lit .latitudes .a-gauche { display: none; }
+.scene.lit .latitudes .a-droite { display: inline; }
+.calque-climat .latitudes { opacity: 1; }
+.couche[data-vol] .latitudes { opacity: 0; }
 .calque-courants .courants { opacity: .95; }
 /* par enjeux, les courants ne viennent plus avec la baleine (survolée ou sa fiche ouverte) */
 .enjeux:not(.calque-courants) .courants { opacity: 0 !important; }
