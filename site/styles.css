@@ -94,20 +94,36 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .lecteur .retour-fiche:hover { border-color: var(--choix); }
 @media (prefers-reduced-motion: reduce) { .lecteur { transition: none; } }
 
-/* Le sommaire, premier écran depuis le 26/11/2026 (sommaire.js ; maquette outils/maquette/accueil/sommaire.html) */
-.sommaire-ecran { position: absolute; inset: 0; padding: 76px 112px 0; }
-.sommaire-ecran h1 { font-family: var(--titre); font-weight: 500; font-size: 68px; line-height: 1; margin: 0; letter-spacing: -.01em; }
-.sommaire-ecran .phrase { margin: 18px 0 0; font-size: 20px; line-height: 1.4; color: var(--encre-2); }
-.sommaire-ecran .parties { margin-top: 70px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 214px; gap: 20px; }
-/* sans cadre ni fond depuis le 14/12/2026 (Mathis : la grille de cases encadrées « fait IA ») */
-.partie { box-sizing: border-box; border: 0; border-radius: 10px; padding: 20px 20px 18px; display: flex; flex-direction: column; text-align: center; color: var(--encre); text-decoration: none; transition: border-color .15s, background .15s; }
-.partie:hover { background: rgb(255 255 255 / .025); }
-.partie h2 { font-family: var(--titre); font-weight: 500; font-size: 27px; line-height: 1.1; margin: 0; }
-.partie .compte { margin: auto 0 0; font-size: 14px; color: var(--encre-2); }
-.partie.vide h2 { color: var(--encre-2); }
-.partie .image { flex: 1; margin: 8px 0; display: flex; align-items: center; justify-content: center; min-height: 0; }   /* l'image de la partie, au centre de sa case */
-.partie.ecrite .compte { color: var(--encre); }
-.partie.clos .compte .fini { color: var(--choix); }   /* une partie close : « · fini » en jaune (07/12/2026) */
+/* Le sommaire, premier écran (sommaire.js, refait le 24/12/2026 ; croquis outils/maquette/accueil/etoiles.html) : les places, les
+   tailles et la transparence (--net) sont posées par sommaire.js */
+.sommaire-ecran { position: absolute; inset: 0; user-select: none; }
+.sommaire-ecran h1 { position: absolute; left: 64px; top: 52px; font-family: var(--titre); font-weight: 500; font-size: 60px; line-height: 1; margin: 0; letter-spacing: -.01em; pointer-events: none; }
+.couche[data-palier="sommaire"] { cursor: grab; touch-action: none; }
+/* on peut glisser depuis toute la fenêtre, pas seulement le cadre de 1280 x 800 */
+.couche[data-palier="sommaire"]::before { content: ""; position: absolute; inset: calc(-1 * var(--dy, 0px)) calc(-1 * var(--dx, 0px)); }
+.couche.tire, .couche.tire .partie { cursor: grabbing; }
+.couche.bouge .partie :is(.image, .nom) { transition: none; will-change: opacity; }
+.liens { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 35; pointer-events: none; }
+.partie { position: absolute; color: var(--encre); text-decoration: none; text-align: center; border-radius: 10px; }
+.partie .image { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.partie .image > * { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .4)); transition: filter .2s; }
+.partie .nom { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: var(--ecart, 8px); white-space: nowrap; text-shadow: 0 0 3px var(--fond), 0 0 4px var(--fond); }
+.partie h2 { font-family: var(--titre); font-weight: 500; font-size: var(--f, 20px); line-height: 1.15; margin: 0; }
+.partie .compte { margin: 4px 0 0; font-size: 15px; color: var(--encre-2); }
+.partie.vide h2 { color: #b3bac3; }
+.partie.clos .compte .fini { color: var(--choix); }   /* une partie close : « , fini » en jaune (07/12/2026) */
+.portee .image { opacity: var(--net, 1); transition: opacity .15s; }
+.portee .nom { opacity: var(--net-nom, 1); transition: opacity .15s; }
+.portee .compte { opacity: var(--net-compte, 1); }
+/* une partie lointaine redevient nette, avec son nom, sous la souris ou au clavier */
+.portee:is(:hover, :focus-visible):not(.devant) { z-index: 40 !important; }
+.portee:is(:hover, :focus-visible) :is(.image, .nom) { opacity: 1; }
+.couche.tire .portee:hover:not(.devant) .image { opacity: var(--net, 1); }
+.partie:hover .image > * { filter: drop-shadow(0 8px 14px rgb(0 0 0 / .4)) brightness(1.08); }
+.a-part { top: 633px; height: 78px; z-index: 20; }
+.a-part[href="#histoire"] { left: 956px; width: 58px; }
+.a-part[href="#questions"] { left: 1103px; width: 94px; }
+@media (prefers-reduced-motion: reduce) { .portee .image, .portee .nom, .partie .image > * { transition: none; } }
 /* L'écran « Les grandes questions » (questions.js, 06/12/2026) : un titre, une phrase, un bouton par fiche ; le bloc glisse à gauche quand une fiche s'ouvre */
 .questions-ecran { position: absolute; left: 340px; top: 150px; width: 600px; transition: transform .45s cubic-bezier(.45,0,.25,1); }
 .questions-ecran h1 { font-family: var(--titre); font-weight: 500; font-size: 56px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
@@ -116,15 +132,6 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .question { box-sizing: border-box; width: 100%; text-align: left; font-size: 22px; line-height: 1.25; color: var(--encre); background: var(--surface); border: 1px solid #5a5340; border-radius: 10px; padding: 18px 22px; cursor: pointer; transition: border-color .15s; }
 .question:hover { border-color: var(--choix); }
 @media (prefers-reduced-motion: reduce) { .questions-ecran { transition: none; } }
-/* le vieux livre en petit : une image du dessin de 300 x 400, réduite en lissant (sommaire.js) */
-.petit-livre { flex: none; display: block; width: 81px; height: 108px; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .35)); transition: transform .2s; }
-/* les autres parties : leur palier en petit (site/dessins/sommaire/, outils/site/faire-vignettes.mjs), un peu éteint tant qu'elles n'ont pas de fiche */
-.partie .image img { display: block; height: 108px; width: auto; transition: transform .2s, opacity .2s; }
-.partie.vide .image img { opacity: .8; }
-.partie:hover .image img { opacity: 1; }
-.partie:hover .image > * { transform: translateY(-3px); }
-@media (prefers-reduced-motion: reduce) { .partie, .petit-livre, .partie .image img { transition: none; } }
-
 /* Le livre, premier écran (livre.js) : un vieux livre légèrement usé (26/11/2026 ; maquette
    outils/maquette/livre/vieux.html), dessiné en SVG par dessin-livre.js ; la couverture s'ouvre vers la gauche, de fausses
    lignes sur les pages ; ouvert, il se range à gauche du panneau (transform posé par livre.js) */

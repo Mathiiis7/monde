@@ -226,7 +226,7 @@ class Accueil {
       ouvrirSujet: (nom) => this.ouvrirSujet(nom), ouvrirListe: () => this.ouvrirListe(), charger: (c) => charger(c),
       aller: (vers, dep) => this.aller(vers, dep), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages,
       // l'adresse de la page d'une fiche publiée (le lien d'un dessin), les marges entre le cadre et la fenêtre
-      page: (nom) => this.pages[nom], marges: () => ({ dx: this.dx, dy: this.dy })
+      page: (nom) => this.pages[nom], avant, marges: () => ({ dx: this.dx, dy: this.dy })
     };
     const ancien = this.objet, ancienne = this.couche;
     // d'un globe à un globe : le nouveau part de l'image exacte de l'ancien et vole jusqu'à la sienne (un vrai zoom)
