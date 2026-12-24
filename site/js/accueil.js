@@ -196,7 +196,7 @@ class Accueil {
     let attente = setTimeout(() => { attente = el("p", { class: "chargement", texte: "Chargement…" }); this.scene.append(attente); }, 200);
     let donnees;
     try {
-      donnees = cfg.type === "livre" || cfg.type === "sommaire" || cfg.type === "questions" ? {}   // le livre, le sommaire et les grandes questions n'ont rien à charger
+      donnees = cfg.type === "livre" || cfg.type === "sommaire" ? {}   // le livre et le sommaire n'ont rien à charger
         : cfg.type === "plan"
         ? { dessin: await charger("dessins/" + cfg.dessin, true), lieux: await charger("donnees/" + cfg.lieux) }
         : await charger("donnees/" + cfg.donnees);

@@ -130,14 +130,21 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .a-part h2 { font-size: 21px; }
 .a-part:hover .image > * { filter: brightness(1.12); }
 @media (prefers-reduced-motion: reduce) { .portee .image, .portee .nom, .partie .image > * { transition: none; } }
-/* L'écran « Les grandes questions » (questions.js, 06/12/2026) : un titre, une phrase, un bouton par fiche ; le bloc glisse à gauche quand une fiche s'ouvre */
-.questions-ecran { position: absolute; left: 340px; top: 150px; width: 600px; transition: transform .45s cubic-bezier(.45,0,.25,1); }
-.questions-ecran h1 { font-family: var(--titre); font-weight: 500; font-size: 56px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
-.questions-ecran .phrase { margin: 16px 0 0; font-size: 20px; line-height: 1.4; color: var(--encre-2); }
-.questions-ecran ul { list-style: none; margin: 44px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.question { box-sizing: border-box; width: 100%; text-align: left; font-size: 22px; line-height: 1.25; color: var(--encre); background: var(--surface); border: 1px solid #5a5340; border-radius: 10px; padding: 18px 22px; cursor: pointer; transition: border-color .15s; }
-.question:hover { border-color: var(--choix); }
-@media (prefers-reduced-motion: reduce) { .questions-ecran { transition: none; } }
+/* L'écran « Les grandes questions » (questions.js, 24/12/2026) : un paysage, une scène et une étiquette par question ; il glisse quand une fiche s'ouvre */
+.questions-ecran { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.45,0,.25,1); }
+.questions-ecran .paysage { position: absolute; width: 2680px; height: 1400px; max-width: none; user-select: none; }
+.titre-questions, .theme h2 { position: absolute; margin: 0; white-space: nowrap; transform: translateX(-50%); font-family: var(--titre); font-weight: 500; text-shadow: 0 1px 10px rgb(16 36 48/.7); pointer-events: none; transition: opacity .3s; }
+.titre-questions { left: 640px; top: 26px; font-size: 46px; line-height: 1.1; letter-spacing: -.01em; }
+.theme h2 { top: 112px; font-size: 25px; line-height: 1.2; }
+.scene.lit .titre-questions, .scene.lit .theme h2 { opacity: 0; }
+.scene-question { position: absolute; cursor: pointer; }
+.question { position: absolute; transform: translateX(-50%); white-space: nowrap; font: 500 14px/1 var(--sans); color: var(--encre); background: rgb(31 36 43/.92); border: 1px solid transparent; border-radius: 7px; padding: 8px 11px; box-shadow: 0 2px 8px rgb(0 0 0/.3); cursor: pointer; }
+.question.a-droite { transform: none; }
+.question .entiere { display: none; }
+.question:hover, .question:focus-visible, .question.allumee, .question.ouverte { border-color: var(--choix); z-index: 2; }
+.question:is(:hover, :focus-visible, .allumee) .court { display: none; }
+.question:is(:hover, :focus-visible, .allumee) .entiere { display: inline; }
+@media (prefers-reduced-motion: reduce) { .questions-ecran, .titre-questions, .theme h2 { transition: none; } }
 /* Le livre, premier écran (livre.js) : un vieux livre légèrement usé (26/11/2026 ; maquette
    outils/maquette/livre/vieux.html), dessiné en SVG par dessin-livre.js ; la couverture s'ouvre vers la gauche, de fausses
    lignes sur les pages ; ouvert, il se range à gauche du panneau (transform posé par livre.js) */

@@ -62,9 +62,8 @@
       }
     },
     "questions": {
-      "_questions": "Partie 2, « Les grandes questions » (06/12/2026, choix de Mathis : une case du sommaire qui ouvre la liste des fiches de la partie, questions.js). Pas une échelle : ni réglette ni zoom. Une fiche s'y ajoute en posant son <li> dans la section data-palier=\"questions\" d'index.html.",
-      "nom": "Les grandes questions", "echelle": "des grandes questions", "type": "questions",
-      "phrase": "Ce qu'on peut choisir, et ce que chacun en répond."
+      "_questions": "Partie 2, « Les grandes questions » (06/12/2026, choix de Mathis : une case du sommaire), un paysage avec une scène par question depuis le 24/12/2026 (questions.js, donnees/questions.json). Pas une échelle : ni réglette ni zoom. Une fiche s'y ajoute en posant son <li> dans la section data-palier=\"questions\" d'index.html, au nom exact écrit dans questions.json.",
+      "nom": "Les grandes questions", "echelle": "des grandes questions", "type": "questions", "donnees": "questions.json"
     },
     "monde": {
       "nom": "Les États", "echelle": "des États", "type": "pays", "donnees": "monde.json",
