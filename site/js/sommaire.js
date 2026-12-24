@@ -110,8 +110,11 @@ export class Sommaire {
     couche.addEventListener("wheel", (ev) => {
       if (ev.ctrlKey) return;                              // le zoom du navigateur
       ev.preventDefault();
-      if (!ev.deltaY || Date.now() < repos) return;        // un cran de molette, une partie
-      repos = Date.now() + 260;
+      if (!ev.deltaY) return;
+      // un cran de molette, une partie ; sur un pavé tactile, un geste continu (une suite de petits mouvements) aussi
+      const continu = Date.now() < repos;
+      repos = Date.now() + 160;
+      if (continu) return;
       this.aller(Math.round(this.but) + Math.sign(ev.deltaY));
     }, { signal, passive: false });
     addEventListener("keydown", (ev) => {
