@@ -2,15 +2,15 @@
 // etoiles.html) : les six échelles, de la Terre à la maison, sur une courbe qui s'éloigne. Celle de devant est grande et
 // nette, les autres de plus en plus transparentes. Un petit cadre montre où se trouve la suivante, comme l'encart d'un atlas,
 // et deux traits vont jusqu'à elle. Un clic amène une partie devant, un second l'ouvre ; on peut aussi faire glisser, tourner
-// la molette, ou prendre les flèches du clavier. L'histoire et Les grandes questions ne sont pas des échelles : à part, en
-// bas à droite, un seul clic les ouvre.
+// la molette, ou prendre les flèches du clavier. L'histoire et Les grandes questions ne sont pas des échelles : à part,
+// dans une barre en bas, un seul clic les ouvre.
 // Une partie qui a des fiches est en clair ; les autres disent seulement leur nombre de sujets.
 // Les sujets sont comptés dans index.html, cachés compris (ce qui est prévu) ; une fiche est un sujet qui porte un lien
 // et n'est pas caché : une fiche retirée par un regroupement garde son lien mais est cachée (05/12/2026).
 import { el, borne, calme, VERSION } from "./outils.js";
 import { dessinerLivre } from "./dessin-livre.js";
 
-const PETIT = { l: 58, h: 78 };   // le petit livre, en pixels de la carte (le grand fait 300 x 400)
+const PETIT = { l: 60, h: 80 };   // le petit livre, en pixels de la carte (le grand fait 300 x 400)
 
 // Les échelles : r, la largeur de l'image pour une hauteur de 1 ; h, sa hauteur à côté des autres ; cadre, où se trouve la
 // suivante sur l'image [gauche, haut, largeur, hauteur], en parts de l'image. La Terre n'en a pas : les États montrent le même
@@ -28,6 +28,9 @@ const COURBE = [[-7, 190, 70, 14, 14], [-6, 160, 110, 24, 14], [-5, 112, 160, 36
   [0, 585, 372, 440, 44], [1, 1020, 440, 190, 24], [2, 1152, 262, 120, 18], [3, 1206, 152, 78, 15], [4, 1232, 86, 52, 14], [5, 1246, 42, 36, 14], [6, 1255, 0, 26, 14], [7, 1262, -40, 14, 14]];
 const NET_IMAGE = [[0, 1], [.12, 1], [1, .6], [2, .32], [3, .17], [4, .09], [5, .05]];
 const NET_NOM = [[0, 1], [1, .9], [2, .6], [2.7, 0], [5, 0]];
+
+// Toute la courbe est réduite vers le haut, pour laisser sa place à la barre du bas (24/12/2026)
+const REDUIT = .87, VERS = { x: 640, y: 30 };
 
 // Une valeur entre des repères [z, valeurs…], en courbe douce
 function suivre(reperes, z) {
@@ -58,17 +61,18 @@ export class Sommaire {
       // une partie close (« clos » dans paliers.json : tout y est validé) ajoute « , fini » à son compte (07/12/2026)
       const lignes = p.clos ? [compte + ", ", el("span", { class: "fini", texte: "fini" })] : [compte];
       const image = p.type === "livre" ? petitLivre(p, appli) : echelle ? toile(`site/dessins/sommaire/${id}.webp`)
-        : el("img", { src: `site/dessins/sommaire/${id}.svg`, alt: "", "aria-hidden": "true", draggable: "false" });
+        : el("img", { src: `site/dessins/sommaire/${id}.svg` + (VERSION ? "?v=" + VERSION : ""), alt: "", "aria-hidden": "true", draggable: "false" });
       const a = el("a", { class: "partie" + (echelle ? " portee" : " a-part") + (fiches ? " ecrite" : " vide") + (p.clos ? " clos" : ""), href: "#" + id, draggable: "false" },
         el("div", { class: "image" }, image), el("div", { class: "nom" }, el("h2", { texte: p.nom }), el("p", { class: "compte" }, lignes)));
       const dit = p.nom + " : " + compte + (p.clos ? ", fini" : "");
       a.setAttribute("aria-label", dit);
       if (echelle) this.parties.push({ id, a, image, dit, ...echelle });
-      return a;
+      return { a, echelle };
     });
     this.lien = el("canvas", { class: "liens", "aria-hidden": "true" });
     couche.append(el("div", { class: "sommaire-ecran" }, el("h1", { texte: "Monde" }),
-      el("nav", { class: "parties", "aria-label": "Les parties de Monde" }, cases), this.lien));
+      el("nav", { class: "parties", "aria-label": "Les parties de Monde" }, cases.filter((c) => c.echelle).map((c) => c.a),
+        el("div", { class: "barre" }, cases.filter((c) => !c.echelle).map((c) => c.a))), this.lien));
     // en revenant d'une échelle, elle est devant ; sinon, la Terre
     this.t = this.but = Math.max(0, this.parties.findIndex((p) => p.id === appli.avant));
     for (const p of this.parties) p.image.prete.then(() => this.poser());
@@ -156,13 +160,14 @@ export class Sommaire {
   poser() {
     const net = (devicePixelRatio || 1) / (this.appli.k() || 1);
     this.boites = this.parties.map((p, i) => {
-      const z = i - this.t, az = Math.abs(z), [x, y, h0, f] = suivre(COURBE, z), h = h0 * p.h, w = h * p.r, st = p.a.style;
+      const z = i - this.t, az = Math.abs(z), [x0, y0, g0, f] = suivre(COURBE, z), h0 = g0 * REDUIT;
+      const x = VERS.x + (x0 - VERS.x) * REDUIT, y = VERS.y + (y0 - VERS.y) * REDUIT, h = h0 * p.h, w = h * p.r, st = p.a.style;
       st.left = x - w / 2 + "px"; st.top = y - h / 2 + "px"; st.width = w + "px"; st.height = h + "px";
       st.zIndex = 30 - Math.round(az * 4);
       st.setProperty("--net", suivre(NET_IMAGE, az)[0]);
       st.setProperty("--net-nom", suivre(NET_NOM, az)[0]);
       st.setProperty("--net-compte", borne(z < 0 ? 1 + z * 2 : 2.4 - z * 1.4, 0, 1));
-      st.setProperty("--f", f + "px");
+      st.setProperty("--f", Math.max(14, f * .92) + "px");
       st.setProperty("--ecart", 6 + h0 * .025 + "px");
       const devant = i === Math.round(this.but);
       p.a.classList.toggle("devant", devant);

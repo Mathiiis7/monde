@@ -120,9 +120,15 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .portee:is(:hover, :focus-visible) :is(.image, .nom) { opacity: 1; }
 .couche.tire .portee:hover:not(.devant) .image { opacity: var(--net, 1); }
 .partie:hover .image > * { filter: drop-shadow(0 8px 14px rgb(0 0 0 / .4)) brightness(1.08); }
-.a-part { top: 633px; height: 78px; z-index: 20; }
-.a-part[href="#histoire"] { left: 956px; width: 58px; }
-.a-part[href="#questions"] { left: 1103px; width: 94px; }
+/* la barre du bas (24/12/2026) : ce qui n'est pas une échelle, sur toute la largeur de la fenêtre ; les objets sans ombre */
+.barre { position: absolute; left: calc(-1 * var(--dx, 0px)); right: calc(-1 * var(--dx, 0px)); bottom: calc(-1 * var(--dy, 0px)); height: 112px; z-index: 45; display: flex; justify-content: center; gap: 130px; background: #272d35; border-top: 1px solid #3a424c; }
+.a-part { position: static; display: flex; align-items: center; gap: 18px; text-align: left; }
+.a-part .image { position: static; }
+.a-part .image > * { width: 60px; height: 80px; filter: none; }
+.a-part .image > img { width: 84px; height: 84px; }
+.a-part .nom { position: static; transform: none; margin: 0; text-shadow: none; }
+.a-part h2 { font-size: 21px; }
+.a-part:hover .image > * { filter: brightness(1.12); }
 @media (prefers-reduced-motion: reduce) { .portee .image, .portee .nom, .partie .image > * { transition: none; } }
 /* L'écran « Les grandes questions » (questions.js, 06/12/2026) : un titre, une phrase, un bouton par fiche ; le bloc glisse à gauche quand une fiche s'ouvre */
 .questions-ecran { position: absolute; left: 340px; top: 150px; width: 600px; transition: transform .45s cubic-bezier(.45,0,.25,1); }
