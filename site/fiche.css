@@ -94,6 +94,27 @@ html:not(.horloge) .f-etape { margin-bottom: 28px; }
    partie, plus que les parties entre elles */
 html:not(.horloge) .f-tete { margin-bottom: 40px; }
 
+/* Les fiches des grandes questions en trois temps (choix de Mathis, 24/12/2026) : un grand titre par temps, un filet entre
+   eux ; les grandes réponses sont repliées, avec le nom de ceux qui les portent, et s'ouvrent d'un clic. */
+.f-temps + .f-temps { margin-top: 38px; padding-top: 32px; border-top: 1px solid var(--filet); }
+.f-temps-nom { font-family: var(--titre); font-weight: 700; font-size: 34px; line-height: 1.15; margin: 0 0 18px; }
+html.en-panneau .f-temps-nom { font-size: 30px; }
+html:not(.horloge) .f-temps > .f-etape:last-child { margin-bottom: 0; }
+html:not(.horloge) .f-reponse { margin-bottom: 10px; }
+.f-reponse > details { background: var(--surface); border-radius: 10px; }
+html.en-panneau .f-reponse > details { background: var(--fond); }
+.f-reponse summary { position: relative; padding: 15px 52px 15px 20px; border-radius: 10px; cursor: pointer; list-style: none; }
+.f-reponse summary::-webkit-details-marker { display: none; }
+.f-reponse summary:hover { background: var(--releve); }
+.f-reponse summary:focus-visible { outline: 2px solid var(--choix); outline-offset: 2px; }
+.f-reponse summary::after { content: ""; position: absolute; right: 23px; top: 24px; width: 9px; height: 9px; border: solid var(--encre-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.f-reponse details[open] > summary::after { top: 29px; transform: rotate(225deg); }
+.f-reponse summary .f-quoi { margin: 0 0 3px; font-size: 23px; }
+html.en-panneau .f-reponse summary .f-quoi { font-size: 21px; }
+.f-qui { display: block; font-size: 13.5px; line-height: 1.45; color: var(--encre-2); }
+.f-reponse .f-in { padding: 4px 20px 20px; }
+.f-reponse .f-in > :last-child { margin-bottom: 0; }
+
 .f-texte { font-size: 17px; padding-bottom: 80px; }
 .f-texte h1 { font-family: var(--titre); font-weight: 700; font-size: 48px; line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 14px; }
 /* les titres de partie se détachent du texte (demande du 25/11/2026) : un filet au-dessus, plus d'espace, plus gras */

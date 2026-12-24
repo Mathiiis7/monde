@@ -290,7 +290,8 @@ addEventListener("keydown", (ev) => {
 function cibler() {
   const m = location.hash.match(/^#(p-\w+)$/), s = m && document.getElementById(m[1]);
   if (!s) return;
-  const etape = s.closest(".f-etape");
+  const etape = s.closest(".f-etape"), repliee = s.closest(".f-reponse > details");
+  if (repliee) repliee.open = true;  // une grande réponse repliée (24/12/2026) s'ouvre sur la phrase visée
   if (avecHorloge && etape) allerA(etapes.indexOf(etape), false);
   else s.scrollIntoView({ block: "center" });
   // arrivée par un lien (renvoi d'une autre fiche, 03/12/2026) : le navigateur donne le focus à la phrase visée, ce qui
