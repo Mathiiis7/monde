@@ -1,5 +1,5 @@
 {
-  "_": "L'écran « Les grandes questions » (questions.js, 24/12/2026) : les treize questions prévues et leur scène dans le paysage (site/dessins/questions.svg, fabriqué par outils/maquette/questions/paysage.mjs). « sujet » : le nom exact de la fiche dans index.html ; une question sans ligne dans index.html n'a pas d'étiquette. « court » : l'étiquette, la question entière s'affiche au survol. « p » : le milieu du haut de l'étiquette. « r » : la zone à cliquer. Dans le cadre de 1280 x 800.",
+  "_": "L'écran « Les grandes questions » (questions.js, 24/12/2026) : les quinze questions prévues et leur scène dans le paysage (site/dessins/questions.svg, fabriqué par outils/maquette/questions/paysage.mjs). « sujet » : le nom exact de la fiche dans index.html ; une question sans ligne dans index.html n'a pas d'étiquette. « court » : l'étiquette, la question entière s'affiche au survol. « p » : le milieu du haut de l'étiquette. « r » : la zone à cliquer. Dans le cadre de 1280 x 800.",
   "themes": [
     { "nom": "Vivre parmi les autres vivants", "x": 210 },
     { "nom": "Vivre ensemble", "x": 671 },
@@ -10,14 +10,16 @@
     {"theme":0,"sujet":"Que doit-on aux animaux ?","court":"Que doit-on aux animaux ?","p":[122,672],"r":[-20,470,276,246]},
     {"theme":0,"sujet":"Les animaux, les arbres, une rivière peuvent-ils avoir des droits ?","court":"Des droits pour une rivière ?","p":[398,486],"r":[346,450,158,210]},
     {"theme":0,"sujet":"Quelle place pour les humains parmi les autres êtres vivants ?","court":"Quelle place pour les humains ?","p":[300,738],"r":[272,654,86,84]},
-    {"theme":1,"sujet":"Pourquoi des règles et des chefs ?","court":"Pourquoi des règles et des chefs ?","p":[671,264],"r":[592,294,178,152]},
+    {"theme":1,"sujet":"Pourquoi des règles et des chefs ?","court":"Pourquoi des règles et des chefs ?","p":[671,229],"r":[592,264,178,182]},
     {"theme":1,"sujet":"Qui doit décider : un seul, quelques-uns, tout le monde ?","court":"Qui doit décider ?","p":[722,536],"r":[574,450,208,84]},
     {"theme":1,"sujet":"Liberté, égalité, sécurité","court":"Liberté, égalité, sécurité","p":[556,638],"r":[504,540,120,94]},
     {"theme":1,"sujet":"Faut-il des pays ?","court":"Faut-il des pays ?","p":[700,766],"r":[626,646,220,116]},
+    {"theme":1,"sujet":"Que faire quand quelqu'un enfreint les règles ?","court":"Punir ou réparer ?","p":[908,768],"r":[842,704,150,62]},
+    {"theme":2,"sujet":"Jusqu'où accepter les inégalités ?","court":"Quelles inégalités accepter ?","p":[955,296],"r":[904,330,152,100]},
     {"theme":2,"sujet":"Peut-on croître sans fin ?","court":"Peut-on croître sans fin ?","p":[1150,290],"r":[1040,150,330,285]},
     {"theme":2,"sujet":"Faut-il une monnaie ?","court":"Faut-il une monnaie ?","p":[908,566],"r":[836,428,178,132]},
     {"theme":2,"sujet":"À qui appartiennent les choses ?","court":"À qui appartiennent les choses ?","p":[1146,582],"r":[1006,455,284,122]},
-    {"theme":2,"sujet":"Que doit-on à ceux qui ne sont pas encore nés ?","court":"Que doit-on à ceux qui naîtront ?","p":[926,676],"r":[878,600,96,72]},
+    {"theme":2,"sujet":"Que doit-on à ceux qui ne sont pas encore nés ?","court":"Que doit-on à ceux qui naîtront ?","p":[940,664],"r":[878,600,96,72]},
     {"theme":2,"sujet":"Les machines et l'intelligence artificielle : de simples outils ou de nouveaux acteurs ?","court":"Les machines, de simples outils ?","p":[1160,752],"r":[1010,622,390,124]}
   ]
 }
