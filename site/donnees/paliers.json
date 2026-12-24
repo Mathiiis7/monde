@@ -68,9 +68,9 @@
     },
     "monde": {
       "nom": "Les États", "echelle": "des États", "type": "pays", "donnees": "monde.json",
-      "_plat": "Une carte à plat depuis le 26/11/2026 (demande de l'auteur) : projection Equal Earth, vraies surfaces (globe.js, aPlat) ; « globe » donne son centre (cx, cy) et son échelle (r : la carte fait 2 x 2,7066 r de large et 2 x 1,3173 r de haut). Avant : un globe, cx 700, cy 425, r 320, vu de 12° E, 32° N.",
+      "_plat": "Une carte à plat depuis le 26/11/2026 (demande de l'auteur), rectangulaire depuis le 24/12/2026, la même que l'image du sommaire : projection cylindrique équivalente (Hobo-Dyer, 37,5°), vraies surfaces (globe.js, aPlat) ; « globe » donne son centre (cx, cy) et son échelle (r : la carte fait 2 x 2,4924 r de large et 2 x 1,2605 r de haut).",
       "plat": true,
-      "globe": { "cx": 650, "cy": 385, "r": 195, "lon": 0, "lat": 0, "pas": [30, 20] },
+      "globe": { "cx": 650, "cy": 385, "r": 212, "lon": 0, "lat": 0, "pas": [30, 20] },
       "aria": "La carte du monde et de ses États, à plat. Clique sur un pays pour l'ouvrir.",
       "lieux": [
         { "nom": "L'ONU et ses agences", "sujet": "L'ONU et ses agences", "lon": -73.968, "lat": 40.749 },
@@ -136,10 +136,9 @@
     },
     "ville": {
       "nom": "Une ville", "echelle": "d'une ville", "type": "plan", "dessin": "ville.svg", "lieux": "lieux-ville.json",
-      "zonesVisibles": true,
       "aria": "Le plan d'une ville type, inventée. Clique sur un lieu pour son sujet.",
       "descendre": { "texte": "Entrer dans une maison", "aller": "maison" },
-      "boite": { "x": 214, "y": 84, "l": 400 },
+      "boite": { "x": 150, "y": 84, "l": 320 },
       "textes": [
         "<b class=\"t\">Une ville type</b>",
         "<b>Ce que cette vue montre :</b> une ville inventée, pas un plan réel, avec les services qu'on trouve dans beaucoup de villes moyennes. Les distances ne sont pas à l'échelle."
@@ -148,7 +147,6 @@
     },
     "maison": {
       "nom": "Une maison", "echelle": "d'une maison", "type": "plan", "dessin": "maison.svg", "lieux": "lieux-maison.json",
-      "zonesVisibles": false,
       "aria": "Une maison type, inventée, vue en coupe. Clique sur un objet pour son sujet.",
       "boite": { "x": 1036, "y": 96, "l": 220 },
       "textes": [

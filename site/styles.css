@@ -276,7 +276,7 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .panneau .retour { align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--releve); color: var(--encre); font-size: 14px; cursor: pointer; }
 
 /* La carte des pays (paliers du monde au département) */
-.pays { fill: #a9b08c; stroke: #6c7355; stroke-width: .6; stroke-linejoin: round; cursor: pointer; }
+.pays { fill: var(--ton, #a9b08c); stroke: #6c7355; stroke-width: .6; stroke-linejoin: round; cursor: pointer; }
 .pays:hover { fill: #c4caa6; }
 .pays.membre { fill: #9db8c9; }
 .pays.membre:hover { fill: #b6cad7; }
@@ -300,9 +300,6 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .lieu { fill: var(--choix); fill-opacity: 0; stroke: none; cursor: pointer; pointer-events: all; }
 .lieu:hover { fill-opacity: .25; }
 .lieu.choisi { fill-opacity: .4; stroke: var(--choix); stroke-width: 2.5; }
-.lieu.batiment { fill: #e6dfc0; fill-opacity: 1; stroke: #14171b; stroke-width: 1.5; }
-.lieu.batiment:hover { fill: #fff6d8; }
-.lieu.batiment.choisi { fill: var(--choix); }
 
 /* Les dessins de la Terre (terre-dessins.js ; maquette validée par l'auteur le 30/11/2026) : le Soleil et la Lune ouvrent
    « La Terre dans l'espace », le volcan « Une planète qui bouge », l'air « Ce qui rend la Terre habitable ». États posés

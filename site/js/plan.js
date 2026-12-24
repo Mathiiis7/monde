@@ -1,5 +1,6 @@
 // Les paliers « Une ville » et « Une maison » : un dessin type, inventé (site/dessins), et ses lieux ou ses objets,
-// chacun porteur d'un sujet (site/donnees/lieux-*.json). Repris des planches V-ville et W-maison de la maquette.
+// chacun porteur d'un sujet (site/donnees/lieux-*.json). Les mêmes dessins que les images du sommaire, prolongés jusqu'aux
+// bords de la fenêtre (24/12/2026 ; outils/maquette/accueil/visuels-faire.mjs, puis outils/site/faire-dessins.sh).
 import { el, svg, boutonFermer, borne } from "./outils.js";
 
 export class Plan {
@@ -21,8 +22,7 @@ export class Plan {
     this.carte.addEventListener("click", (ev) => { if (!ev.target.classList.contains("lieu")) this.fermer(); });
     for (const l of this.lieux) {
       const [x, y, w, h] = l.r;
-      l.zone = svg("rect", { class: "lieu" + (cfg.zonesVisibles ? " batiment" : ""), x: x - (cfg.zonesVisibles ? 0 : 4), y: y - (cfg.zonesVisibles ? 0 : 4),
-        width: w + (cfg.zonesVisibles ? 0 : 8), height: h + (cfg.zonesVisibles ? 0 : 8), rx: cfg.zonesVisibles ? 3 : 4, onclick: () => this.choisir(l.i) });
+      l.zone = svg("rect", { class: "lieu", x: x - 4, y: y - 4, width: w + 8, height: h + 8, rx: 4, onclick: () => this.choisir(l.i) });
       this.carte.append(l.zone);
     }
     C.append(this.carte);

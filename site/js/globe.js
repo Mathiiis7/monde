@@ -2,7 +2,8 @@
 // dessinée en SVG et recalculée à chaque mouvement. Seul le globe garde à la fois les vraies surfaces et les vraies formes.
 // Repris des planches de la maquette (L-globe, M-globe et leurs dérivées Europe, France, région, département).
 // Sauf « Les États », à plat depuis le 26/11/2026 (demande de l'auteur, « une carte à plat comme France et Europe ») :
-// la projection Equal Earth, qui garde les vraies surfaces (les formes s'étirent vers les bords) ; voir aPlat().
+// une carte rectangulaire qui garde les vraies surfaces (les formes s'écrasent vers les pôles), la même que l'image du
+// sommaire depuis le 24/12/2026 ; voir aPlat().
 import { el, svg, boutonFermer, borne, calme, repere } from "./outils.js";
 // les dessins de « La Terre » (terre-dessins.js) : chargés par l'accueil pour ce seul écran et passés dans
 // appli.DessinsTerre (06/12/2026), pour ne plus peser sur la première page
@@ -35,18 +36,17 @@ function points(r, debut, u, pas) {
   return pts;
 }
 
-// ---- La carte à plat : la projection Equal Earth (Šavrič, Patterson et Jenny, 2018 ; formules et constantes de
-// d3-geo, geoEqualEarth). Méridien central 0°, là où Natural Earth coupe ses contours : aucun pays n'y est coupé en deux.
-// Renvoie x de -2,7066 à 2,7066 et y de -1,3173 à 1,3173 (à multiplier par l'échelle, vue.r).
-const EE = { A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2 };
-export const LARGEUR_PLAT = 2.7066;
+// ---- La carte à plat : la projection cylindrique équivalente aux parallèles de 37,5° (Hobo-Dyer), choisie pour le
+// sommaire puis pour cet écran (24/12/2026 ; Equal Earth avant). Méridien central 0°, là où Natural Earth coupe ses
+// contours : aucun pays n'y est coupé en deux.
+// Renvoie x de -2,4924 à 2,4924 et y de -1,2605 à 1,2605 (à multiplier par l'échelle, vue.r).
+const P0 = Math.cos(37.5 * D);
+export const LARGEUR_PLAT = Math.PI * P0;
 export function aPlat(lon, lat) {
-  const l = Math.asin(EE.M * Math.sin(lat * D)), l2 = l * l, l6 = l2 * l2 * l2;
-  return {
-    x: lon * D * Math.cos(l) / (EE.M * (EE.A1 + 3 * EE.A2 * l2 + l6 * (7 * EE.A3 + 9 * EE.A4 * l2))),
-    y: l * (EE.A1 + EE.A2 * l2 + l6 * (EE.A3 + EE.A4 * l2))
-  };
+  return { x: lon * D * P0, y: Math.sin(lat * D) / P0 };
 }
+// les tons des pays, un par code, les mêmes que sur l'image du sommaire (outils/maquette/accueil/visuels-faire.mjs)
+const TONS = ["#b3b994", "#a9b08c", "#9fa782", "#aeb18a"], ton = (c) => TONS[[...c].reduce((s, x) => s * 31 + x.charCodeAt(0), 7) % 4];
 // un contour projeté une fois pour toutes (la carte ne tourne pas) : [x, y, x, y…]
 function contourPlat(r, debut, u, pas) {
   const pts = points(r, debut, u, pas), v = new Float64Array(pts.length * 2);
@@ -58,12 +58,18 @@ function tracePlat(v, g) {
   for (let k = 0; k < v.length; k += 2) s += (k ? "L" : "M") + Math.round((g.cx + g.r * v[k]) * 10) / 10 + " " + Math.round((g.cy - g.r * v[k + 1]) * 10) / 10;
   return s + "Z";
 }
-// le bord de la carte : les méridiens -180° et 180°, d'un pôle à l'autre
+// le bord de la carte : un rectangle aux coins arrondis, d'un pôle à l'autre
 export function bordPlat(g) {
-  const pts = [];
-  for (let lat = -90; lat <= 90; lat += 2) pts.push(aPlat(180, lat));
-  for (let lat = 90; lat >= -90; lat -= 2) pts.push(aPlat(-180, lat));
-  return pts.map((p, i) => (i ? "L" : "M") + Math.round((g.cx + g.r * p.x) * 10) / 10 + " " + Math.round((g.cy - g.r * p.y) * 10) / 10).join("") + "Z";
+  const n = (v) => Math.round(v * 10) / 10, l = n(g.r * LARGEUR_PLAT), h = n(g.r / P0), c = n(g.r * .13), a = `a${c} ${c} 0 0 1 `;
+  return `M${n(g.cx - l + c)} ${n(g.cy - h)}h${n(2 * (l - c))}${a}${c} ${c}v${n(2 * (h - c))}${a}${-c} ${c}h${n(-2 * (l - c))}${a}${-c} ${-c}v${n(-2 * (h - c))}${a}${c} ${-c}Z`;
+}
+// les lignes de la grille, tous les 30 degrés
+function grillePlat(g) {
+  const n = (v) => Math.round(v * 10) / 10, l = g.r * LARGEUR_PLAT, h = g.r / P0;
+  let s = "";
+  for (let lon = -150; lon <= 150; lon += 30) s += `M${n(g.cx + g.r * aPlat(lon, 0).x)} ${n(g.cy - h)}v${n(2 * h)}`;
+  for (let lat = -60; lat <= 60; lat += 30) s += `M${n(g.cx - l)} ${n(g.cy - g.r * aPlat(0, lat).y)}h${n(2 * l)}`;
+  return s;
 }
 
 // Le tracé SVG d'un contour vu depuis (lon, lat). Un point caché derrière est ramené sur le bord du globe.
@@ -213,7 +219,12 @@ export class Globe {
 
   // Le disque du globe (mer, lumière, bord) suit le point de vue.
   majDisque() {
-    if (this.plat) { const d = bordPlat(this.vue); for (const p of this.disque) p.setAttribute("d", d); return; }
+    if (this.plat) {
+      const d = bordPlat(this.vue);
+      for (const p of [...this.disque, this.decoupe]) p.setAttribute("d", d);
+      this.grille.setAttribute("d", grillePlat(this.vue));
+      return;
+    }
     const { cx, cy, r } = this.vue;
     for (const c of this.disque) {
       c.setAttribute("cx", cx); c.setAttribute("cy", cy);
@@ -286,10 +297,23 @@ export class Globe {
       this.dessins.construire(this.carte, defs, defs);
     }
     if (this.plat) {
-      // la carte à plat : la mer dans le bord de la carte, et le bord en trait clair, comme celui du globe
+      // la carte à plat, dessinée comme son image du sommaire : la mer dans le bord de la carte, une grille, la mer plus
+      // claire le long des côtes ; par-dessus les pays, un peu de lumière et le bord en trait clair
       const bord = bordPlat(this.g);
+      defs.innerHTML =
+        `<linearGradient id="${id}-mer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6a86"></stop><stop offset="1" stop-color="#1d3b4f"></stop></linearGradient>` +
+        `<linearGradient id="${id}-lumiere" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"></stop><stop offset=".55" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#14171b" stop-opacity=".2"></stop></linearGradient>` +
+        `<clipPath id="${id}-bord"><path></path></clipPath><path id="${id}-cotes"></path>`;
+      this.decoupe = defs.querySelector("clipPath path");
+      this.decoupe.setAttribute("d", bord);
+      this.cotes = defs.lastChild;
+      this.grille = svg("path", { d: grillePlat(this.g), fill: "none", stroke: "#dcebf3", "stroke-opacity": .14 });
+      this.bordId = `url(#${id}-bord)`;
+      this.rivage = svg("g", { "clip-path": this.bordId, "pointer-events": "none" });
+      this.rivage.append(this.grille, ...[[22, .06], [12, .09], [5, .14]].map(([l, o]) => svg("use", { href: `#${id}-cotes`, fill: "none", stroke: "#a9d3ee", "stroke-opacity": o, "stroke-width": l, "stroke-linejoin": "round" })));
       this.disque = [svg("path", { d: bord, fill: `url(#${id}-mer)` }),
-        svg("path", { d: bord, fill: "none", stroke: "#a9d3ee", "stroke-opacity": .45, "stroke-width": 1.2, "pointer-events": "none" })];
+        svg("path", { d: bord, fill: `url(#${id}-lumiere)`, "pointer-events": "none" }),
+        svg("path", { d: bord, fill: "none", stroke: "#cfe3ee", "stroke-opacity": .45, "stroke-width": 2, "pointer-events": "none" })];
     }
     // le disque : mer, lumière, bord, sans halo autour depuis le 14/12/2026 (Mathis : « ça fait IA ») (majDisque les déplace pendant le vol d'un palier à l'autre)
     else this.disque = [
@@ -300,6 +324,7 @@ export class Globe {
     // dessous : la mer ; dessus, après les terres : la lumière et le bord
     const dessous = this.disque.slice(0, 1), dessus = this.disque.slice(1);
     this.carte.append(...dessous);
+    if (this.plat) this.carte.append(this.rivage);
 
     if (this.planete) {
       this.pTerre = svg("path", { fill: "#a9b08c", stroke: "#a9b08c", "stroke-width": .5, "stroke-linejoin": "round" });
@@ -324,7 +349,9 @@ export class Globe {
         if (decoupe && it.code === "FRA") { this.france = it; continue; }
         if (decoupe) it.socle = gSocle.appendChild(svg("path", { class: "pays socle" }));
         it.el = gPays.appendChild(svg("path", { "data-i": it.i }));
+        if (this.plat) it.el.style.setProperty("--ton", ton(it.code));
       }
+      if (this.plat) gPays.setAttribute("clip-path", this.bordId);
       this.carte.append(gSocle, gPays, gDep, gReg);
     }
     this.carte.append(...dessus);
@@ -504,6 +531,8 @@ export class Globe {
           : "pays" + (a(it, "i") ? " glace" : "") + (e.calque && a(it, e.calque) ? " membre" : "") + choisi;
         if (classe !== it.classe) { it.el.setAttribute("class", classe); it.classe = classe; }
       }
+      // (les plus petites îles n'éclaircissent pas la mer autour d'elles)
+      if (this.plat && neuf) this.cotes.setAttribute("d", this.items.map((it) => it.d).join("").split("Z").filter((s) => s.length > 45).map((s) => s + "Z").join(""));
       this.pChoisi.setAttribute("d", e.choix != null ? this.items[e.choix].d || "" : "");
     }
     this.poser(rp);
