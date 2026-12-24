@@ -72,6 +72,82 @@ function grillePlat(g) {
   return s;
 }
 
+// ---- Le style des images du sommaire, repris sur « La Terre », « L'Europe » et « La France » (24/12/2026, demande de
+// l'auteur : les mêmes dessins des deux côtés ; outils/maquette/accueil/visuels-faire.mjs) : une grille fine, la mer plus
+// claire le long des côtes, une ombre sous les terres et un trait de côte. grille : son pas, en degrés ; lueurs :
+// [épaisseur, opacité] ; ombre : son décalage ; cote : l'épaisseur du trait. Épaisseurs en pixels de la scène, à
+// l'échelle de chaque image.
+const STYLES = {
+  planete: { grille: 20, lueurs: [[21, .06], [11.5, .1], [4.6, .15]], trait: "#59634a", cote: 2.8 },
+  europe: { grille: 5, lueurs: [[43, .05], [28, .07], [15, .1], [6.4, .16]], ombre: [1.9, 3.8], trait: "#4f5a3f", cote: 2.8 },
+  france: { grille: 2, lueurs: [[50, .05], [32, .07], [17.6, .1], [7.4, .16]], ombre: [2.2, 4.4], trait: "#4f5a3f", cote: 3.2 }
+};
+// la peinture de la mer de l'Europe et de la France : la place qu'elle couvre autour de la scène, et sa réduction
+const MER = { x: -500, y: -300, l: 2280, h: 1400, k: .5 };
+// les tons des régions, les mêmes que sur l'image du sommaire
+const TONS_REGIONS = ["#d6d8b8", "#cdd0ad", "#c4c8a2", "#d2d1ac"];
+// Les méridiens et les parallèles, en points sur la sphère
+function lignesGrille(pas) {
+  const l = [], p = (lon, lat) => [Math.cos(lat * D) * Math.cos(lon * D), Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D)];
+  for (let lon = -180; lon < 180; lon += pas) l.push(Array.from({ length: 61 }, (_, i) => p(lon, -90 + i * 3)));
+  for (let lat = -90 + pas; lat < 90; lat += pas) l.push(Array.from({ length: 121 }, (_, i) => p(-180 + i * 3, lat)));
+  return l;
+}
+// leur tracé : seulement ce qui est devant, et dans la fenêtre (avec de la marge)
+function traceGrille(lignes, rp, g) {
+  const { c, e, n } = rp;
+  let s = "";
+  for (const l of lignes) {
+    let leve = true;
+    for (const [X, Y, Z] of l) {
+      const x = g.cx + g.r * (X * e[0] + Y * e[1] + Z * e[2]), y = g.cy - g.r * (X * n[0] + Y * n[1] + Z * n[2]);
+      if (X * c[0] + Y * c[1] + Z * c[2] < 0 || x < -900 || x > 2180 || y < -700 || y > 1500) { leve = true; continue; }
+      s += (leve ? "M" : "L") + Math.round(x * 10) / 10 + " " + Math.round(y * 10) / 10;
+      leve = false;
+    }
+  }
+  return s;
+}
+
+// Les côtes seules : les bords qui n'appartiennent qu'à un contour (une frontière est le bord de deux pays). Les lueurs
+// et le trait de côte ne suivent qu'elles : le long des frontières ils ne se verraient pas, et le globe saccaderait quand
+// on le fait glisser (mesuré le 24/12/2026 : 265 ms par image au lieu de 17). Renvoie des lignes [x, y, z…] sur la sphère.
+function cotesSeules(anneaux) {
+  const cle = (v, i) => Math.round(v[3 * i] * 1e5) + "," + Math.round(v[3 * i + 1] * 1e5) + "," + Math.round(v[3 * i + 2] * 1e5);
+  const vus = new Map(), bords = anneaux.map((v) => {
+    const n = v.length / 3, c = Array.from({ length: n }, (_, i) => cle(v, i));
+    return c.map((k, i) => { const q = c[(i + 1) % n], b = k < q ? k + "|" + q : q + "|" + k; vus.set(b, (vus.get(b) || 0) + 1); return b; });
+  });
+  const lignes = [];
+  anneaux.forEach((v, a) => {
+    const n = v.length / 3;
+    let l = null;
+    for (let i = 0; i < n; i++) {
+      if (vus.get(bords[a][i]) > 1) { l = null; continue; }
+      const j = (i + 1) % n;
+      if (!l) lignes.push(l = [v[3 * i], v[3 * i + 1], v[3 * i + 2]]);
+      l.push(v[3 * j], v[3 * j + 1], v[3 * j + 2]);
+    }
+  });
+  return lignes;
+}
+// leur tracé : ce qui est devant et dans la fenêtre (avec de la marge), sans les points à moins de `pas` pixels du précédent
+function traceCotes(lignes, rp, g, pas) {
+  const { c, e, n } = rp, p2 = pas * pas;
+  let s = "";
+  for (const v of lignes) {
+    let leve = true, px = 0, py = 0;
+    for (let k = 0; k < v.length; k += 3) {
+      const X = v[k], Y = v[k + 1], Z = v[k + 2], x = g.cx + g.r * (X * e[0] + Y * e[1] + Z * e[2]), y = g.cy - g.r * (X * n[0] + Y * n[1] + Z * n[2]);
+      if (X * c[0] + Y * c[1] + Z * c[2] < 0 || x < -500 || x > 1780 || y < -300 || y > 1100) { leve = true; continue; }
+      if (!leve && k + 3 < v.length && (x - px) * (x - px) + (y - py) * (y - py) < p2) continue;
+      s += (leve ? "M" : "L") + Math.round(x * 10) / 10 + " " + Math.round(y * 10) / 10;
+      leve = false; px = x; py = y;
+    }
+  }
+  return s;
+}
+
 // Le tracé SVG d'un contour vu depuis (lon, lat). Un point caché derrière est ramené sur le bord du globe.
 function trace(v, rp, g) {
   const { c, e, n } = rp, m = v.length / 3;
@@ -230,11 +306,13 @@ export class Globe {
       c.setAttribute("cx", cx); c.setAttribute("cy", cy);
       c.setAttribute("r", c.dataset.marge ? r + Number(c.dataset.marge) : r);
     }
+    if (this.decoupe) { this.decoupe.setAttribute("cx", cx); this.decoupe.setAttribute("cy", cy); this.decoupe.setAttribute("r", r); }
   }
 
   preparer(donnees) {
     if (this.planete) {
       this.anneaux = donnees.map((r) => ({ glace: r[0] === 1, v: contour(r, 1, 20, 1.5) }));
+      this.lignesCotes = cotesSeules(this.anneaux.filter((an) => !an.glace).map((an) => an.v));
       this.lieux = this.cfg.lieux.map((l) => ({ ...l }));
       return;
     }
@@ -246,6 +324,11 @@ export class Globe {
     if (this.cfg.paris) lieux.push({ nom: this.cfg.paris.etiquette || "Paris", lon: this.cfg.paris.lon, lat: this.cfg.paris.lat, sorte: "paris", gauche: this.cfg.paris.gauche });
     if (this.cfg.outremer) for (const [nom, lon, lat] of this.appli.territoires) lieux.push({ nom, lon, lat, sorte: "territoire", gauche: nom === "Saint-Martin" });
     if (donnees.decoupage) this.preparerDecoupage(donnees.decoupage, lieux);
+    if (!this.plat) {
+      // autour de la France, les côtes des voisins, puis celles des régions (deux sources, comptées à part)
+      const de = (groupe) => cotesSeules(this.items.filter((it) => it.groupe === groupe).flatMap((it) => it.anneaux));
+      this.lignesCotes = [...de(undefined), ...(donnees.decoupage ? de("region") : [])];
+    }
     this.lieux = lieux;
   }
 
@@ -261,8 +344,11 @@ export class Globe {
       return it;
     };
     // les régions : leurs limites en trait épais, et leurs contours en degrés pour savoir où tombe chaque département
+    // un ton par région, comme sur l'image du sommaire (les outre-mer, loin du centre, ne comptent pas dans la suite)
+    let rang = 0;
     const regions = d.regions.zones.map((z) => {
-      const it = nouveau(z, d.regions.u || 20, "region");
+      const it = nouveau(z, d.regions.u || 20, "region"), [lon, lat] = enDegres(z[4][0], d.regions.u || 20)[0];
+      it.ton = TONS_REGIONS[Math.hypot(lon - this.g.lon, lat - this.g.lat) < 20 ? (rang++ * 7) % 4 : 1];
       it.exemple = avecRegion && it.nom === cfg.region.nom;
       return { it, ll: z[4].map((r) => enDegres(r, d.regions.u || 20)) };
     });
@@ -272,6 +358,7 @@ export class Globe {
       const e = etiq.get(it.nom.replace(/ \(.*\)$/, ""));         // « Loiret (45) » a pour étiquette « Loiret »
       const reg = e && regions.find((rg) => rg.ll.some((an) => dedans(e[1], e[2], an)));
       it.region = reg ? reg.it.nom : null;
+      it.ton = reg ? reg.it.ton : null;
       it.exemple = avecDep && it.nom === cfg.departement.nom;
       it.dansExemple = avecRegion && it.region === cfg.region.nom;
       if (it.exemple) lieux.push({ nom: cfg.departement.etiquette, lon: e[1], lat: e[2], sorte: "exemple", cle: "departement" });
@@ -287,9 +374,14 @@ export class Globe {
     const { cx, cy, r } = this.g, id = this.id, C = this.couche;
     this.carte = svg("svg", { class: "carte" + (this.plat ? "" : " glisse"), viewBox: "0 0 1280 800", role: "img", "aria-label": this.cfg.aria });
     const defs = svg("defs");
-    defs.innerHTML =
-      `<radialGradient id="${id}-mer" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#356582"></stop><stop offset="60%" stop-color="#26495f"></stop><stop offset="100%" stop-color="#162f40"></stop></radialGradient>` +
-      `<radialGradient id="${id}-lumiere" cx="35%" cy="29%" r="80%"><stop offset="0%" stop-color="#fff" stop-opacity=".19"></stop><stop offset="30%" stop-color="#fff" stop-opacity=".045"></stop><stop offset="60%" stop-color="#000" stop-opacity="0"></stop><stop offset="86%" stop-color="#000" stop-opacity=".2"></stop><stop offset="100%" stop-color="#000" stop-opacity=".5"></stop></radialGradient>`;
+    // la mer et la lumière des images du sommaire : rondes sur la Terre ; en biais, d'un coin de la scène à l'autre, sur les
+    // cartes qui remplissent la fenêtre (« Les États » remplace les siennes plus bas)
+    const biais = 'gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="800"';
+    defs.innerHTML = this.planete
+      ? `<radialGradient id="${id}-mer" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#4a7d9b"></stop><stop offset=".55" stop-color="#2a5068"></stop><stop offset="1" stop-color="#132a39"></stop></radialGradient>` +
+        `<radialGradient id="${id}-lumiere" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="#fff" stop-opacity=".2"></stop><stop offset=".4" stop-color="#fff" stop-opacity=".02"></stop><stop offset=".7" stop-color="#0b1118" stop-opacity=".12"></stop><stop offset="1" stop-color="#0b1118" stop-opacity=".62"></stop></radialGradient>`
+      : `<linearGradient id="${id}-mer" ${biais}><stop offset="0" stop-color="#3b6a86"></stop><stop offset="1" stop-color="#1d3b4f"></stop></linearGradient>` +
+        `<linearGradient id="${id}-lumiere" ${biais}><stop offset="0" stop-color="#fff" stop-opacity=".16"></stop><stop offset=".55" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#14171b" stop-opacity=".2"></stop></linearGradient>`;
     this.carte.append(defs);
     // « La Terre » : le Soleil et la Lune derrière le globe, le volcan et les plaques devant (terre-dessins.js)
     if (this.planete && this.cfg.dessins && (this.cfg.dessins.ciel || this.cfg.dessins.volcan || this.cfg.dessins.air || this.cfg.dessins.climat || this.cfg.dessins.ocean || this.cfg.dessins.cycles || this.cfg.dessins.sols || this.cfg.dessins.risques || this.cfg.dessins.vivant || this.cfg.dessins.evolution || this.cfg.dessins.ecosystemes || this.cfg.dessins.forets || this.cfg.dessins.microbes)) {
@@ -316,18 +408,42 @@ export class Globe {
         svg("path", { d: bord, fill: "none", stroke: "#cfe3ee", "stroke-opacity": .45, "stroke-width": 2, "pointer-events": "none" })];
     }
     // le disque : mer, lumière, bord, sans halo autour depuis le 14/12/2026 (Mathis : « ça fait IA ») (majDisque les déplace pendant le vol d'un palier à l'autre)
-    else this.disque = [
-      svg("circle", { cx, cy, r, fill: `url(#${id}-mer)` }),
-      svg("circle", { cx, cy, r, fill: `url(#${id}-lumiere)`, "pointer-events": "none" }),
-      svg("circle", { cx, cy, r: r + .4, fill: "none", stroke: "#a9d3ee", "stroke-opacity": .45, "stroke-width": 1.2, "pointer-events": "none", "data-marge": .4 })
-    ];
+    else {
+      this.disque = [
+        svg("circle", { cx, cy, r, fill: `url(#${id}-mer)` }),
+        svg("circle", { cx, cy, r, fill: `url(#${id}-lumiere)`, "pointer-events": "none" }),
+        svg("circle", { cx, cy, r: r + .4, fill: "none", stroke: "#cfe3ee", "stroke-opacity": .4, "stroke-width": 1.6, "pointer-events": "none", "data-marge": .4 })
+      ];
+      // la grille et les rivages (STYLES), découpés au bord du globe
+      const st = this.style = STYLES[this.planete ? "planete" : this.cfg.decoupage ? "france" : "europe"];
+      const plan = svg("g");
+      plan.innerHTML = `<clipPath id="${id}-bord"><circle cx="${cx}" cy="${cy}" r="${r}"></circle></clipPath><path id="${id}-cotes"></path>`;
+      this.decoupe = plan.querySelector("circle");
+      this.cotes = plan.lastChild;
+      defs.append(...plan.childNodes);
+      this.lignes = lignesGrille(st.grille);
+      this.grille = svg("path", { class: "grille", fill: "none", stroke: "#dcebf3", "stroke-opacity": .13 });
+      const cote = (plus) => svg("use", { href: `#${id}-cotes`, "stroke-linejoin": "round", fill: "none", ...plus });
+      this.rivage = svg("g", { "clip-path": `url(#${id}-bord)`, "pointer-events": "none" });
+      if (this.planete) this.rivage.append(...st.lueurs.map(([l, o]) => cote({ stroke: "#a9d3ee", "stroke-opacity": o, "stroke-width": l })));
+      else {
+        // sur l'Europe et la France, qui remplissent la fenêtre, la mer, ses lueurs et l'ombre des terres sont peintes à part,
+        // sous la carte, à demi-taille (elles sont floues) : en SVG, la carte saccadait quand on la faisait glisser
+        this.fond = el("canvas", { class: "fond-mer", width: MER.l * MER.k, height: MER.h * MER.k, "aria-hidden": "true" });
+        C.append(this.fond);
+        this.disque[0].setAttribute("fill", "transparent");
+      }
+      this.rivage.append(this.grille);
+      this.trait = svg("path", { fill: "none", stroke: st.trait, "stroke-width": st.cote, "stroke-linejoin": "round" });
+      this.rivage.append(this.trait);
+    }
     // dessous : la mer ; dessus, après les terres : la lumière et le bord
     const dessous = this.disque.slice(0, 1), dessus = this.disque.slice(1);
     this.carte.append(...dessous);
-    if (this.plat) this.carte.append(this.rivage);
+    this.carte.append(this.rivage);
 
     if (this.planete) {
-      this.pTerre = svg("path", { fill: "#a9b08c", stroke: "#a9b08c", "stroke-width": .5, "stroke-linejoin": "round" });
+      this.pTerre = svg("path", { fill: "#adb48f", stroke: "#adb48f", "stroke-width": 1, "stroke-linejoin": "round" });
       this.pGlace = svg("path", { fill: "#e3e7ea", stroke: "#e3e7ea", "stroke-width": .5, "stroke-linejoin": "round" });
       const g = svg("g");
       g.append(this.pTerre, this.pGlace);
@@ -335,9 +451,9 @@ export class Globe {
       // les terres d'aujourd'hui (une seule couche depuis que la frise a quitté la carte, 25/11/2026)
       this.couches = [{ t: 0, anneaux: this.anneaux, terre: this.pTerre, glace: this.pGlace, el: g, op: 1 }];
     } else {
-      // Le socle : sous les pays voisins, un trait épais de leur couleur bouche les fentes entre leurs côtes (Natural Earth)
-      // et celles des régions ou des départements (Etalab), qui ne tombent pas exactement au même endroit.
-      // Avec les départements, la France de Natural Earth n'est pas dessinée : ses départements la remplacent.
+      // Avec les départements, la France de Natural Earth sert de socle : dessinée dessous, sans contour, elle bouche les
+      // fentes entre les pays voisins (Natural Earth) et les départements (Etalab), qui ne tombent pas exactement au même
+      // endroit. (Avant le 24/12/2026, un trait épais autour des voisins, qui doublait leurs côtes.)
       // Les territoires disputés ne sont pas marqués tant que la fiche « Territoires et frontières » n'est pas écrite
       // (choix du 24/11/2026) : la seule liste disponible, celle de Natural Earth, est incomplète.
       const gSocle = svg("g"), gPays = svg("g"), gDep = svg("g"), gReg = svg("g");
@@ -346,13 +462,17 @@ export class Globe {
         it.classe = "";
         if (it.groupe === "departement") { it.el = gDep.appendChild(svg("path", { "data-i": it.i })); continue; }
         if (it.groupe === "region") { it.el = gReg.appendChild(svg("path")); continue; }
-        if (decoupe && it.code === "FRA") { this.france = it; continue; }
-        if (decoupe) it.socle = gSocle.appendChild(svg("path", { class: "pays socle" }));
+        if (decoupe && it.code === "FRA") { this.france = it; it.el = gSocle.appendChild(svg("path")); continue; }
         it.el = gPays.appendChild(svg("path", { "data-i": it.i }));
-        if (this.plat) it.el.style.setProperty("--ton", ton(it.code));
+        if (!decoupe) it.el.style.setProperty("--ton", ton(it.code));
+      }
+      if (decoupe) {
+        for (const it of this.items) if (it.groupe === "departement" && it.ton) it.el.style.setProperty("--ton", it.ton);
+        this.ombre = svg("path", { transform: "translate(3 7)", fill: "#14171b", "fill-opacity": .35, "pointer-events": "none" });
       }
       if (this.plat) gPays.setAttribute("clip-path", this.bordId);
-      this.carte.append(gSocle, gPays, gDep, gReg);
+      // les voisins, l'ombre de la France sur eux, son socle, puis ses départements et ses régions
+      this.carte.append(gPays, ...(this.ombre ? [this.ombre] : []), gSocle, gDep, gReg);
     }
     this.carte.append(...dessus);
     if (this.dessins) this.dessins.poserDevant(this.carte);
@@ -511,6 +631,7 @@ export class Globe {
           for (const an of c.anneaux) { const t = trace(an.v, rp, g); if (t) (an.glace ? glace : terre).push(t); }
           c.terre.setAttribute("d", terre.join(""));
           if (c.glace) c.glace.setAttribute("d", glace.join(""));
+          this.majRivage(rp, g);
           c.cle = cle;
         }
         const op = c.op >= 1 ? "1" : c.op.toFixed(3);
@@ -519,24 +640,80 @@ export class Globe {
       }
     } else {
       for (const it of this.items) {
-        if (!it.el) continue;                                         // la France, remplacée par ses départements
         if (neuf || it.d == null) {
           it.d = it.anneaux.map((v) => (this.plat ? tracePlat(v, g) : trace(v, rp, g))).join("");
           it.el.setAttribute("d", it.d);
-          if (it.socle) it.socle.setAttribute("d", it.d);
         }
         const choisi = e.choix === it.i ? " choisi" : "";
         const classe = it.groupe === "departement" ? "zone" + (it.exemple ? " exemple" : it.dansExemple ? " dans-exemple" : "") + choisi
           : it.groupe === "region" ? "region" + (it.exemple ? " exemple" : "")
-          : "pays" + (a(it, "i") ? " glace" : "") + (e.calque && a(it, e.calque) ? " membre" : "") + choisi;
+          : it === this.france ? "socle"
+          : "pays" + (this.france ? " voisin" : "") + (a(it, "i") ? " glace" : "") + (e.calque && a(it, e.calque) ? " membre" : "") + choisi;
         if (classe !== it.classe) { it.el.setAttribute("class", classe); it.classe = classe; }
       }
       // (les plus petites îles n'éclaircissent pas la mer autour d'elles)
       if (this.plat && neuf) this.cotes.setAttribute("d", this.items.map((it) => it.d).join("").split("Z").filter((s) => s.length > 45).map((s) => s + "Z").join(""));
+      if (!this.plat && neuf) {
+        // la France compte par ses régions
+        const joindre = (f) => this.items.filter(f).map((it) => it.d).join(""), F = this.ombre ? joindre((it) => it.groupe === "region") : "";
+        this.dPleines = joindre((it) => !it.groupe && it !== this.france) + F;
+        if (this.ombre) this.ombre.setAttribute("d", F);
+        this.majRivage(rp, g);
+      }
       this.pChoisi.setAttribute("d", e.choix != null ? this.items[e.choix].d || "" : "");
     }
     this.poser(rp);
     if (this.dessins) this.dessins.maj(rp, g, cle);
+  }
+
+  // la grille, les lueurs le long des côtes (larges et floues : moins de points suffisent) et le trait de côte
+  majRivage(rp, g) {
+    this.grille.setAttribute("d", traceGrille(this.lignes, rp, g));
+    if (this.planete) {
+      this.trait.setAttribute("d", traceCotes(this.lignesCotes, rp, g, .8));
+      this.cotes.setAttribute("d", traceCotes(this.lignesCotes, rp, g, 5));
+      return;
+    }
+    // l'Europe et la France : pendant un mouvement (deux dessins de suite en moins de 150 ms), les côtes sont plus
+    // grossières, les lueurs deux au lieu de quatre, et la mer n'est repeinte que dix fois par seconde : entre-temps, elle
+    // glisse avec la carte. Le dessin fin revient dès que la carte s'arrête
+    const t = performance.now(), vite = t - (this.dernier || -1e4) < 150;
+    this.dernier = t;
+    this.peindreCotes(rp, g, vite);
+    clearTimeout(this.finesse);
+    if (vite) this.finesse = setTimeout(() => { if (!this.detruit) this.peindreCotes(rp, g, false); }, 160);
+  }
+
+  peindreCotes(rp, g, vite) {
+    this.trait.setAttribute("d", traceCotes(this.lignesCotes, rp, g, vite ? 3 : .8));
+    const l = this.style.lueurs, m = this.mer, t = performance.now();
+    if (vite && m && t - m.t < 100) {
+      const p = projeter(m.lon, m.lat, rp), s = g.r / m.r;
+      this.fond.style.transform = `translate(${g.cx + g.r * p.x - MER.x - s * (m.cx - MER.x)}px, ${g.cy - g.r * p.y - MER.y - s * (m.cy - MER.y)}px) scale(${s})`;
+      return;
+    }
+    this.mer = { t, lon: this.etat.lon, lat: this.etat.lat, ...g };
+    this.fond.style.transform = "";
+    this.peindreMer(g, new Path2D(traceCotes(this.lignesCotes, rp, g, vite ? 12 : 5)), vite ? [[l[1][0], l[0][1] + l[1][1]], [l[2][0] * .7, l[2][1] + l[3][1]]] : l);
+  }
+
+  peindreMer(g, cotes, lueurs) {
+    const c = this.fond.getContext("2d"), st = this.style;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = "source-over";
+    c.clearRect(0, 0, this.fond.width, this.fond.height);
+    c.setTransform(MER.k, 0, 0, MER.k, -MER.x * MER.k, -MER.y * MER.k);
+    // le dégradé « biais » de la lumière, d'un coin de la scène à l'autre (tracé comme en SVG)
+    const m = c.createLinearGradient(0, 0, 1280, 800);
+    m.addColorStop(0, "#3b6a86"); m.addColorStop(1, "#1d3b4f");
+    c.fillStyle = m;
+    c.beginPath(); c.arc(g.cx, g.cy, g.r, 0, 7); c.fill();
+    c.globalCompositeOperation = "source-atop";     // rien ne déborde du globe
+    c.lineJoin = "round";
+    for (const [l, o] of lueurs) { c.strokeStyle = `rgb(169 211 238 / ${o})`; c.lineWidth = l; c.stroke(cotes); }
+    c.translate(...st.ombre);
+    c.fillStyle = "rgb(15 34 48 / .35)";
+    c.fill(new Path2D(this.dPleines));
   }
 
   poser(rp) {
@@ -799,6 +976,7 @@ export class Globe {
     if (this.dessins) this.dessins.detruire();
     cancelAnimationFrame(this.glissement);
     clearTimeout(this.glissementFin);
+    clearTimeout(this.finesse);
     this.etat.auto = false;
     clearTimeout(this.reprise);
     if (this.touches) removeEventListener("keydown", this.touches);

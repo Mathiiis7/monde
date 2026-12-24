@@ -283,9 +283,17 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .pays.glace { fill: #e3e7ea; stroke: #aeb6bc; }
 .pays.glace:hover { fill: #f2f4f5; }
 .pays.choisi, .pays.choisi:hover { fill: #e2d39f; }
-.pays.socle { stroke: #a9b08c; stroke-width: 8; pointer-events: none; }
+/* autour de la France, les voisins plus sombres, comme sur l'image du sommaire ; sous elle, son socle (globe.js) */
+.pays.voisin { --ton: #8f9877; stroke: #667050; stroke-width: 1.2; }
+.pays.voisin:hover { fill: #a3ab8b; }
+.socle { fill: #cdd0ad; pointer-events: none; }
+/* la mer peinte sous l'Europe et la France (MER dans globe.js) */
+.fond-mer { position: absolute; left: -500px; top: -300px; width: 2280px; height: 1400px; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+/* sur « La Terre », la grille s'efface quand un sujet est choisi : ses dessins et ses cartes passent d'abord */
+.grille { transition: opacity .3s; }
+.couche:has(.colonne.avec-choix) .grille { opacity: 0; }
 /* La France : les départements en trait fin, les régions en trait épais ; la région et le département pris en exemple */
-.zone { fill: #c9cdab; stroke: #7d8466; stroke-width: .7; stroke-linejoin: round; cursor: pointer; }
+.zone { fill: var(--ton, #cdd0ad); stroke: #5f6648; stroke-opacity: .5; stroke-width: .9; stroke-linejoin: round; cursor: pointer; }
 .zone:hover { fill: #dde0c4; }
 .zone.dans-exemple { fill: #b9c8cf; }
 .zone.dans-exemple:hover { fill: #cbd7dc; }
