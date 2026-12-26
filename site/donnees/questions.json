@@ -1,5 +1,5 @@
 {
-  "_": "L'écran « Les grandes questions » (questions.js, 24/12/2026) : les quinze questions prévues et leur scène dans le paysage (site/dessins/questions.svg, fabriqué par outils/maquette/questions/paysage.mjs). « sujet » : le nom exact de la fiche dans index.html ; une question sans ligne dans index.html n'a pas d'étiquette. « court » : l'étiquette, la question entière s'affiche au survol. « p » : le milieu du haut de l'étiquette. « r » : la zone à cliquer. Dans le cadre de 1280 x 800.",
+  "_": "L'écran « Les grandes questions » (questions.js, 24/12/2026) : les questions prévues et leur scène dans le paysage (site/dessins/questions.svg, fabriqué par outils/maquette/questions/paysage.mjs). « sujet » : le nom exact de la fiche dans index.html ; une question sans ligne dans index.html n'a pas d'étiquette. « court » : l'étiquette, la question entière s'affiche au survol. « p » : le milieu du haut de l'étiquette. « r » : la zone à cliquer. Dans le cadre de 1280 x 800.",
   "themes": [
     { "nom": "Vivre parmi les autres vivants", "x": 210 },
     { "nom": "Vivre ensemble", "x": 671 },
@@ -20,6 +20,7 @@
     {"theme":2,"sujet":"Faut-il une monnaie ?","court":"Faut-il une monnaie ?","p":[900,584],"r":[806,446,206,132]},
     {"theme":2,"sujet":"À qui appartiennent les choses ?","court":"À qui appartiennent les choses ?","p":[1146,582],"r":[1006,455,284,122]},
     {"theme":2,"sujet":"Que doit-on à ceux qui ne sont pas encore nés ?","court":"Que doit-on à ceux qui naîtront ?","p":[940,664],"r":[878,600,96,72]},
-    {"theme":2,"sujet":"Les machines et l'intelligence artificielle : de simples outils ou de nouveaux acteurs ?","court":"Les machines, de simples outils ?","p":[1160,752],"r":[1010,622,390,124]}
+    {"theme":2,"sujet":"Les machines et l'intelligence artificielle : de simples outils ou de nouveaux acteurs ?","court":"Les machines, de simples outils ?","p":[1160,752],"r":[1190,622,210,124]},
+    {"theme":2,"sujet":"Doit-on travailler pour avoir de quoi vivre ?","court":"Doit-on travailler pour vivre ?","p":[1121,714],"r":[1050,640,134,74]}
   ]
 }
