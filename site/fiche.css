@@ -114,6 +114,10 @@ html.en-panneau .f-reponse summary .f-quoi { font-size: 21px; }
 .f-qui { display: block; font-size: 13.5px; line-height: 1.45; color: var(--encre-2); }
 .f-reponse .f-in { padding: 4px 20px 20px; }
 .f-reponse .f-in > :last-child { margin-bottom: 0; }
+/* dans une réponse, l'idée puis ce qui la remet en question, séparées par un filet (26/12/2026) */
+.f-face > :last-child { margin-bottom: 0; }
+.f-face + .f-face { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--filet); }
+.f-face-nom { margin: 0 0 8px; font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--encre-2); }
 
 .f-texte { font-size: 17px; padding-bottom: 80px; }
 .f-texte h1 { font-family: var(--titre); font-weight: 700; font-size: 48px; line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 14px; }
