@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- version -->
-<meta name="monde-version" content="86608decae">
-<script type="importmap">{"imports": {"./site/js/accueil.js": "./site/js/accueil.js?v=86608decae", "./site/js/dessin-livre.js": "./site/js/dessin-livre.js?v=86608decae", "./site/js/fiche.js": "./site/js/fiche.js?v=86608decae", "./site/js/globe.js": "./site/js/globe.js?v=86608decae", "./site/js/livre.js": "./site/js/livre.js?v=86608decae", "./site/js/outils.js": "./site/js/outils.js?v=86608decae", "./site/js/plan.js": "./site/js/plan.js?v=86608decae", "./site/js/questions.js": "./site/js/questions.js?v=86608decae", "./site/js/sommaire.js": "./site/js/sommaire.js?v=86608decae", "./site/js/terre-dessins.js": "./site/js/terre-dessins.js?v=86608decae", "./site/js/terre-enjeux.js": "./site/js/terre-enjeux.js?v=86608decae"}}</script>
-<script>fetch("site/version.txt", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => { t = t.trim(); if (t && t !== "86608decae" && sessionStorage.getItem("monde-recharge") !== t) { sessionStorage.setItem("monde-recharge", t); location.reload(); } }).catch(() => {});</script>
+<meta name="monde-version" content="8df20d2b9f">
+<script type="importmap">{"imports": {"./site/js/accueil.js": "./site/js/accueil.js?v=8df20d2b9f", "./site/js/dessin-livre.js": "./site/js/dessin-livre.js?v=8df20d2b9f", "./site/js/fiche.js": "./site/js/fiche.js?v=8df20d2b9f", "./site/js/globe.js": "./site/js/globe.js?v=8df20d2b9f", "./site/js/livre.js": "./site/js/livre.js?v=8df20d2b9f", "./site/js/outils.js": "./site/js/outils.js?v=8df20d2b9f", "./site/js/plan.js": "./site/js/plan.js?v=8df20d2b9f", "./site/js/questions.js": "./site/js/questions.js?v=8df20d2b9f", "./site/js/sommaire.js": "./site/js/sommaire.js?v=8df20d2b9f", "./site/js/terre-dessins.js": "./site/js/terre-dessins.js?v=8df20d2b9f", "./site/js/terre-enjeux.js": "./site/js/terre-enjeux.js?v=8df20d2b9f"}}</script>
+<script>fetch("site/version.txt", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => { t = t.trim(); if (t && t !== "8df20d2b9f" && sessionStorage.getItem("monde-recharge") !== t) { sessionStorage.setItem("monde-recharge", t); location.reload(); } }).catch(() => {});</script>
 <!-- /version -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monde</title>
@@ -13,11 +13,11 @@
 <link rel="icon" href="site/icone-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="site/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="site/icone-180.png">
-<link rel="stylesheet" href="site/styles.css?v=86608decae">
+<link rel="stylesheet" href="site/styles.css?v=8df20d2b9f">
 <!-- La carte va s'afficher : cacher tout de suite la liste des sujets (la version sans JavaScript), sinon elle apparaît
      le temps du chargement. Si le code de la carte ne se charge pas, accueil.js ou onerror remettent la liste. -->
 <script>if ("noModule" in HTMLScriptElement.prototype) document.documentElement.classList.add("carte");</script>
-<script type="module" src="site/js/accueil.js?v=86608decae" onerror="document.documentElement.classList.remove('carte')"></script>
+<script type="module" src="site/js/accueil.js?v=8df20d2b9f" onerror="document.documentElement.classList.remove('carte')"></script>
 </head>
 <body>
 
@@ -84,6 +84,7 @@
 <li><a href="fiches/liberte-egalite-securite.html">Liberté, égalité, sécurité</a></li>
 <li><a href="fiches/monnaie.html">Faut-il une monnaie ?</a></li>
 <li><a href="fiches/a-qui-appartient.html">À qui appartiennent les choses ?</a></li>
+<li><a href="fiches/inegalites.html">Jusqu'où accepter les inégalités ?</a></li>
 </ul>
 </section>
 
