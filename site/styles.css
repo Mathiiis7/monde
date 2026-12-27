@@ -148,12 +148,22 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .questions-ecran .question.allumee { opacity: 1; }
 .questions-ecran .question.ouverte { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .questions-ecran, .questions-ecran .voile, .scene-image, .questions-ecran .question, .titre-questions, .theme h2 { transition: none; } }
-/* Le livre, premier écran (livre.js) : un vieux livre légèrement usé (26/11/2026 ; maquette
-   outils/maquette/livre/vieux.html), dessiné en SVG par dessin-livre.js ; la couverture s'ouvre vers la gauche, de fausses
-   lignes sur les pages ; ouvert, il se range à gauche du panneau (transform posé par livre.js) */
-.scene-livre { position: absolute; inset: 0; display: grid; place-items: center; }
-.livre { position: relative; width: 300px; height: 400px; perspective: 1800px; cursor: pointer; transform-origin: left center; transition: transform .6s cubic-bezier(.45,0,.25,1); }
-.livre:focus-visible { outline: 2px solid var(--choix); outline-offset: 8px; border-radius: 6px; }
+/* Le livre d'histoire d'une partie (livre.js, 27/12/2026) : fermé et réduit (--k) à 24 px du bas et de la gauche de la
+   fenêtre, par-dessus la carte ; un vieux livre légèrement usé (26/11/2026 ; maquette outils/maquette/livre/vieux.html),
+   dessiné en SVG par dessin-livre.js ; ouvert, il grandit à gauche du panneau (transform posé par livre.js), la
+   couverture s'ouvre vers la gauche, de fausses lignes sur les pages, et la carte s'efface derrière lui */
+.scene-livre { position: absolute; left: var(--dx, 0px); top: var(--dy, 0px); width: 1280px; height: 800px; z-index: 4; pointer-events: none; animation: livre-arrive .4s .2s ease-out backwards; transition: opacity .3s; }
+@keyframes livre-arrive { from { opacity: 0; } }
+.scene-livre.parti { opacity: 0; }
+/* le petit livre laisse son coin à la légende du sujet choisi, et à la fiche d'un autre sujet ; il revient après */
+.scene:not(.livre-ouvert):is(.lit, :has(.legendes-globe:not([hidden]))) .scene-livre { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .scene:not(.livre-ouvert):is(.lit, :has(.legendes-globe:not([hidden]))) .scene-livre { transition: opacity .2s, visibility 0s .2s; } }
+.scene.livre-ouvert .couche { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.livre { position: absolute; left: 0; top: 0; width: 300px; height: 400px; perspective: 1800px; cursor: pointer; pointer-events: auto; transform-origin: left center; transition: transform .7s cubic-bezier(.45,0,.25,1);
+  transform: translate(calc(24px - var(--dx, 0px)), calc(576px + var(--dy, 0px) - 200px * var(--k))) scale(var(--k)); }
+.livre.d-un-coup, .livre.d-un-coup .couv { transition: none; }
+.livre:focus-visible { outline: 5px solid var(--choix); outline-offset: 14px; border-radius: 6px; }
+.livre.ouvert:focus-visible { outline-width: 2px; }
 .livre svg.dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* le bloc des pages, un peu plus grand que la couverture à droite et en bas : l'épaisseur du livre */
 /* (26/11/2026 : il dépassait de 6 px à droite et en bas, « bizarre pour un truc en 2D » : un peu plus petit, caché sous la
@@ -165,7 +175,7 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 .livre .face { position: absolute; inset: 0; backface-visibility: hidden; }
 .livre .dedans { position: absolute; inset: 0; z-index: 0; backface-visibility: hidden; transform: rotateY(180deg); }
 .livre .cadre { position: absolute; inset: 20px 18px 20px 47px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
-.livre .titre { font-family: var(--titre); font-weight: 600; font-size: 30px; line-height: 1.15; color: #ecd09a; padding: 0 14px; text-wrap: balance; text-shadow: 0 1px 0 rgb(0 0 0 / .55), 0 -1px 0 rgb(255 255 255 / .08); }
+.livre .titre { font-family: var(--titre); font-weight: 600; font-size: var(--titre-livre, 42px); line-height: 1.12; color: #ecd09a; text-wrap: balance; text-shadow: 0 1px 0 rgb(0 0 0 / .55), 0 -1px 0 rgb(255 255 255 / .08); }
 /* les fausses lignes (26/11/2026) : des traits arrondis, paragraphes finis par une ligne plus courte */
 .livre .lignes { position: absolute; display: flex; flex-direction: column; gap: 11px; z-index: 1; }
 .livre .feuille .lignes { inset: 48px 38px 44px 32px; }
@@ -191,7 +201,7 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 @keyframes feuille-ombre { 50% { opacity: 1; } }
 /* rien ne bouge au survol (26/11/2026) : seule la main du pointeur dit qu'on peut cliquer */
 .livre.ouvert .couv { transform: rotateY(-172deg); }
-@media (prefers-reduced-motion: reduce) { .livre, .livre .couv, .livre .tourne { transition: none; } .livre .tourne .recto::after, .livre .tourne .verso::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .scene-livre { animation: none; } .scene .scene-livre, .scene.livre-ouvert .couche, .livre, .livre .couv, .livre .tourne { transition: none; } .livre .tourne .recto::after, .livre .tourne .verso::after { animation: none; } }
 
 /* Le haut de l'écran */
 .cap { position: absolute; top: 18px; width: max-content; display: flex; gap: 2px; align-items: center; padding: 5px; background: var(--surface); border-radius: 12px; box-shadow: var(--ombre); z-index: 5; }

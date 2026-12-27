@@ -1,6 +1,9 @@
 {
   "_lire": "Réglages des paliers de l'accueil : le livre (premier écran depuis le 25/11/2026), puis les 6 paliers de la carte (8 dans la maquette : la région et le département sont devenus des contours de la France le 24/11/2026), repris de la maquette (toile « Monde, maquette », 19-23/11/2026). Les listes de sujets sont dans index.html ; ici, chaque nom de sujet doit y figurer (outils/site/verifier-sujets.py). Coordonnées en pixels de la scène de 1280 x 800 ; globe : centre (cx, cy), rayon r, point visé (lon, lat), pas des flèches [est-ouest, nord-sud] en degrés.",
-  "ordre": ["sommaire", "histoire", "planete", "questions", "monde", "europe", "france", "ville", "maison"],
+  "ordre": ["sommaire", "planete", "questions", "monde", "europe", "france", "ville", "maison"],
+  "_anciens": "Les anciennes adresses : #histoire, l'écran du livre jusqu'au 27/12/2026, mène à « La Terre », son livre ouvert.",
+  "anciens": { "histoire": "planete" },
+  "_livres": "Un livre d'histoire par partie (27/12/2026, livre.js), posé fermé en bas à gauche de son écran : « livre » dans son palier. sujet : le titre sur la couverture, et le nom exact de sa fiche dans index.html ; planches : le nombre de dessins, un par étape de la fiche (site/dessins/<dossier>/etape-1.webp à etape-N.webp) ; dossier ; largeur : celle du livre fermé, 108, moins là où il toucherait la carte ; usure et tirage : le dessin du cuir, un par livre ; terre : la dernière page montre la Terre et mène au globe. Un livre sans « planches », ou dont la fiche n'est pas publiée, ne se montre pas.",
   "territoires": [
     ["Guadeloupe", -61.55, 16.2], ["Martinique", -61.02, 14.64], ["Guyane", -53.1, 3.95],
     ["La Réunion", 55.53, -21.12], ["Mayotte", 45.15, -12.82], ["Saint-Pierre-et-Miquelon", -56.27, 46.95],
@@ -13,20 +16,10 @@
       "nom": "Le sommaire", "echelle": "du sommaire", "type": "sommaire",
       "_phrase": "retirée le 14/12/2026 (Mathis : l'accroche « fait IA ») : Comment habitons-nous la Terre, et comment l'habiter demain ?"
     },
-    "histoire": {
-      "_livre": "Le premier écran (choix du 25/11/2026 ; maquette outils/maquette/livre/index.html) : un livre fermé, couverture marron, les deux os, le titre de la fiche et « MONDE » ; un clic l'ouvre et la fiche s'affiche dans le panneau de droite (livre.js). Depuis le 26/11/2026, un vieux livre légèrement usé, le titre sur la couverture (ni os ni « MONDE » ; une frise dorée dessous, retirée le même jour, demande de l'auteur ; titre « L'histoire de la Terre », avant « De la Terre jusqu'à nous »), de fausses lignes quand il est ouvert (dessin-livre.js) : « usure » et « tirage » choisis dans la maquette outils/maquette/livre/vieux.html.",
-      "nom": "L'histoire", "echelle": "de l'histoire", "type": "livre",
-      "sujet": "L'histoire de la Terre",
-      "_clos": "Partie close : tout y est validé, le sommaire ajoute « · fini » à son compte (variante B choisie par l'auteur le 07/12/2026, maquette outils/maquette/sommaire-clos/). Pour clore une autre partie, lui mettre aussi « clos »: true.",
-      "clos": true,
-      "usure": 1, "tirage": 46,
-      "_planches": "Depuis le 26/11/2026 : un dessin par étape de la fiche dans le livre ouvert (site/dessins/livre/etape-1.svg à etape-N.svg, écrits par outils/site/faire-planches.mjs) ; « planches » est le nombre d'étapes de la fiche.",
-      "planches": 9,
-      "_sortie": "Sur la dernière page (la Terre d'aujourd'hui), un clic sur la Terre dessinée mène à ce palier ; son globe part du dessin (26/11/2026).",
-      "sortie": "planete"
-    },
     "planete": {
       "nom": "La Terre", "echelle": "de la Terre", "type": "terres", "donnees": "terres.json",
+      "livre": { "sujet": "L'histoire de la Terre", "planches": 9, "dossier": "livre", "largeur": 108, "usure": 1, "tirage": 46, "terre": true },
+      "_clos": "Partie close : tout y est validé, le sommaire ajoute « , fini » à son compte (choisi par l'auteur le 07/12/2026). Pour clore une autre partie, lui mettre aussi « clos »: true.",
       "clos": true,
       "globe": { "cx": 640, "cy": 400, "r": 221, "lon": 10, "lat": 2, "pas": [30, 20], "tourne": false },
       "enjeux": "enjeux.json",
@@ -67,6 +60,7 @@
     },
     "monde": {
       "nom": "Les États", "echelle": "des États", "type": "pays", "donnees": "monde.json",
+      "livre": { "sujet": "L'histoire des États", "dossier": "livre-monde", "largeur": 88, "usure": 1, "tirage": 12 },
       "_plat": "Une carte à plat depuis le 26/11/2026 (demande de l'auteur), rectangulaire depuis le 24/12/2026, la même que l'image du sommaire : projection cylindrique équivalente (Hobo-Dyer, 37,5°), vraies surfaces (globe.js, aPlat) ; « globe » donne son centre (cx, cy) et son échelle (r : la carte fait 2 x 2,4924 r de large et 2 x 1,2605 r de haut).",
       "plat": true,
       "globe": { "cx": 650, "cy": 385, "r": 212, "lon": 0, "lat": 0, "pas": [30, 20] },
@@ -86,6 +80,7 @@
     },
     "europe": {
       "nom": "L'Europe", "echelle": "de l'Europe", "type": "pays", "donnees": "europe.json",
+      "livre": { "sujet": "L'histoire de l'Europe", "dossier": "livre-europe", "largeur": 108, "usure": 1, "tirage": 23 },
       "globe": { "cx": 740, "cy": 430, "r": 1100, "lon": 11, "lat": 50, "pas": [8, 5] },
       "aria": "L'Europe sur le globe. Glisse pour la déplacer, clique sur un pays pour l'ouvrir.",
       "lieux": [
@@ -100,6 +95,7 @@
     },
     "france": {
       "nom": "La France", "echelle": "de la France", "type": "pays", "donnees": "france.json",
+      "livre": { "sujet": "L'histoire de la France", "dossier": "livre-france", "largeur": 108, "usure": 1, "tirage": 31 },
       "globe": { "cx": 640, "cy": 420, "r": 3440, "lon": 2.5, "lat": 46.6, "pas": [3, 2], "large": 660 },
       "aria": "La France sur le globe, avec l'outre-mer. Glisse pour la déplacer, clique sur un pays pour l'ouvrir.",
       "paris": {
@@ -135,6 +131,7 @@
     },
     "ville": {
       "nom": "Une ville", "echelle": "d'une ville", "type": "plan", "dessin": "ville.svg", "lieux": "lieux-ville.json",
+      "livre": { "sujet": "L'histoire de la ville", "dossier": "livre-ville", "largeur": 108, "usure": 1, "tirage": 57 },
       "aria": "Le plan d'une ville type, inventée. Clique sur un lieu pour son sujet.",
       "descendre": { "texte": "Entrer dans une maison", "aller": "maison" },
       "boite": { "x": 150, "y": 84, "l": 320 },
@@ -146,6 +143,7 @@
     },
     "maison": {
       "nom": "Une maison", "echelle": "d'une maison", "type": "plan", "dessin": "maison.svg", "lieux": "lieux-maison.json",
+      "livre": { "sujet": "L'histoire de la maison", "dossier": "livre-maison", "largeur": 88, "usure": 1, "tirage": 68 },
       "aria": "Une maison type, inventée, vue en coupe. Clique sur un objet pour son sujet.",
       "boite": { "x": 1036, "y": 96, "l": 220 },
       "textes": [

@@ -1,11 +1,10 @@
 // L'accueil de Monde : une carte de la Terre qu'on zoome, en six paliers, de la planète à la maison (choix du
-// 19/11/2026), précédée d'un livre, « De la Terre jusqu'à nous » (25/11/2026), et d'un sommaire, premier écran depuis
-// le 26/11/2026 (sommaire.js).
+// 19/11/2026), précédée d'un sommaire, premier écran depuis le 26/11/2026 (sommaire.js). Une partie peut avoir son livre
+// d'histoire, posé en bas à gauche de son écran (livre.js, 27/12/2026).
 // Ce fichier tient la scène, la réglette des échelles, le passage d'un palier à l'autre et les panneaux.
 // Les sujets de chaque palier sont lus dans index.html ; les réglages des paliers dans site/donnees/paliers.json.
 import { Globe } from "./globe.js";
 import { Plan } from "./plan.js";
-import { Livre } from "./livre.js";
 import { Sommaire } from "./sommaire.js";
 import { Questions } from "./questions.js";
 import { el, boutonFermer, calme, VERSION } from "./outils.js";
@@ -53,7 +52,7 @@ class Accueil {
       if (ev.key === "Escape") this.echap();
       // la fiche ouverte depuis le livre : les flèches gauche et droite lui sont passées quand elle n'a pas la main
       // (juste après l'ouverture, la croix l'a) ; elle change d'étape et le livre tourne la page (26/11/2026)
-      if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && this.lecteur && this.objet && this.objet.etape && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+      if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && this.lecteur && this.livre && this.livre.ouvert && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
         ev.preventDefault();
         this.lecteur.querySelector("iframe").contentWindow.postMessage({ type: "monde:fleche", sens: ev.key === "ArrowRight" ? 1 : -1 }, location.origin);
       }
@@ -62,12 +61,16 @@ class Accueil {
       if (ev.origin !== location.origin) return;
       if (ev.data === "monde:fermer-fiche") this.fermerLecteur();
       // la fiche a changé d'étape : le livre ouvert tourne la page (livre.js)
-      else if (ev.data && ev.data.type === "monde:etape" && this.lecteur && this.objet && this.objet.etape) this.objet.etape(ev.data.k, ev.data.anime);
+      else if (ev.data && ev.data.type === "monde:etape" && this.lecteur && this.livre && this.livre.ouvert) this.livre.etape(ev.data.k, ev.data.anime);
       // « Voir sur la carte » après une phrase, cliqué dans le panneau (06/12/2026) : la Terre à côté montre la carte ;
       // sur un autre écran que « La Terre », on y va
       else if (ev.data && ev.data.type === "monde:carte" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
         const { enjeu, zone } = ev.data, enjeux = this.actuel === "planete" && this.objet.dessins && this.objet.dessins.enjeux;
-        if (enjeux) enjeux.montrerCarte(String(enjeu), String(zone));
+        if (enjeux) {
+          // depuis la fiche du livre : il se referme, la carte revient, la fiche reste ouverte
+          if (this.livre && this.livre.ouvert) { this.livre.refermer(); this.objet.glisserVers(...this.placeLecteur()); }
+          enjeux.montrerCarte(String(enjeu), String(zone));
+        }
         else {
           const u = new URL(location.href);
           u.searchParams.set("enjeu", enjeu);
@@ -114,7 +117,8 @@ class Accueil {
     st.setProperty("--w", this.W + "px"); st.setProperty("--h", this.H + "px");
     st.setProperty("--dx", this.dx + "px"); st.setProperty("--dy", this.dy + "px");
     if (this.objet && this.objet.redimensionner) this.objet.redimensionner();
-    if (this.lecteur && this.objet && this.objet.glisserVers) this.objet.glisserVers(...this.placeLecteur());
+    if (this.livre && this.livre.ouvert) this.livre.glisserVers(...this.placeLecteur(this.livre));
+    else if (this.lecteur && this.objet && this.objet.glisserVers) this.objet.glisserVers(...this.placeLecteur());
   }
 
   // Un point de l'écran, en pixels de la carte (le cadre de 1280 x 800).
@@ -169,14 +173,25 @@ class Accueil {
     if (i >= 0 && i < this.echelles.length) this.aller(this.echelles[i]);
   }
 
-  // Le palier vient de l'adresse (#histoire, #planete…) : le bouton « retour » du navigateur remonte d'un palier ; sans
-  // adresse, le premier palier (le livre).
+  // Le palier vient de l'adresse (#planete, #monde…) : le bouton « retour » du navigateur remonte d'un palier ; sans
+  // adresse, le premier palier (le sommaire). L'ancien écran du livre (#histoire, jusqu'au 27/12/2026) mène à « La
+  // Terre », son livre ouvert (paliers.json, « anciens »).
   suivreAdresse() {
-    const h = decodeURIComponent(location.hash.slice(1));
+    let h = decodeURIComponent(location.hash.slice(1));
+    const ancien = (this.reglages.anciens || {})[h];
+    if (ancien) { h = ancien; history.replaceState(history.state, "", "#" + h); this.livreVoulu = true; }
     const id = this.ordre.includes(h) ? h : this.ordre[0];
     const depart = this.depart;
     this.depart = null;
     if (id !== this.actuel) this.montrer(id, depart);
+    else this.ouvrirLivreVoulu();
+  }
+
+  ouvrirLivreVoulu(attente = 0) {
+    if (!this.livreVoulu || !this.livre) return;
+    this.livreVoulu = false;
+    const livre = this.livre;
+    setTimeout(() => { if (this.livre === livre) livre.ouvrir(); }, attente);
   }
 
   aller(id, depart) {
@@ -191,12 +206,13 @@ class Accueil {
     this.actuel = id;
     this.fermerPanneaux();
     if (this.lecteur) { this.lecteur.remove(); this.lecteur = null; this.scene.classList.remove("lit"); }
+    if (this.livre) { this.livre.detruire(); this.livre = null; this.livreOuvert(false); }
     this.majCadre();
     document.title = id === this.ordre[0] ? "Monde" : "Monde - " + cfg.nom;
     let attente = setTimeout(() => { attente = el("p", { class: "chargement", texte: "Chargement…" }); this.scene.append(attente); }, 200);
     let donnees;
     try {
-      donnees = cfg.type === "livre" || cfg.type === "sommaire" ? {}   // le livre et le sommaire n'ont rien à charger
+      donnees = cfg.type === "sommaire" ? {}   // le sommaire n'a rien à charger
         : cfg.type === "plan"
         ? { dessin: await charger("dessins/" + cfg.dessin, true), lieux: await charger("donnees/" + cfg.lieux) }
         : await charger("donnees/" + cfg.donnees);
@@ -209,6 +225,7 @@ class Accueil {
         const [regions, departements] = await Promise.all([charger("donnees/" + cfg.decoupage.regions), charger("donnees/" + cfg.decoupage.departements)]);
         donnees = { ...donnees, decoupage: { regions, departements } };
       }
+      if (this.pageLivre(cfg)) this.Livre = (await import("./livre.js")).Livre;   // hors du premier écran, comme les dessins
     } catch (err) {
       donnees = null;
       console.error(err);
@@ -224,15 +241,13 @@ class Accueil {
     const appli = {
       DessinsTerre: this.DessinsTerre, depart, territoires: this.reglages.territoires, visible: (nom) => this.visibles.has(nom),
       ouvrirSujet: (nom) => this.ouvrirSujet(nom), ouvrirListe: () => this.ouvrirListe(), charger: (c) => charger(c),
-      aller: (vers, dep) => this.aller(vers, dep), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages,
+      aller: (vers, dep) => this.aller(vers, dep), livreOuvert: (oui, doux) => this.livreOuvert(oui, doux), versGlobe: () => this.versGlobe(), point: (ev) => this.point(ev), k: () => this.k(), reglages: this.reglages,
       // l'adresse de la page d'une fiche publiée (le lien d'un dessin), les marges entre le cadre et la fenêtre
       page: (nom) => this.pages[nom], avant, marges: () => ({ dx: this.dx, dy: this.dy })
     };
     const ancien = this.objet, ancienne = this.couche;
     // d'un globe à un globe : le nouveau part de l'image exacte de l'ancien et vole jusqu'à la sienne (un vrai zoom)
-    const Classe = { plan: Plan, livre: Livre, sommaire: Sommaire, questions: Questions }[cfg.type] || Globe;
-    // (le livre ouvert sur sa dernière page, la Terre d'aujourd'hui, donne aussi un point de départ : le globe part du
-    // dessin ; sinon il n'en donne pas, 26/11/2026)
+    const Classe = { plan: Plan, sommaire: Sommaire, questions: Questions }[cfg.type] || Globe;
     // (vers ou depuis la carte à plat des États, 26/11/2026 : pas de vol, on plonge)
     appli.depuis = Classe === Globe && !cfg.plat && ancien && ancien.etatVue && !calme() ? ancien.etatVue() : null;
     const vol = !!appli.depuis;
@@ -242,9 +257,37 @@ class Accueil {
     const objet = new Classe(couche, cfgVu, donneesVues, appli);
     this.objet = objet; this.couche = couche;
     this.transition(ancienne, ancien, couche, this.ordre.indexOf(id) > this.ordre.indexOf(avant), vol);
+    const page = this.pageLivre(cfg);
+    if (page) this.livre = new this.Livre(this.scene, cfg.livre, page, appli);
+    this.ouvrirLivreVoulu(ancienne && !calme() ? 700 : 0);   // une fois l'écran posé
     // une fois le premier écran posé, les dessins de « La Terre » se téléchargent en avance : l'écran s'ouvre aussi vite
     // qu'avant (06/12/2026)
-    if (!this.dessinsEnAvance) { this.dessinsEnAvance = true; setTimeout(() => import("./terre-dessins.js").catch(() => {}), 1500); }
+    if (!this.dessinsEnAvance) { this.dessinsEnAvance = true; setTimeout(() => { import("./terre-dessins.js").catch(() => {}); import("./livre.js").catch(() => {}); }, 1500); }
+  }
+
+  // ---- Le livre d'histoire de la partie (livre.js) ----
+  // La page de sa fiche, si le livre se montre : ses dessins sont prêts (« planches ») et sa fiche est publiée et montrée.
+  pageLivre(cfg) {
+    const l = cfg.livre;
+    return l && l.planches && this.visibles.has(l.sujet) ? this.pages[l.sujet] : undefined;
+  }
+
+  // Le livre s'ouvre en grand : la carte s'efface derrière lui (styles.css) ; il se referme : elle revient, en douceur
+  // (doux) sauf quand le globe part du dessin.
+  livreOuvert(oui, doux = false) {
+    this.scene.classList.toggle("livre-ouvert", oui);
+    if (oui) { this.fermerPanneaux(); this.livre.glisserVers(...this.placeLecteur(this.livre)); }
+    else if (doux && !calme()) this.couche.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150, easing: "ease-out", fill: "backwards" });
+  }
+
+  // De la Terre dessinée sur la dernière page au globe : il part du dessin et vole jusqu'à sa place.
+  versGlobe() {
+    const vue = calme() ? null : this.livre.etatVue();
+    if (!vue) { this.fermerLecteur(); return; }
+    this.retirerLecteur();
+    this.livre.disparaitre();
+    this.livre.reprendreMain();
+    this.objet.voler(vue);
   }
 
   // Les réglages d'un palier, sans ce qui mène à un sujet caché : sujets en orbite, repères, liens de « Ceux qui
@@ -343,8 +386,8 @@ class Accueil {
   ouvrirSujet(nom, depuisListe = false) {
     const page = this.pages[nom];
     if (page) {
-      // sur un globe ou le livre : la fiche dans le panneau de droite, la Terre ou le livre glisse à gauche ; ailleurs : sa page
-      if (this.objet && this.objet.glisserVers) this.ouvrirLecteur(page);
+      // sur un globe, et pour la fiche du livre : le panneau de droite, la Terre ou le livre à gauche ; ailleurs : sa page
+      if ((this.objet && this.objet.glisserVers) || (this.livre && this.livre.adresse === page)) this.ouvrirLecteur(page);
       else location.href = page;
       return;
     }
@@ -377,24 +420,35 @@ class Accueil {
       setTimeout(() => this.lecteur && this.lecteur.classList.add("ouvert"), 20);
     }
     this.majRetour();
-    this.objet.glisserVers(...this.placeLecteur());
-    // la source des plaques passe à gauche, hors du panneau (styles.css) ; le palier sait quelle fiche est ouverte
+    // la source des plaques passe à gauche, hors du panneau (styles.css)
     this.scene.classList.add("lit");
-    if (this.objet.suivreLecteur) this.objet.suivreLecteur(page);
+    this.suivreFiche(page);
     this.lecteur.querySelector(".fermer").focus();
   }
 
-  // la Terre au milieu de la place qui reste entre la réglette et le panneau, en pixels de la carte ; elle rapetisse si
-  // elle n'y tient pas
-  placeLecteur() {
+  // Ce qui est à gauche de la fiche ouverte : le livre pour la sienne, la carte pour les autres. En passant de l'une à
+  // l'autre par un renvoi, le livre s'ouvre ou se referme.
+  suivreFiche(page) {
+    const o = this.objet, livre = this.livre, sienne = !!livre && livre.adresse === page;
+    if (sienne) livre.deplier();
+    else if (livre) livre.refermer();
+    // la carte glisse à côté de la fiche ; derrière le livre ouvert, elle est au centre, où on la retrouvera
+    if (!sienne && o.glisserVers) o.glisserVers(...this.placeLecteur());
+    else if (sienne && o.vue && o.vue.cx !== o.g.cx) o.glisserVers(o.g.cx);
+    if (o.suivreLecteur) o.suivreLecteur(sienne ? null : page);
+  }
+
+  // la Terre, ou le livre ouvert, au milieu de la place qui reste entre la réglette et le panneau, en pixels de la carte ;
+  // elle rapetisse si elle n'y tient pas
+  placeLecteur(objet = this.objet) {
     const k = this.k(), sc = this.scene.getBoundingClientRect();
     const gauche = (this.ech.getBoundingClientRect().right - sc.left) * k - this.dx + 24;
     const droite = this.W * (1 - PART_LECTEUR) - this.dx - 24;
     // une carte zoomée sur un pays (la France, 05/12/2026) garde son zoom, réduit juste assez pour que sa largeur à
     // l'écran (« large », paliers.json) tienne à côté du panneau ; sinon le globe entier tiendrait, le pays minuscule
-    const g = this.objet.g;
+    const g = objet.g;
     const r = g.large ? g.r * Math.min(1, (droite - gauche) / g.large)
-      : Math.min(g.r, ((droite - gauche) / 2 - 24) / (this.objet.etire || 1));   // à plat, la carte est plus large que haute
+      : Math.min(g.r, ((droite - gauche) / 2 - 24) / (objet.etire || 1));   // à plat, la carte est plus large que haute
     return [(gauche + droite) / 2, Math.max(120, r)];
   }
 
@@ -415,22 +469,27 @@ class Accueil {
       setTimeout(() => { try { cadre.contentWindow.scrollTo(0, r.defil); } catch (err) { /* page d'ailleurs */ } }, 300);
     }, { once: true });
     cadre.src = r.page + "?panneau" + (VERSION ? "&v=" + VERSION : "") + (r.depuis ? "#" + r.depuis : "");
-    if (this.objet.suivreLecteur) this.objet.suivreLecteur(r.page);
+    this.suivreFiche(r.page);
     this.majRetour();
     cadre.focus();
   }
 
   fermerLecteur() {
     if (!this.lecteur) return false;
+    this.retirerLecteur();
+    // le livre se referme, ou la Terre revient au centre
+    if (this.livre && this.livre.ouvert) { this.livre.refermer(); this.livre.reprendreMain(); }
+    else if (this.objet && this.objet.glisserVers) this.objet.glisserVers(this.objet.g.cx);
+    return true;
+  }
+
+  retirerLecteur() {
+    if (!this.lecteur) return;
     this.retours = [];
     this.lecteur.remove();
     this.lecteur = null;
     this.scene.classList.remove("lit");
     if (this.objet && this.objet.suivreLecteur) this.objet.suivreLecteur(null);
-    // le livre se referme ; la Terre revient au centre
-    if (this.objet && this.objet.lecteurFerme) this.objet.lecteurFerme();
-    else if (this.objet && this.objet.glisserVers) this.objet.glisserVers(this.objet.g.cx);
-    return true;
   }
 
   ouvrirPage(nom) {
@@ -460,6 +519,7 @@ class Accueil {
     if (this.deplier(false)) return;
     if (this.fermerLecteur()) return;
     if (this.fermerPanneaux()) return;
+    if (this.livre && this.livre.echap()) return;
     if (this.objet && this.objet.echap) this.objet.echap();
   }
 }

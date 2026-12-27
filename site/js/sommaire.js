@@ -2,15 +2,12 @@
 // etoiles.html) : les six échelles, de la Terre à la maison, sur une courbe qui s'éloigne. Celle de devant est grande et
 // nette, les autres de plus en plus transparentes. Un petit cadre montre où se trouve la suivante, comme l'encart d'un atlas,
 // et deux traits vont jusqu'à elle. Un clic amène une partie devant, un second l'ouvre ; on peut aussi faire glisser, tourner
-// la molette, ou prendre les flèches du clavier. L'histoire et Les grandes questions ne sont pas des échelles : à part,
-// dans une barre en bas, un seul clic les ouvre.
+// la molette, ou prendre les flèches du clavier. Les grandes questions ne sont pas une échelle : à part, dans une
+// barre en bas, un seul clic les ouvre. L'histoire n'a plus de case (27/12/2026) : chaque partie a son livre (livre.js).
 // Une partie qui a des fiches est en clair ; les autres disent seulement leur nombre de sujets.
 // Les sujets sont comptés dans index.html, cachés compris (ce qui est prévu) ; une fiche est un sujet qui porte un lien
 // et n'est pas caché : une fiche retirée par un regroupement garde son lien mais est cachée (05/12/2026).
 import { el, borne, calme, VERSION } from "./outils.js";
-import { dessinerLivre } from "./dessin-livre.js";
-
-const PETIT = { l: 60, h: 80 };   // le petit livre, en pixels de la carte (le grand fait 300 x 400)
 
 // Les échelles : r, la largeur de l'image pour une hauteur de 1 ; h, sa hauteur à côté des autres ; cadre, où se trouve la
 // suivante sur l'image [gauche, haut, largeur, hauteur], en parts de l'image. La Terre n'en a pas : les États montrent le même
@@ -60,7 +57,7 @@ export class Sommaire {
       const compte = fiches ? (fiches === 1 ? "1 fiche" : fiches + " fiches") : (sujets === 1 ? "1 sujet" : sujets + " sujets") + ", aucune fiche";
       // une partie close (« clos » dans paliers.json : tout y est validé) ajoute « , fini » à son compte (07/12/2026)
       const lignes = p.clos ? [compte + ", ", el("span", { class: "fini", texte: "fini" })] : [compte];
-      const image = p.type === "livre" ? petitLivre(p, appli) : echelle ? toile(`site/dessins/sommaire/${id}.webp`)
+      const image = echelle ? toile(`site/dessins/sommaire/${id}.webp`)
         : el("img", { src: `site/dessins/sommaire/${id}.svg` + (VERSION ? "?v=" + VERSION : ""), alt: "", "aria-hidden": "true", draggable: "false" });
       const a = el("a", { class: "partie" + (echelle ? " portee" : " a-part") + (fiches ? " ecrite" : " vide") + (p.clos ? " clos" : ""), href: "#" + id, draggable: "false" },
         el("div", { class: "image" }, image), el("div", { class: "nom" }, el("h2", { texte: p.nom }), el("p", { class: "compte" }, lignes)));
@@ -265,36 +262,4 @@ function toile(adresse) {
     img.src = adresse + (VERSION ? "?v=" + VERSION : "");
   });
   return c;
-}
-
-// Le vieux livre du palier de l'histoire, en petit : même dessin, même tirage, sans titre ni frise.
-// Réduit tel quel, son grain de cuir (des filtres de bruit) tombe sous le pixel et fait du crépi (26/11/2026 :
-// « très pixellisé ») : on le dessine donc en grand dans une image, puis on la réduit par moitiés, en lissant.
-function petitLivre(p, appli) {
-  const d = dessinerLivre({ u: p.usure, graine: p.tirage });
-  const toile = el("canvas", { class: "petit-livre", "aria-hidden": "true" });
-  const code = d.couverture.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" `);
-  const img = new Image();
-  img.onload = () => {
-    // la taille à l'écran, en pixels réels : celle de la carte, agrandie ou réduite à la fenêtre, fois la densité de l'écran
-    const k = (devicePixelRatio || 1) / (appli.k ? appli.k() || 1 : 1);
-    const L = Math.round(PETIT.l * k), H = Math.round(PETIT.h * k);
-    let c = document.createElement("canvas");
-    c.width = 600; c.height = 800;
-    c.getContext("2d").drawImage(img, 0, 0, 600, 800);
-    while (c.width / 2 >= L) {
-      const n = document.createElement("canvas");
-      n.width = Math.round(c.width / 2); n.height = Math.round(c.height / 2);
-      const g = n.getContext("2d");
-      g.imageSmoothingQuality = "high";
-      g.drawImage(c, 0, 0, n.width, n.height);
-      c = n;
-    }
-    toile.width = L; toile.height = H;
-    const g = toile.getContext("2d");
-    g.imageSmoothingQuality = "high";
-    g.drawImage(c, 0, 0, L, H);
-  };
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(code);
-  return toile;
 }
