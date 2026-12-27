@@ -133,9 +133,9 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
 /* L'écran « Les grandes questions » (questions.js) : un paysage, une scène par question ; survolée, elle s'éclaire et sa question apparaît (27/12/2026) ; il glisse quand une fiche s'ouvre */
 .questions-ecran { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.45,0,.25,1); }
 .questions-ecran .paysage { position: absolute; width: 2680px; height: 1400px; max-width: none; user-select: none; }
-.questions-ecran .voile { position: absolute; left: -500px; top: -300px; width: 2680px; height: 1400px; background: rgb(12 20 26/.36); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.questions-ecran .voile { position: absolute; left: -500px; top: -300px; width: 2680px; height: 1400px; background: rgb(12 20 26/.3); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .questions-ecran.survol .voile { opacity: 1; }
-.scene-image { position: absolute; max-width: none; user-select: none; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 1px rgb(255 246 220/.7)) drop-shadow(0 0 9px rgb(255 240 200/.35)); transition: opacity .25s; }
+.scene-image { position: absolute; max-width: none; user-select: none; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 7px rgb(255 240 200/.13)); transition: opacity .25s; }
 .scene-image.allumee { opacity: 1; }
 .titre-questions, .theme h2 { position: absolute; margin: 0; white-space: nowrap; transform: translateX(-50%); font-family: var(--titre); font-weight: 500; text-shadow: 0 1px 10px rgb(16 36 48/.7); pointer-events: none; transition: opacity .3s; }
 .titre-questions { left: 640px; top: 26px; font-size: 46px; line-height: 1.1; letter-spacing: -.01em; }
