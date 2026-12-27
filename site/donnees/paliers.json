@@ -143,7 +143,7 @@
     },
     "maison": {
       "nom": "Une maison", "echelle": "d'une maison", "type": "plan", "dessin": "maison.svg", "lieux": "lieux-maison.json",
-      "livre": { "sujet": "L'histoire de la maison", "dossier": "livre-maison", "largeur": 88, "usure": 1, "tirage": 68 },
+      "livre": { "sujet": "L'histoire de la maison", "planches": 11, "dossier": "livre-maison", "largeur": 88, "usure": 1, "tirage": 68 },
       "aria": "Une maison type, inventée, vue en coupe. Clique sur un objet pour son sujet.",
       "boite": { "x": 1036, "y": 96, "l": 220 },
       "textes": [
