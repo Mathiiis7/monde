@@ -73,7 +73,7 @@
       "aria": "La carte du monde et de ses États, à plat. Clique sur un pays pour l'ouvrir.",
       "lieux": [
         { "nom": "L'ONU et ses agences", "sujet": "L'ONU et ses agences", "lon": -73.968, "lat": 40.749 },
-        { "nom": "La justice internationale", "sujet": "La justice internationale", "lon": 4.3, "lat": 52.08 },
+        { "nom": "La justice internationale", "sujet": "Traités et tribunaux", "lon": 4.3, "lat": 52.08 },
         { "nom": "Jusqu'où va un pays en mer", "sujet": "Mers, pôles et espace", "lon": -40, "lat": 22, "gauche": true },
         { "nom": "Jusqu'où va un pays en mer", "sujet": "Mers, pôles et espace", "lon": -145, "lat": 6 },
         { "nom": "À qui est l'Antarctique", "sujet": "Mers, pôles et espace", "lon": 25, "lat": -72 }
