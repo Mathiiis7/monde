@@ -60,7 +60,7 @@
     },
     "monde": {
       "nom": "Les États", "echelle": "des États", "type": "pays", "donnees": "monde.json",
-      "livre": { "sujet": "L'histoire des États", "dossier": "livre-monde", "largeur": 88, "usure": 1, "tirage": 12 },
+      "livre": { "sujet": "L'histoire des États", "planches": 12, "dossier": "livre-monde", "largeur": 88, "usure": 1, "tirage": 12 },
       "_plat": "Une carte à plat depuis le 26/11/2026 (demande de l'auteur), rectangulaire depuis le 24/12/2026, la même que l'image du sommaire : projection cylindrique équivalente (Hobo-Dyer, 37,5°), vraies surfaces (globe.js, aPlat) ; « globe » donne son centre (cx, cy) et son échelle (r : la carte fait 2 x 2,4924 r de large et 2 x 1,2605 r de haut).",
       "plat": true,
       "globe": { "cx": 650, "cy": 385, "r": 212, "lon": 0, "lat": 0, "pas": [30, 20] },
