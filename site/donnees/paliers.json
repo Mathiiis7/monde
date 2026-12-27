@@ -131,7 +131,7 @@
     },
     "ville": {
       "nom": "Une ville", "echelle": "d'une ville", "type": "plan", "dessin": "ville.svg", "lieux": "lieux-ville.json",
-      "livre": { "sujet": "L'histoire de la ville", "dossier": "livre-ville", "largeur": 108, "usure": 1, "tirage": 57 },
+      "livre": { "sujet": "L'histoire de la ville", "planches": 11, "dossier": "livre-ville", "largeur": 108, "usure": 1, "tirage": 57 },
       "aria": "Le plan d'une ville type, inventée. Clique sur un lieu pour son sujet.",
       "descendre": { "texte": "Entrer dans une maison", "aller": "maison" },
       "boite": { "x": 150, "y": 84, "l": 320 },
