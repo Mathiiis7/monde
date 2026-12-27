@@ -80,7 +80,7 @@
     },
     "europe": {
       "nom": "L'Europe", "echelle": "de l'Europe", "type": "pays", "donnees": "europe.json",
-      "livre": { "sujet": "L'histoire de l'Europe", "dossier": "livre-europe", "largeur": 108, "usure": 1, "tirage": 23 },
+      "livre": { "sujet": "L'histoire de l'Europe", "planches": 12, "dossier": "livre-europe", "largeur": 108, "usure": 1, "tirage": 23 },
       "globe": { "cx": 740, "cy": 430, "r": 1100, "lon": 11, "lat": 50, "pas": [8, 5] },
       "aria": "L'Europe sur le globe. Glisse pour la déplacer, clique sur un pays pour l'ouvrir.",
       "lieux": [

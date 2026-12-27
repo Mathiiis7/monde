@@ -72,6 +72,10 @@ html.en-panneau .f-horloge .h-petit .bord { fill: var(--surface); }
    taille (le cercle a un rayon de 118 sur 150), que la marge négative reprend */
 .f-horloge .h-lu { margin: calc(6px - var(--d) * .1) 0 0; font-family: var(--titre); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .f-horloge .h-titre { font-family: var(--titre); font-size: 16px; font-weight: 500; margin: 2px 0 0; line-height: 1.35; }
+/* les autres livres d'histoire (27/12/2026) : la date de l'étape entre les deux flèches, de largeur fixe pour qu'elles
+   ne bougent pas d'une étape à l'autre, et le titre du livre dessous */
+.f-horloge .h-date { margin: 0; min-width: 8em; font-family: var(--titre); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.f-horloge.h-livre .h-titre { margin-top: 6px; color: var(--encre-2); }
 
 /* Une étape à la fois (avec JavaScript) : les étapes sont posées l'une sur l'autre sous le cadran, seule celle en cours
    se voit ; on passe de l'une à l'autre par les flèches (26/11/2026, à la place du défilement d'étape en étape).

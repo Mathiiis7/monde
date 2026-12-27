@@ -199,7 +199,30 @@ const traits = (g, cx, cy, r, n, long, gros) => {
 
 let peindre = () => {};
 const fleches = {};
+// les autres livres d'histoire (27/12/2026) : mêmes flèches, la date de l'étape à la place du cadran
+const livre = document.getElementById("horloge")?.dataset.livre;
+// les deux flèches, à gauche et à droite du cadran (demande du 26/11/2026)
+function fleche(sens, nom) {
+  const b = el("button", { type: "button", class: "h-fleche", "aria-label": nom, title: nom }), dessin = ns("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+  dessin.append(ns("path", { d: sens > 0 ? "M9 5 L16 12 L9 19" : "M15 5 L8 12 L15 19" }));
+  b.append(dessin);
+  b.addEventListener("click", () => allerA(ici + sens));
+  return b;
+}
+function poserFleches() {
+  fleches.arriere = fleche(-1, "Étape précédente");
+  fleches.avant = fleche(1, "Étape suivante");
+}
+function construireDate() {
+  const boite = document.getElementById("horloge"), date = el("p", { class: "h-date", "aria-live": "polite" });
+  poserFleches();
+  boite.classList.add("h-livre");
+  boite.append(el("div", { class: "h-rangee" }, fleches.arriere, date, fleches.avant), el("p", { class: "h-titre" }, livre));
+  boite.hidden = false;
+  peindre = (k) => { date.textContent = etapes[k].dataset.date; };
+}
 function construireHorloge() {
+  if (livre) return construireDate();
   const boite = document.getElementById("horloge");
   const svg = ns("svg", { viewBox: "0 0 300 300", "aria-hidden": "true", class: "h-principal" });
   const zone = ns("path", { class: "passe" }), bordPasse = ns("path", { class: "passe-bord" });
@@ -215,16 +238,7 @@ function construireHorloge() {
   petit.append(pAig, ns("circle", { cx: PX, cy: PY, r: 2.5, class: "axe" }), pNom);
   const aig = ns("line", { class: "aiguille", x1: 150, y1: 150, x2: 150, y2: 150 - R + 8 });
   svg.append(petit, aig, ns("circle", { cx: 150, cy: 150, r: 4.5, class: "axe" }));
-  // les deux flèches, à gauche et à droite du cadran (demande du 26/11/2026)
-  const fleche = (sens, nom) => {
-    const b = el("button", { type: "button", class: "h-fleche", "aria-label": nom, title: nom }), dessin = ns("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
-    dessin.append(ns("path", { d: sens > 0 ? "M9 5 L16 12 L9 19" : "M15 5 L8 12 L15 19" }));
-    b.append(dessin);
-    b.addEventListener("click", () => allerA(ici + sens));
-    return b;
-  };
-  fleches.arriere = fleche(-1, "Étape précédente");
-  fleches.avant = fleche(1, "Étape suivante");
+  poserFleches();
   const lu = el("p", { class: "h-lu" }, "");
   boite.append(el("div", { class: "h-rangee" }, fleches.arriere, el("div", { class: "h-cadrans" }, svg), fleches.avant),
     lu, el("p", { class: "h-titre" }, "Si l'histoire de la Terre tenait en une journée"));
@@ -266,6 +280,7 @@ function allerA(k, anime = true) {
   fleches.arriere.disabled = k === 0;
   fleches.avant.disabled = k === etapes.length - 1;
   if (scrollY > 0) scrollTo({ top: 0, behavior: "instant" });  // une note ouverte avait pu faire défiler la page
+  if (livre) return peindre(k);
   const depart = sIci, but = sec(ages[k]), t0 = performance.now();
   const duree = anime && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 0;
   cancelAnimationFrame(anim);
@@ -293,7 +308,8 @@ function cibler() {
   const etape = s.closest(".f-etape"), repliee = s.closest(".f-reponse > details");
   if (repliee) repliee.open = true;  // une grande réponse repliée (24/12/2026) s'ouvre sur la phrase visée
   if (avecHorloge && etape) allerA(etapes.indexOf(etape), false);
-  else s.scrollIntoView({ block: "center" });
+  // un livre d'histoire : la date, collée en haut, cachait la phrase visée ; la page se recentre sur elle (27/12/2026)
+  if (!(avecHorloge && etape) || livre) s.scrollIntoView({ block: "center" });
   // arrivée par un lien (renvoi d'une autre fiche, 03/12/2026) : le navigateur donne le focus à la phrase visée, ce qui
   // l'entourait d'un contour jaune dans le panneau ; le surlignage de 3 secondes suffit à la montrer
   // (au premier chargement, le navigateur le donne après la fin du chargement : on le retire aussi à ce moment-là)
@@ -305,7 +321,7 @@ function cibler() {
   // elle une fois les polices chargées, qui la décalaient
   s.classList.remove("fin-cible");
   s.classList.add("cible");
-  const recentrer = () => { if (s.classList.contains("cible") && !(avecHorloge && etape)) s.scrollIntoView({ block: "center" }); };
+  const recentrer = () => { if (s.classList.contains("cible") && (!(avecHorloge && etape) || livre)) s.scrollIntoView({ block: "center" }); };
   if (document.fonts) document.fonts.ready.then(recentrer);
   if (document.readyState !== "complete") addEventListener("load", recentrer, { once: true });
   const finir = () => {
