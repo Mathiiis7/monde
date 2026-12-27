@@ -81,7 +81,7 @@ export class Livre {
   ouvrir() {
     if (this.etat !== "ferme") return;
     clearTimeout(this.fin);
-    if (!this.droite[0].src) [this.droite, this.surRecto].forEach((imgs) => imgs.forEach((i, k) => { i.src = `${DESSINS}etape-${k + 1}.svg`; }));
+    if (!this.droite[0].src) [this.droite, this.surRecto].forEach((imgs) => imgs.forEach((i, k) => { i.src = `${DESSINS}etape-${k + 1}.webp`; }));
     this.etat = "ouvre";
     this.livre.classList.add("ouvert");
     this.attente = setTimeout(() => { this.etat = "lu"; this.appli.ouvrirSujet(this.cfg.sujet); }, calme() ? 0 : AVANT_FICHE);
