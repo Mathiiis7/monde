@@ -385,6 +385,8 @@ class Accueil {
 
   ouvrirSujet(nom, depuisListe = false) {
     const page = this.pages[nom];
+    // le livre de la partie, choisi dans la liste (« La France ») : il s'ouvre, et ouvre sa fiche (27/12/2026)
+    if (page && depuisListe && this.livre && this.livre.adresse === page) { this.livre.ouvrir(); return; }
     if (page) {
       // sur un globe, et pour la fiche du livre : le panneau de droite, la Terre ou le livre à gauche ; ailleurs : sa page
       if ((this.objet && this.objet.glisserVers) || (this.livre && this.livre.adresse === page)) this.ouvrirLecteur(page);
