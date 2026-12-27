@@ -31,3 +31,12 @@
 - Les polices de `site/polices/` : Newsreader et Public Sans, licence SIL Open Font License 1.1 (texte joint : `OFL-newsreader.txt`, `OFL-public-sans.txt`).
 - `lieux-ville.json`, `lieux-maison.json` et les dessins de `site/dessins/` : une ville et une maison inventées pour Monde.
 - `site/icone.svg`, `icone-32.png` et `icone-180.png` : le logo du site (un globe blanc au trait sur fond vert forêt), dessiné pour Monde.
+- Les petites fiches des pays dans `pays.json` (27/12/2026, fabriqué par `outils/site/faire-pays.py`, tout relevé le 27/12/2026) :
+  - noms officiels, capitales, monnaies et leurs notes : **Office des publications de l'Union européenne**, Code de rédaction interinstitutionnel, annexe A5 (style-guide.europa.eu) ; langues du Burkina Faso, du Mali et du Niger d'après leurs textes de 2023 à 2025, cités par la presse.
+  - habitants, produit intérieur brut par habitant en parité de pouvoir d'achat, espérance de vie, part de la population sous 3 dollars par jour (PPA 2021), part des revenus des 10 % les plus riches : **Banque mondiale**, World Development Indicators (SP.POP.TOTL, NY.GDP.PCAP.PP.CD, SP.DYN.LE00.IN, SI.POV.DDAY, SI.DST.10TH.10), dernière année connue, version du 16/12/2026, **licence CC BY 4.0**.
+  - âge médian en 2025, et les habitants et l'espérance de vie des territoires absents de la Banque mondiale : **Nations unies**, World Population Prospects 2024, **licence CC BY 3.0 IGO**.
+  - indice de développement humain de 2025 et son rang : **PNUD**, Human Development Report 2026, **licence CC BY 3.0 IGO**.
+  - superficies, forme de l'État et langues : **CIA World Factbook**, domaine public, arrêté en février 2026, dans sa copie github.com/factbook/factbook.json (la superficie du Maroc, sans le Sahara occidental, vient de la Banque mondiale).
+  - élections en 2025 : classement « Regimes of the World » (Lührmann et al. 2018) de **V-Dem** (2026), tel que le publie **Our World in Data** (ourworldindata.org/grapher/political-regime), **licence CC BY 4.0**.
+- Les drapeaux de `site/dessins/drapeaux/` : github.com/hampusborgos/country-flags, d'après Wikimedia Commons, **libres de droits** selon le dépôt.
+- Dans `monde.json`, `europe.json` et `france.json`, les États trop petits pour la carte (Monaco, Singapour, îles du Pacifique...) sont des ronds posés sur leur capitale, pas de vrais contours (`outils/site/poser-petits-pays.py`, coordonnées du CIA World Factbook).

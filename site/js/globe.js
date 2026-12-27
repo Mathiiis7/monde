@@ -5,6 +5,7 @@
 // une carte rectangulaire qui garde les vraies surfaces (les formes s'écrasent vers les pôles), la même que l'image du
 // sommaire depuis le 24/12/2026 ; voir aPlat().
 import { el, svg, boutonFermer, borne, calme, repere } from "./outils.js";
+import { fichePays, cacherAide } from "./pays.js";
 // les dessins de « La Terre » (terre-dessins.js) : chargés par l'accueil pour ce seul écran et passés dans
 // appli.DessinsTerre (06/12/2026), pour ne plus peser sur la première page
 
@@ -330,6 +331,33 @@ export class Globe {
       this.lignesCotes = [...de(undefined), ...(donnees.decoupage ? de("region") : [])];
     }
     this.lieux = lieux;
+    // les fiches des pays, prêtes avant le premier clic
+    this.appli.charger("donnees/pays.json").then((d) => { this.pays = d; }, () => {});
+  }
+
+  // Les pays trop petits à l'écran pour la souris (Luxembourg, Monaco, les îles des Antilles ou du Pacifique) : un rond
+  // invisible posé sur chacun ; là où ces ronds se touchent, c'est le pays le plus proche de la souris qui compte.
+  preparerCibles(groupe) {
+    this.cibles = [];
+    for (const it of this.items) {
+      if (it.groupe || it === this.france) continue;
+      const pas = this.plat ? 2 : 3, v = it.anneaux.reduce((a, b) => (b.length > a.length ? b : a)), n = v.length / pas;
+      const min = [9, 9, 9], max = [-9, -9, -9];
+      for (let k = 0; k < v.length; k++) { min[k % pas] = Math.min(min[k % pas], v[k]); max[k % pas] = Math.max(max[k % pas], v[k]); }
+      if (!n || Math.max(...max.slice(0, pas).map((m, k) => m - min[k])) * this.g.r > 11) continue;
+      this.cibles.push({ i: it.i, c: max.slice(0, pas).map((m, k) => (m + min[k]) / 2), el: groupe.appendChild(svg("rect", { class: "cible", width: 14, height: 14, rx: 7, "data-i": it.i })) });
+    }
+  }
+
+  placerCibles(rp, g) {
+    for (const t of this.cibles) {
+      const [X, Y, Z] = t.c, sc = (u) => X * u[0] + Y * u[1] + Z * u[2];
+      const devant = this.plat || sc(rp.c) > .05;
+      t.x = g.cx + g.r * (this.plat ? X : sc(rp.e)); t.y = g.cy - g.r * (this.plat ? Y : sc(rp.n));
+      t.el.setAttribute("visibility", devant ? "visible" : "hidden");
+      if (devant) { t.el.setAttribute("x", Math.round(t.x * 10) / 10 - 7); t.el.setAttribute("y", Math.round(t.y * 10) / 10 - 7); }
+      t.devant = devant;
+    }
   }
 
   // ---- Les régions et les départements, tous ensemble sur la France (choix du 24/11/2026) ----
@@ -472,7 +500,9 @@ export class Globe {
       }
       if (this.plat) gPays.setAttribute("clip-path", this.bordId);
       // les voisins, l'ombre de la France sur eux, son socle, puis ses départements et ses régions
-      this.carte.append(gPays, ...(this.ombre ? [this.ombre] : []), gSocle, gDep, gReg);
+      const gCibles = svg("g");
+      this.preparerCibles(gCibles);
+      this.carte.append(gPays, ...(this.ombre ? [this.ombre] : []), gSocle, gDep, gReg, gCibles);
     }
     this.carte.append(...dessus);
     if (this.dessins) this.dessins.poserDevant(this.carte);
@@ -651,6 +681,7 @@ export class Globe {
           : "pays" + (this.france ? " voisin" : "") + (a(it, "i") ? " glace" : "") + (e.calque && a(it, e.calque) ? " membre" : "") + choisi;
         if (classe !== it.classe) { it.el.setAttribute("class", classe); it.classe = classe; }
       }
+      if (neuf) this.placerCibles(rp, g);
       // (les plus petites îles n'éclaircissent pas la mer autour d'elles)
       if (this.plat && neuf) this.cotes.setAttribute("d", this.items.map((it) => it.d).join("").split("Z").filter((s) => s.length > 45).map((s) => s + "Z").join(""));
       if (!this.plat && neuf) {
@@ -819,7 +850,13 @@ export class Globe {
   // ---- Glisser, survoler, cliquer ----
   gestes() {
     const S = this.carte;
-    const indice = (ev) => { const v = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-i") : null; return v == null ? null : Number(v); };
+    const indice = (ev) => {
+      const v = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-i") : null;
+      if (v == null) return null;
+      if (!ev.target.classList.contains("cible")) return Number(v);
+      const p = this.appli.point(ev), loin = (t) => Math.hypot(t.x - p.x, t.y - p.y);
+      return this.cibles.filter((t) => t.devant).reduce((a, b) => (loin(b) < loin(a) ? b : a)).i;
+    };
     S.addEventListener("pointerdown", (ev) => {
       const p = this.appli.point(ev);
       const g = this.vue;
@@ -899,6 +936,7 @@ export class Globe {
       it = this.france;
     }
     this.fermerCarte(false);
+    this.bulle.hidden = true;
     const cfg = this.cfg, carte = cfg.carte || {};
     const lignes = [];
     const lien = (texte, f) => el("button", { class: "lien", texte, onclick: f });
@@ -908,9 +946,13 @@ export class Globe {
     if (a(it, "o")) lignes.push(el("span", { texte: "Membre de l'OTAN." }));
     if (france) lignes.push(lien(france.texte, () => (france.liste ? this.appli.ouvrirListe() : this.appli.aller(france.aller))));
     if (puissance) lignes.push(lien("Comment ce pays est gouverné", () => this.appli.ouvrirSujet("Les grandes puissances")));
-    // « pays » n'est pas écrit : certaines zones de Natural Earth sont des territoires dont le statut est disputé
-    if (!puissance && !france) lignes.push(el("span", { class: "petit", texte: "Pas encore de fiche à son nom." }));
-    this.montrerCarte(it.nom, lignes, p, it.el ? it.i : null);
+    const fiche = this.pays && fichePays(this.pays, it.code, it.nom, new URL("../", import.meta.url));
+    if (fiche) {
+      // ses unions (OTAN, Union européenne) et ses liens, avant la ligne des sources
+      const unions = lignes.filter((l) => l.tagName === "SPAN"), fin = fiche.corps.findIndex((c) => c.className === "sources");
+      fiche.corps.splice(fin < 0 ? fiche.corps.length : fin, 0, ...(unions.length ? [el("div", { class: "appartient" }, unions)] : []), ...lignes.filter((l) => l.tagName !== "SPAN"));
+      this.montrerCarte(fiche.tete, fiche.corps, p, it.el ? it.i : null, "pays-ouvert");
+    } else this.montrerCarte(it.nom, lignes, p, it.el ? it.i : null);
   }
 
   ouvrirExemple(cle, p) {
@@ -923,15 +965,24 @@ export class Globe {
     this.montrerCarte(c.etiquette || c.nom, lignes, p, it.i);
   }
 
-  montrerCarte(titre, lignes, p, choix) {
-    this.fiche = el("div", { class: "fiche", style: `left:${Math.round(borne(p.x + 16, 200, 966))}px;top:${Math.round(borne(p.y - 30, 84, 470))}px` },
-      el("b", { class: "t", texte: titre }), boutonFermer("Fermer", () => this.fermerCarte()), lignes);
+  montrerCarte(titre, lignes, p, choix, classe) {
+    this.fiche = el("div", { class: "fiche" + (classe ? " " + classe : ""), style: `left:${Math.round(borne(p.x + 16, 200, 966))}px;top:${Math.round(borne(p.y - 30, 84, 470))}px` },
+      typeof titre === "string" ? el("b", { class: "t", texte: titre }) : titre, boutonFermer("Fermer", () => this.fermerCarte()), lignes);
     this.couche.append(this.fiche);
+    if (classe) {
+      // la fiche d'un pays, plus grande : à droite du pays s'il y a la place, sinon à sa gauche ; pour un pays trop large
+      // (la Russie), à droite ou à gauche du clic ; toute dans le cadre
+      const l = this.fiche.offsetWidth, h = this.fiche.offsetHeight, b = choix != null ? this.items[choix].el.getBBox() : { x: p.x, width: 0 };
+      const places = [b.x + b.width + 16, b.x - 16 - l, p.x + 24, p.x - 24 - l];
+      this.fiche.style.left = Math.round(places.find((x) => x >= 16 && x + l <= 1264) ?? 16) + "px";
+      this.fiche.style.top = Math.round(borne(p.y - h / 3, 70, Math.max(70, 790 - h))) + "px";
+    }
     this.etat.choix = choix;
     this.rendre();
   }
 
   fermerCarte(redessiner = true) {
+    cacherAide();
     if (this.fiche) { this.fiche.remove(); this.fiche = null; }
     if (this.etat.choix != null) { this.etat.choix = null; if (redessiner) this.rendre(); }
   }
@@ -973,6 +1024,7 @@ export class Globe {
 
   detruire() {
     this.detruit = true;
+    cacherAide();
     if (this.dessins) this.dessins.detruire();
     cancelAnimationFrame(this.glissement);
     clearTimeout(this.glissementFin);
