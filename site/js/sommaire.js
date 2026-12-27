@@ -18,7 +18,7 @@ const PETIT = { l: 60, h: 80 };   // le petit livre, en pixels de la carte (le g
 const ECHELLES = {
   planete: { r: 1, h: 1 },
   monde: { r: 760 / 432, h: .8, cadre: [.4767, .0919, .1183, .15], bord: .0587 },   // à plat, tailles justes (Hobo-Dyer) ; bord : le vide au-dessus et au-dessous
-  europe: { r: 599 / 432, h: .86, cadre: [.235, .455, .25, .25] },
+  europe: { r: 599 / 432, h: .86, cadre: [.212, .4433, .2611, .3864] },   // la France entière, Corse comprise (27/12/2026, demande de Mathis) : le cadre suit le pays, pas la forme de l'image suivante
   france: { r: 599 / 432, h: .86, cadre: [.56, .47, .06, .06] },
   ville: { r: 599 / 432, h: .86, cadre: [.834, .8405, .067, .067] },
   maison: { r: 599 / 432, h: .86 }
