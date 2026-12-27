@@ -54,12 +54,12 @@ export class Questions {
     const b = q.bouton, texte = document.createRange();
     b.style.width = "";
     texte.selectNodeContents(b);
-    b.style.width = Math.ceil(texte.getBoundingClientRect().width * b.offsetWidth / b.getBoundingClientRect().width) + 30 + "px";
+    b.style.width = Math.ceil(texte.getBoundingClientRect().width * b.offsetWidth / b.getBoundingClientRect().width) + 24 + "px";
     const l = b.offsetWidth / 2 + 14;
     b.style.left = borne(q.p[0], l, 1280 - l) + "px";
   }
 
-  // Quelle fiche est ouverte (null : aucune) : sa scène vient dans la place qui reste, aussi quand on y arrive par un renvoi
+  // Quelle fiche est ouverte (null : aucune) : sa question se cache (elle est le titre de la fiche), sa scène vient dans la place qui reste, aussi quand on y arrive par un renvoi
   suivreLecteur(page) {
     const q = page && this.questions.find((e) => this.appli.page(e.sujet) === page);
     if (q || !page) this.choisie = q || null;
