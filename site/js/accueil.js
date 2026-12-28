@@ -84,7 +84,7 @@ class Accueil {
       else if (ev.data && ev.data.type === "monde:ouvrir-fiche" && this.lecteur && ev.source === this.lecteur.querySelector("iframe").contentWindow) {
         const page = Object.values(this.pages).find((p) => new URL(p, location.href).pathname === ev.data.page);
         if (page) {
-          // la fiche d'où l'on part, et où on en était, pour pouvoir y revenir (Mathis, 06/12/2026)
+          // la fiche d'où l'on part, et où on en était, pour pouvoir y revenir (06/12/2026)
           const cadre = this.lecteur.querySelector("iframe");
           let nom = "", defil = 0, ici = "";
           try {
@@ -410,7 +410,7 @@ class Accueil {
         boutonFermer("Fermer la fiche", () => this.fermerLecteur()),
         el("iframe", { title: "Fiche", src }));
       document.body.append(this.lecteur);
-      // revenir à la fiche d'avant, après un renvoi (Mathis, 06/12/2026) : en haut à gauche du panneau, montré seulement
+      // revenir à la fiche d'avant, après un renvoi (06/12/2026) : en haut à gauche du panneau, montré seulement
       // quand on est arrivé par un renvoi
       this.boutonRetour = el("button", { class: "retour-fiche", hidden: true, onclick: () => this.revenir() });
       this.lecteur.append(this.boutonRetour);

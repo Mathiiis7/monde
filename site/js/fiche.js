@@ -67,7 +67,7 @@ document.addEventListener("click", (ev) => {
     if (dansPanneau && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
       ev.preventDefault();
       const u = new URL(renvoi.href);
-      // depuis : la phrase qui porte le lien, pour y revenir (Mathis, 06/12/2026)
+      // depuis : la phrase qui porte le lien, pour y revenir (06/12/2026)
       const depuis = renvoi.closest(".f-phrase[id]");
       window.parent.postMessage({ type: "monde:ouvrir-fiche", page: u.pathname, cible: u.hash.slice(1), depuis: depuis ? depuis.id : "" }, location.origin);
     }
@@ -139,7 +139,7 @@ function montrerBulle(phrase, x, y) {
 }
 function cacherBulle() { if (bulle) bulle.hidden = true; }
 // mousemove plutôt que mouseover : la bulle suit la ligne survolée, et revient sans attendre après un défilement.
-// Elle n'apparaît qu'après une demi-seconde sur la même phrase (Mathis, 14/12/2026 : la souris qui passe sur le texte
+// Elle n'apparaît qu'après une demi-seconde sur la même phrase (14/12/2026 : la souris qui passe sur le texte
 // ne doit pas tout allumer) ; le surlignage attend autant (fiche.css). Une fois là, elle suit la souris sans attendre.
 const ATTENTE_BULLE = 500;
 let attente = 0, attendu = null, souris = [0, 0];
@@ -316,7 +316,7 @@ function cibler() {
   const lacher = () => { if (document.activeElement === s) s.blur(); };
   lacher();
   if (document.readyState !== "complete") addEventListener("load", () => setTimeout(lacher, 0), { once: true });
-  // la phrase visée reste mise en avant jusqu'au premier clic ou à la première touche du lecteur (Mathis, 06/12/2026 :
+  // la phrase visée reste mise en avant jusqu'au premier clic ou à la première touche du lecteur (06/12/2026 :
   // surlignée 3 secondes en jaune pâle, on ne voyait pas de quel passage parlait le lien) ; et la page se recentre sur
   // elle une fois les polices chargées, qui la décalaient
   s.classList.remove("fin-cible");
@@ -382,7 +382,7 @@ if (ecouter) {
 
 // ---- Dans le panneau de l'accueil, la barre de défilement est fine et sans fond : on y voit le fond de la page. La
 // partie « Ce que les humains y changent » a un fond plus clair qui ne passe pas sous la barre (06/12/2026, remarque de
-// Mathis) : quand elle occupe le bas de l'écran, la barre prend sa couleur (classe piste-humains, fiche.css).
+// l'auteur) : quand elle occupe le bas de l'écran, la barre prend sa couleur (classe piste-humains, fiche.css).
 const zoneHumains = document.querySelector(".f-humains");
 if (dansPanneau && zoneHumains) {
   const piste = () => racine.classList.toggle("piste-humains", zoneHumains.getBoundingClientRect().top < innerHeight / 2);

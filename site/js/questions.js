@@ -1,6 +1,6 @@
 // L'écran « Les grandes questions » (partie 2 de Monde) : un paysage où chaque question a sa scène (24/12/2026, choix de
-// Mathis). Depuis le 27/12/2026, rien n'est écrit sur le dessin au repos : la scène survolée s'éclaire, le reste s'assombrit
-// et sa question apparaît (demande de Mathis, à la place des étiquettes serrées). Le paysage est une image posée derrière
+// l'auteur). Depuis le 27/12/2026, rien n'est écrit sur le dessin au repos : la scène survolée s'éclaire, le reste s'assombrit
+// et sa question apparaît (demande de l'auteur, à la place des étiquettes serrées). Le paysage est une image posée derrière
 // (site/dessins/questions.svg) ; chaque scène a la sienne, à la même place (site/dessins/questions/<id>.svg), cachée tant qu'on
 // ne la survole pas ; places et zones : site/donnees/questions.json. Un clic ouvre la fiche dans le panneau de droite
 // (accueil.js, ouvrirLecteur) et le paysage glisse pour amener la scène dans la place qui reste.

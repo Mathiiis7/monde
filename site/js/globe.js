@@ -478,7 +478,7 @@ export class Globe {
         svg("path", { d: bord, fill: `url(#${id}-lumiere)`, "pointer-events": "none" }),
         svg("path", { d: bord, fill: "none", stroke: "#cfe3ee", "stroke-opacity": .45, "stroke-width": 2, "pointer-events": "none" })];
     }
-    // le disque : mer, lumière, bord, sans halo autour depuis le 14/12/2026 (Mathis : « ça fait IA ») (majDisque les déplace pendant le vol d'un palier à l'autre)
+    // le disque : mer, lumière, bord, sans halo autour depuis le 14/12/2026 (« ça fait IA ») (majDisque les déplace pendant le vol d'un palier à l'autre)
     else {
       this.disque = [
         svg("circle", { cx, cy, r, fill: `url(#${id}-mer)` }),
@@ -620,7 +620,7 @@ export class Globe {
         el("span", {}, trait(), "la limite d'une région"),
         cfg.decoupage.region.masque ? null : el("span", {}, echantillon("#b9c8cf", "#3d4230"), "une région prise en exemple"),
         cfg.decoupage.departement.masque ? null : el("span", {}, echantillon("#e2d39f", "#596046"), "un département pris en exemple")]
-      : [];   // sans découpage, plus de mode d'emploi sous la carte (14/12/2026, Mathis : seul lecteur)
+      : [];   // sans découpage, plus de mode d'emploi sous la carte (14/12/2026 : seul lecteur)
     // la légende va avec les boutons en haut, ou (France) dans la boîte du bas à droite, pour laisser la carte visible
     const legende = lignes.length ? el("div", { class: "legende" }, lignes) : null;
     C.append(el("div", { class: "bas" + (cfg.cadre === "haut" ? " haut" : "") }, calques, cfg.legendeEnBas ? null : legende));

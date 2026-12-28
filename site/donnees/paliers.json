@@ -14,7 +14,7 @@
     "sommaire": {
       "_sommaire": "Le premier écran depuis le 26/11/2026 (choix de l'auteur ; maquettes outils/maquette/accueil/) : une case par partie (sommaire.js) ; « phrase », sous le titre « Monde ».",
       "nom": "Le sommaire", "echelle": "du sommaire", "type": "sommaire",
-      "_phrase": "retirée le 14/12/2026 (Mathis : l'accroche « fait IA ») : Comment habitons-nous la Terre, et comment l'habiter demain ?"
+      "_phrase": "retirée le 14/12/2026 (l'accroche « fait IA ») : Comment habitons-nous la Terre, et comment l'habiter demain ?"
     },
     "planete": {
       "nom": "La Terre", "echelle": "de la Terre", "type": "terres", "donnees": "terres.json",
@@ -55,7 +55,7 @@
       }
     },
     "questions": {
-      "_questions": "Partie 2, « Les grandes questions » (06/12/2026, choix de Mathis : une case du sommaire), un paysage avec une scène par question depuis le 24/12/2026 (questions.js, donnees/questions.json). Pas une échelle : ni réglette ni zoom. Une fiche s'y ajoute en posant son <li> dans la section data-palier=\"questions\" d'index.html, au nom exact écrit dans questions.json.",
+      "_questions": "Partie 2, « Les grandes questions » (06/12/2026, choix de l'auteur : une case du sommaire), un paysage avec une scène par question depuis le 24/12/2026 (questions.js, donnees/questions.json). Pas une échelle : ni réglette ni zoom. Une fiche s'y ajoute en posant son <li> dans la section data-palier=\"questions\" d'index.html, au nom exact écrit dans questions.json.",
       "nom": "Les grandes questions", "echelle": "des grandes questions", "type": "questions", "clos": true, "donnees": "questions.json"
     },
     "monde": {
