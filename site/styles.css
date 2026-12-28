@@ -78,8 +78,6 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
    survol ou au clavier */
 .pin.icone { gap: 6px; transform: translate(-16px, -50%); }
 .pin.icone.gauche { transform: translate(calc(-100% + 16px), -50%); }
-.pin.icone.objet { gap: 2px; transform: translate(-28px, -50%); }
-.pin.icone.objet.gauche { transform: translate(calc(-100% + 28px), -50%); }
 .pin.icone .ic { flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); transition: transform .15s; }
 .pin.icone:hover .ic, .pin.icone:focus-visible .ic { transform: scale(1.15); }
 .pin.icone .lb { opacity: 0; transition: opacity .15s; pointer-events: none; }
@@ -756,6 +754,9 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
 .colonne { position: absolute; z-index: 4; right: calc(24px - var(--dx, 0px)); top: calc(20px - var(--dy, 0px)); bottom: calc(20px - var(--dy, 0px));
   width: 330px; box-sizing: border-box; overflow: auto; padding: 18px 18px 16px; background: var(--surface); border-radius: 12px; box-shadow: var(--ombre); }
 .colonne h2 { margin: 0 0 8px; font-family: var(--titre); font-size: 24px; font-weight: 500; }
+/* le menu des sujets des « États » (js/menu.js, 28/12/2026) : la même colonne, les titres de partie ne se cliquent pas */
+.colonne.sujets { width: 290px; }
+.colonne h3.entree, .colonne h3.entree:hover { cursor: default; color: var(--encre); background: none; }
 .colonne .entree { display: block; width: 100%; margin: 0; padding: 5px 8px; border: 0; border-radius: 6px; background: none; color: var(--encre-2);
   font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; }
 .colonne .entree:hover { color: var(--encre); background: var(--releve); }

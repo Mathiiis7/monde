@@ -63,12 +63,16 @@
       "livre": { "sujet": "L'histoire des États", "planches": 12, "dossier": "livre-monde", "largeur": 88, "usure": 1, "tirage": 12 },
       "_plat": "Une carte à plat depuis le 26/11/2026 (demande de l'auteur), rectangulaire depuis le 24/12/2026, la même que l'image du sommaire : projection cylindrique équivalente (Hobo-Dyer, 37,5°), vraies surfaces (globe.js, aPlat) ; « globe » donne son centre (cx, cy) et son échelle (r : la carte fait 2 x 2,4924 r de large et 2 x 1,2605 r de haut).",
       "plat": true,
-      "globe": { "cx": 650, "cy": 385, "r": 212, "lon": 0, "lat": 0, "pas": [30, 20] },
+      "_menu": "Un menu à droite depuis le 28/12/2026 (demande de l'auteur), à la place des dessins posés sur la carte : la carte, plus petite, tient entre la réglette et lui.",
+      "menu": { "titre": "Les États", "parties": [
+          {"titre": "L'État chez lui", "sujets": ["Qu'est-ce qu'un État ?", "Comment un pays est gouverné", "Territoires et frontières"]},
+          {"titre": "Les États face aux autres", "sujets": ["Les grandes puissances", "Guerre et paix", "Traités et tribunaux", "Le commerce mondial", "Pays riches, pays pauvres"]},
+          {"titre": "Les États ensemble", "sujets": ["Les alliances et les clubs de pays", "L'ONU et ses agences"]},
+          {"titre": "Ce qui échappe aux États", "sujets": ["Les pouvoirs à côté des États", "Migrations et réfugiés", "Les religions et les États", "Mers, pôles et espace"]}
+        ] },
+      "globe": { "cx": 540, "cy": 385, "r": 163, "lon": 0, "lat": 0, "pas": [30, 20] },
       "aria": "La carte du monde et de ses États, à plat. Clique sur un pays pour l'ouvrir.",
       "lieux": [
-        { "nom": "Qu'est-ce qu'un État ?", "sujet": "Qu'est-ce qu'un État ?", "lon": -125, "lat": -27, "icone": "tampon" },
-        { "nom": "Comment un pays est gouverné", "sujet": "Comment un pays est gouverné", "lon": -18, "lat": -27, "icone": "pupitre" },
-        { "nom": "Territoires et frontières", "sujet": "Territoires et frontières", "lon": 82, "lat": -27, "icone": "borne" },
         { "nom": "L'ONU et ses agences", "sujet": "L'ONU et ses agences", "lon": -73.968, "lat": 40.749 },
         { "nom": "La justice internationale", "sujet": "Traités et tribunaux", "lon": 4.3, "lat": 52.08 },
         { "nom": "Jusqu'où va un pays en mer", "sujet": "Mers, pôles et espace", "lon": -40, "lat": 22, "gauche": true },

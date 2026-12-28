@@ -24,6 +24,10 @@ function charger(chemin, texte = false) {
   return memoire.get(chemin);
 }
 
+// la scène que construit un palier, et la vue d'une carte ou d'un globe (pour passage.js)
+const classeDe = (cfg) => ({ plan: Plan, sommaire: Sommaire, questions: Questions }[cfg.type] || Globe);
+const decrire = (o) => (o.plat ? { plat: true, ...o.vue } : { planete: o.planete, ...o.etatVue() });
+
 class Accueil {
   async demarrer() {
     this.reglages = await charger("donnees/paliers.json");
@@ -202,6 +206,7 @@ class Accueil {
 
   async montrer(id, depart) {
     const jeton = ++this.jeton, cfg = this.reglages.paliers[id];
+    if (this.finirPassage) this.finirPassage();           // un autre palier demandé en plein mouvement
     const avant = this.actuel;
     this.actuel = id;
     this.fermerPanneaux();
@@ -246,22 +251,40 @@ class Accueil {
       page: (nom) => this.pages[nom], avant, marges: () => ({ dx: this.dx, dy: this.dy })
     };
     const ancien = this.objet, ancienne = this.couche;
+    // entre un globe et la carte à plat des États : la carte se déroule ou grossit (passage.js, 28/12/2026), à la place
+    // de l'ancien « plongeon » ; la vue de départ est prise avant que le nouveau palier ne soit construit
+    let passage = null;
+    if (ancien instanceof Globe && classeDe(cfg) === Globe && !!cfg.plat !== ancien.plat && !calme()) {
+      try {
+        const [jeu, monde, terres] = await Promise.all([import("./passage.js"), charger("donnees/monde.json"),
+          charger("donnees/terres.json")]);
+        passage = { jeu, monde, terres, de: decrire(ancien) };
+      } catch (err) { console.error(err); }
+      if (jeton !== this.jeton) { couche.remove(); return; }
+    }
     // d'un globe à un globe : le nouveau part de l'image exacte de l'ancien et vole jusqu'à la sienne (un vrai zoom)
-    const Classe = { plan: Plan, sommaire: Sommaire, questions: Questions }[cfg.type] || Globe;
+    const Classe = classeDe(cfg);
     // (vers ou depuis la carte à plat des États, 26/11/2026 : pas de vol, on plonge)
     appli.depuis = Classe === Globe && !cfg.plat && ancien && ancien.etatVue && !calme() ? ancien.etatVue() : null;
-    const vol = !!appli.depuis;
+    const vol = !!appli.depuis && !passage;
+    if (passage) appli.depuis = null;
     let [cfgVu, donneesVues] = this.filtrer(id, cfg, donnees);
     // (une copie des textes de la colonne à chaque arrivée : la colonne y accroche ses boutons)
     if (cfg.enjeux) { cfgVu = { ...cfgVu, enjeuxDonnees: structuredClone(donnees.enjeux) }; donneesVues = donnees.terres; }
     const objet = new Classe(couche, cfgVu, donneesVues, appli);
     this.objet = objet; this.couche = couche;
-    this.transition(ancienne, ancien, couche, this.ordre.indexOf(id) > this.ordre.indexOf(avant), vol);
+    if (passage) this.deroulerVers(passage, ancienne, ancien, couche, objet);
+    else this.transition(ancienne, ancien, couche, this.ordre.indexOf(id) > this.ordre.indexOf(avant), vol);
     const page = this.pageLivre(cfg);
     if (page) this.livre = new this.Livre(this.scene, cfg.livre, page, appli);
     this.ouvrirLivreVoulu(ancienne && !calme() ? 700 : 0);   // une fois l'écran posé
     // une fois le premier écran posé, les dessins de « La Terre » se téléchargent en avance : l'écran s'ouvre aussi vite
     // qu'avant (06/12/2026)
+    // de même, ce qu'il faut pour le passage vers la carte des États ou depuis elle (passage.js)
+    if (objet instanceof Globe && !this.passageEnAvance) {
+      this.passageEnAvance = true;
+      setTimeout(() => Promise.all([import("./passage.js"), charger("donnees/monde.json")]).then(([jeu, monde]) => jeu.preparer(monde)).catch(() => {}), 1800);
+    }
     if (!this.dessinsEnAvance) { this.dessinsEnAvance = true; setTimeout(() => { import("./terre-dessins.js").catch(() => {}); import("./livre.js").catch(() => {}); }, 1500); }
   }
 
@@ -299,6 +322,8 @@ class Accueil {
     const c = structuredClone(cfg);
     if (c.orbite) c.orbite = c.orbite.filter((o) => vu(o.sujet));
     if (c.lieux && c.type !== "plan") c.lieux = c.lieux.filter((l) => vu(l.sujet));
+    // le menu des « États » (menu.js) : seulement les sujets montrés ; une partie sans aucun disparaît
+    if (c.menu) c.menu.parties = c.menu.parties.map((p) => ({ ...p, sujets: p.sujets.filter(vu) })).filter((p) => p.sujets.length);
     // les dessins de « La Terre » (le ciel, le volcan) : chacun seulement si sa fiche est montrée
     if (c.dessins) for (const cle of Object.keys(c.dessins)) if (!cle.startsWith("_") && !vu(c.dessins[cle].sujet)) delete c.dessins[cle];
     if (c.paris) {
@@ -319,6 +344,43 @@ class Accueil {
       return [c, { ...donnees, lieux: { ...donnees.lieux, lieux } }];
     }
     return [c, donnees];
+  }
+
+  // Entre un globe et la carte des États : l'écran quitté s'efface, la toile de passage.js, posée dessus, fait le
+  // mouvement, puis le palier arrivé apparaît dessous et la toile s'efface.
+  deroulerVers({ jeu, monde, terres, de }, ancienne, ancien, nouvelle, objet) {
+    const vers = decrire(objet);
+    let enleve = false, fini = false, jeuEnCours = null;
+    const enlever = () => { if (enleve) return; enleve = true; ancien.detruire(); ancienne.remove(); };
+    const rendre = () => {
+      if (fini) return;
+      fini = true;
+      this.finirPassage = null;
+      enlever();
+      nouvelle.style.opacity = "";
+      objet.enVol = false;
+      delete nouvelle.dataset.vol;
+      jeuEnCours.arreter();
+    };
+    this.finirPassage = rendre;
+    objet.enVol = true;
+    nouvelle.dataset.vol = "1";                     // le palier est en train d'arriver
+    nouvelle.style.opacity = "0";
+    ancienne.style.pointerEvents = "none";
+    jeuEnCours = jeu.jouer({
+      scene: this.scene, apres: ancienne, monde, terres, de, vers, marges: { dx: this.dx, dy: this.dy, k: this.k() },
+      fini: () => {
+        // le palier arrivé apparaît sous la toile, puis la toile s'efface : la carte ne pâlit jamais
+        nouvelle.style.opacity = "";
+        const venir = nouvelle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+        const partir = () => { if (fini) return; const a = jeuEnCours.toile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }); a.finished.then(rendre, rendre); setTimeout(rendre, 400); };
+        venir.finished.then(partir, partir);
+        setTimeout(partir, 350);
+      }
+    });
+    const efface = ancienne.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: "ease-out", fill: "forwards" });
+    efface.finished.then(enlever, enlever);
+    setTimeout(enlever, 450);
   }
 
   // Le passage d'un palier à l'autre. D'un globe à un globe, le globe vole d'un point de vue à l'autre (globe.js) et
