@@ -984,7 +984,7 @@ export class Globe {
       // (la Russie), à droite ou à gauche du clic ; toute dans le cadre
       const l = this.fiche.offsetWidth, h = this.fiche.offsetHeight, b = choix != null ? this.items[choix].el.getBBox() : { x: p.x, width: 0 };
       const places = [b.x + b.width + 16, b.x - 16 - l, p.x + 24, p.x - 24 - l];
-      const bord = this.cfg.menu ? 958 : 1264;                       // le menu de droite reste visible
+      const bord = this.cfg.menu ? 918 : 1264;                       // le menu de droite reste visible
       this.fiche.style.left = Math.round(places.find((x) => x >= 16 && x + l <= bord) ?? 16) + "px";
       this.fiche.style.top = Math.round(borne(p.y - h / 3, 70, Math.max(70, 790 - h))) + "px";
     }

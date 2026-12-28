@@ -70,7 +70,7 @@
           {"titre": "Les États ensemble", "sujets": ["Les alliances et les clubs de pays", "L'ONU et ses agences"]},
           {"titre": "Ce qui échappe aux États", "sujets": ["Les pouvoirs à côté des États", "Migrations et réfugiés", "Les religions et les États", "Mers, pôles et espace"]}
         ] },
-      "globe": { "cx": 540, "cy": 385, "r": 163, "lon": 0, "lat": 0, "pas": [30, 20] },
+      "globe": { "cx": 520, "cy": 385, "r": 155, "lon": 0, "lat": 0, "pas": [30, 20] },
       "aria": "La carte du monde et de ses États, à plat. Clique sur un pays pour l'ouvrir.",
       "lieux": [
         { "nom": "L'ONU et ses agences", "sujet": "L'ONU et ses agences", "lon": -73.968, "lat": 40.749 },

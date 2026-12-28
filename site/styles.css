@@ -755,9 +755,8 @@ a.capbtn { display: inline-flex; align-items: center; box-sizing: border-box; te
   width: 330px; box-sizing: border-box; overflow: auto; padding: 18px 18px 16px; background: var(--surface); border-radius: 12px; box-shadow: var(--ombre); }
 .colonne h2 { margin: 0 0 8px; font-family: var(--titre); font-size: 24px; font-weight: 500; }
 /* le menu des sujets des « États » (js/menu.js, 28/12/2026) : la même colonne, les titres de partie ne se cliquent pas */
-.colonne.sujets { width: 290px; }
 .colonne h3.entree, .colonne h3.entree:hover { cursor: default; color: var(--encre); background: none; }
-.colonne .entree { display: block; width: 100%; margin: 0; padding: 5px 8px; border: 0; border-radius: 6px; background: none; color: var(--encre-2);
+.colonne .entree { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 5px 8px; border: 0; border-radius: 6px; background: none; color: var(--encre-2);
   font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; }
 .colonne .entree:hover { color: var(--encre); background: var(--releve); }
 .colonne .entree.n0 { margin-top: 10px; color: var(--encre); font-weight: 600; font-size: 14.5px; }
