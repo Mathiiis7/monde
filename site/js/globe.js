@@ -196,11 +196,54 @@ const lisse = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 // Les deux os seuls, sans le rond : sur le globe (ICONES.os).
 export const OS = '<line x1="8.20" y1="17.00" x2="18.00" y2="12.60" stroke="#f6d99a" stroke-width="1.90" stroke-linecap="round"></line><circle cx="8.32" cy="18.13" r="1.50" fill="#f6d99a"></circle><circle cx="7.44" cy="16.16" r="1.50" fill="#f6d99a"></circle><circle cx="8.66" cy="16.80" r="0.93" fill="#ddb877"></circle><circle cx="18.76" cy="13.44" r="1.50" fill="#f6d99a"></circle><circle cx="17.88" cy="11.47" r="1.50" fill="#f6d99a"></circle><circle cx="17.54" cy="12.80" r="0.93" fill="#ddb877"></circle><line x1="16.90" y1="7.40" x2="14.60" y2="20.40" stroke="#f6d99a" stroke-width="1.90" stroke-linecap="round"></line><circle cx="15.90" cy="6.87" r="1.50" fill="#f6d99a"></circle><circle cx="18.02" cy="7.24" r="1.50" fill="#f6d99a"></circle><circle cx="16.81" cy="7.89" r="0.93" fill="#ddb877"></circle><circle cx="13.48" cy="20.56" r="1.50" fill="#f6d99a"></circle><circle cx="15.60" cy="20.93" r="1.50" fill="#f6d99a"></circle><circle cx="14.69" cy="19.91" r="0.93" fill="#ddb877"></circle>';
 
+// Les petits objets de l'écran « Les États » (28/12/2026) : posés dans la mer, sans rond autour, dessinés pour Monde, un
+// par fiche ; la moitié droite plus foncée, comme les dessins de « La Terre ». Leur nom au survol.
+const objet = (formes) => () => {
+  const s = svg("svg", { class: "ic", viewBox: "0 0 56 56", width: 56, height: 56, "aria-hidden": "true" });
+  s.innerHTML = '<g stroke="#20242b" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">' + formes + "</g>";
+  return s;
+};
+const OBJETS = {
+  // un tampon de bois sur sa feuille, et la marque qu'il vient d'y laisser (« Qu'est-ce qu'un État ? »)
+  tampon: objet('<path d="M3 41 L34 33 L53 45 L20 54 Z" fill="#f4f0e4"></path>' +
+    '<path d="M31 46.5 L38 44.7 M34.5 49 L43 46.8" fill="none" stroke="#9aa0a6" stroke-width="1.3"></path>' +
+    '<ellipse cx="40" cy="40.8" rx="7" ry="3.8" fill="none" stroke="#b23c33" stroke-width="1.3"></ellipse>' +
+    '<ellipse cx="40" cy="40.8" rx="4.4" ry="2.2" fill="none" stroke="#b23c33" stroke-width=".9"></ellipse>' +
+    '<path d="M38.4 40.2 H41.6 M37.8 41.6 H42.2" fill="none" stroke="#b23c33" stroke-width=".8"></path>' +
+    '<path d="M9 38.5 H29 V42 Q19 44.5 9 42 Z" fill="#8e332c"></path>' +
+    '<path d="M8 30 H30 V38.5 Q19 41 8 38.5 Z" fill="#c38a54"></path><path d="M19 30 H30 V38.5 Q25 39.7 19 39.8 Z" fill="#96622f" stroke="none"></path>' +
+    '<path d="M15.5 30 Q18 24 16.5 20 H21.5 Q20 24 22.5 30 Z" fill="#b57b45"></path>' +
+    '<circle cx="19" cy="13.5" r="7.6" fill="#cd9660"></circle><path d="M19 5.9 A7.6 7.6 0 0 1 19 21.1 Z" fill="#a06b36" stroke="none"></path>' +
+    '<circle cx="19" cy="13.5" r="7.6" fill="none"></circle>'),
+  // un pupitre et ses deux micros, d'où l'on parle au nom d'un pays (« Comment un pays est gouverné »)
+  pupitre: objet('<path d="M23.5 23 C23.5 18 22 15.5 19.5 13.5 M32.5 23 C32.5 18 34 15.5 36.5 13.5" fill="none" stroke="#20242b" stroke-width="3"></path>' +
+    '<path d="M23.5 23 C23.5 18 22 15.5 19.5 13.5 M32.5 23 C32.5 18 34 15.5 36.5 13.5" fill="none" stroke="#c9ced6" stroke-width="1.3"></path>' +
+    '<circle cx="16.8" cy="10.6" r="4.9" fill="#3a3f47"></circle><circle cx="39.2" cy="10.6" r="4.9" fill="#3a3f47"></circle>' +
+    '<path d="M14 9.4 Q14.8 7.4 17 7.2 M36.4 9.4 Q37.2 7.4 39.4 7.2" fill="none" stroke="#aab1bc" stroke-width="1.3"></path>' +
+    '<path d="M18.2 16 L22 12.3 M37.8 16 L34 12.3" fill="none" stroke="#e8b84a" stroke-width="2.2"></path>' +
+    '<path d="M16 28 H40 L36.5 49 H19.5 Z" fill="#c38a54"></path><path d="M28 28 H40 L36.5 49 H28 Z" fill="#96622f" stroke="none"></path>' +
+    '<path d="M22 33 H34 L32.6 44 H23.4 Z" fill="none" stroke="#f0d3a8" stroke-width="1.2"></path>' +
+    '<path d="M13 49 H43 V54 H13 Z" fill="#96622f"></path>' +
+    '<path d="M11 22.5 H45 L42 28.5 H14 Z" fill="#d9a56c"></path>'),
+  // une borne de pierre au bord d'une limite marquée au sol, sans pays ni drapeau (« Territoires et frontières »)
+  borne: objet('<path d="M2 45 Q28 34 54 45 Q28 59 2 45 Z" fill="#8c9a5a"></path>' +
+    '<path d="M4 45.6 H13 M43 45.6 H52" fill="none" stroke="#f4f0e4" stroke-width="2.4" stroke-dasharray="3.4 3"></path>' +
+    '<path d="M16.5 24 L33 24 L34.5 49 Q25 50.5 15.5 49 Z" fill="#c4bcac"></path>' +
+    '<path d="M33 24 L40.5 17.5 L42 43.5 L34.5 49 Z" fill="#8f8779"></path>' +
+    '<path d="M16.5 24 L24 17.5 L40.5 17.5 L33 24 Z" fill="#e2dccf"></path>' +
+    '<path d="M20.5 20.8 H36.5" fill="none" stroke="#b23c33" stroke-width="2.2"></path>' +
+    '<path d="M16.3 28.5 L33.3 28.5 L40.8 22.2" fill="none" stroke="#6f685b" stroke-width=".9"></path>' +
+    '<path d="M31 29 L28.5 33.5 L30 36.5 L28.5 40" fill="none" stroke="#6f685b" stroke-width=".9"></path>' +
+    '<path d="M20 34 h.1 M24 42 h.1 M22 38.5 h.1 M28 45 h.1 M19.5 45 h.1 M37 30 h.1 M39 38 h.1 M36 43 h.1" fill="none" stroke="#7d7566" stroke-width="1.6"></path>' +
+    '<path d="M13.5 50 L11.5 44.5 M15.5 50.5 L15.5 43.5 M17 50.5 L20 46 M35 50 L33.5 45.5 M37.5 49 L38.5 42.5 M39 48.5 L42.5 44" fill="none" stroke="#56632f" stroke-width="1.5"></path>')
+};
+
 // Les icônes posées sur le globe. Le fossile (demandes du 25/11/2026) : une coquille enroulée avec ses côtes, comme celle
 // des ammonites, au trait blanc dans un rond marron foncé au contour plus foncé encore (25/11/2026, après
 // des essais d'os et d'image sans rond), centrée ; dessinée pour Monde (spirale calculée, outils/maquette/os/).
 // C'est un symbole des fossiles : il marque le lieu, ce n'est pas le fossile trouvé là.
 const ICONES = {
+  ...OBJETS,
   // Deux os croisés, beiges, dans le même rond marron (25/11/2026, tard : « mets les os ») ; dessinés pour Monde
   // d'après l'idée d'une image qu'il a envoyée (outils/maquette/os/humain.html). La coquille, ci-dessous, reste en réserve.
   os: () => {
@@ -520,7 +563,7 @@ export class Globe {
           : l.sorte === "territoire" ? () => this.allerVers(l.lon, l.lat)
           : () => this.appli.ouvrirSujet(l.sujet);
         // un sujet porté par une icône (la coquille fossile de la Terre, demande du 25/11/2026) : son nom seulement au survol
-        l.classe = l.icone ? "pin icone" : "pin";
+        l.classe = l.icone ? "pin icone" + (l.icone in OBJETS ? " objet" : "") : "pin";
         l.el = l.icone
           ? el("button", { class: l.classe, "aria-label": l.nom, onclick: action }, ICONES[l.icone](), el("span", { class: "lb", texte: l.nom }))
           : el("button", { class: l.classe, onclick: action }, el("span", { class: "pt" }), el("span", { class: "lb", texte: l.nom }));

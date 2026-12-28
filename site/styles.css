@@ -78,6 +78,8 @@ html.carte, html.carte body { height: 100%; overflow: hidden; }
    survol ou au clavier */
 .pin.icone { gap: 6px; transform: translate(-16px, -50%); }
 .pin.icone.gauche { transform: translate(calc(-100% + 16px), -50%); }
+.pin.icone.objet { gap: 2px; transform: translate(-28px, -50%); }
+.pin.icone.objet.gauche { transform: translate(calc(-100% + 28px), -50%); }
 .pin.icone .ic { flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); transition: transform .15s; }
 .pin.icone:hover .ic, .pin.icone:focus-visible .ic { transform: scale(1.15); }
 .pin.icone .lb { opacity: 0; transition: opacity .15s; pointer-events: none; }

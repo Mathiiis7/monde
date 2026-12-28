@@ -66,6 +66,9 @@
       "globe": { "cx": 650, "cy": 385, "r": 212, "lon": 0, "lat": 0, "pas": [30, 20] },
       "aria": "La carte du monde et de ses États, à plat. Clique sur un pays pour l'ouvrir.",
       "lieux": [
+        { "nom": "Qu'est-ce qu'un État ?", "sujet": "Qu'est-ce qu'un État ?", "lon": -125, "lat": -27, "icone": "tampon" },
+        { "nom": "Comment un pays est gouverné", "sujet": "Comment un pays est gouverné", "lon": -18, "lat": -27, "icone": "pupitre" },
+        { "nom": "Territoires et frontières", "sujet": "Territoires et frontières", "lon": 82, "lat": -27, "icone": "borne" },
         { "nom": "L'ONU et ses agences", "sujet": "L'ONU et ses agences", "lon": -73.968, "lat": 40.749 },
         { "nom": "La justice internationale", "sujet": "Traités et tribunaux", "lon": 4.3, "lat": 52.08 },
         { "nom": "Jusqu'où va un pays en mer", "sujet": "Mers, pôles et espace", "lon": -40, "lat": 22, "gauche": true },
