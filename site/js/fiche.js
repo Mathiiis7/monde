@@ -20,8 +20,12 @@ function basculer(phrase, x, y) {
   cacherBulle();
   // le détail s'ouvre sous le paragraphe de la phrase ; pour une phrase d'un exemple de la marge, sous le paragraphe qu'il
   // accompagne, et pour une phrase de l'encadré « Ce que ça change », sous l'encadré (structure par enjeux, 04/12/2026)
-  const n = phrase.dataset.ligne, p = phrase.closest(".f-exemple") ? phrase.closest(".f-bloc") : phrase.closest(".f-change") || phrase.closest("p");
-  const ouvert = p.nextElementSibling && p.nextElementSibling.classList.contains("f-detail") ? p.nextElementSibling : null;
+  // Dans un tableau (28/12/2026), la phrase est la rangée elle-même : le détail s'ouvre dans une rangée posée dessous
+  const n = phrase.dataset.ligne, rang = phrase.matches("tr");
+  const p = rang ? phrase : phrase.closest(".f-exemple") ? phrase.closest(".f-bloc") : phrase.closest(".f-change") || phrase.closest("p");
+  const suivant = p.nextElementSibling;
+  const ouvert = !suivant ? null : rang ? suivant.matches(".f-detail-rang") ? suivant.querySelector(".f-detail") : null
+    : suivant.matches(".f-detail") ? suivant : null;
   const memeNote = ouvert && ouvert.dataset.ligne === n;
   defileMoi = performance.now();  // si la page raccourcit en refermant, son défilement ne cache pas la bulle
   fermerDetails();
@@ -30,7 +34,8 @@ function basculer(phrase, x, y) {
     detail.className = "f-detail";
     detail.dataset.ligne = n;
     remplirDetail(detail, document.getElementById("n-" + n), phrase.dataset.couleur);
-    p.after(detail);
+    if (rang) p.after(el("tr", { class: "f-detail-rang" }, el("td", { colspan: String(phrase.cells.length) }, detail)));
+    else p.after(detail);
     phrase.setAttribute("aria-expanded", "true");
     phrase.classList.add("actif");
   }
@@ -54,7 +59,7 @@ function remplirDetail(detail, src, couleur) {
   if (listes.length) detail.append(el("details", { class: "f-d-sources" }, el("summary", {}, "Voir les sources"), ...listes.map((u) => u.cloneNode(true))));
 }
 function fermerDetails() {
-  document.querySelectorAll(".f-detail").forEach((d) => d.remove());
+  document.querySelectorAll(".f-detail-rang, .f-detail").forEach((d) => d.remove());
   document.querySelectorAll(".f-phrase[aria-expanded='true']").forEach((s) => s.setAttribute("aria-expanded", "false"));
   document.querySelectorAll(".f-phrase.actif").forEach((s) => s.classList.remove("actif"));
 }

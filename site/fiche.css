@@ -282,3 +282,16 @@ html.en-panneau .f-humains .f-detail, html.en-panneau .f-humains .f-source { bac
 .f-ecouter::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
 .f-ecouter.joue::before { width: 3px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: content-box; }
 .f-ecouter-duree { color: var(--encre-2); font-size: 13px; }
+
+/* Un tableau (28/12/2026, « Les alliances ») : une rangée par phrase notée, qui se surligne au survol ; son détail
+   s'ouvre sous elle. Les traits du tableau seuls, pas de fond : il reste dans le fil du texte */
+.f-tableau { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: .9em; line-height: 1.45; }
+.f-tableau th, .f-tableau td { padding: 9px 8px; text-align: left; vertical-align: top; border-top: 1px solid var(--filet); }
+.f-tableau thead th { border-top: 0; vertical-align: bottom; font-size: 13px; font-weight: 600; color: var(--encre-2); }
+.f-tableau thead th:nth-child(1) { width: 27%; }
+.f-tableau thead th:nth-child(2) { width: 22%; }
+.f-tableau thead th:nth-child(3) { width: 27%; }
+.f-tableau tbody th { font-weight: 600; }
+.f-tableau-clair { display: block; font-weight: 400; font-size: 13px; color: var(--encre-2); }
+.f-tableau .f-detail-rang > td { padding: 4px 0 10px; border-top: 0; }
+.f-tableau .f-detail { margin: 0; }
